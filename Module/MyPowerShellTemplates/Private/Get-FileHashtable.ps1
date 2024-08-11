@@ -26,12 +26,12 @@ Function Get-FileHashtable {
     begin {
         Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
 
-        Write-Information -Message "Test '$($Path)'"
+        Write-Verbose -Message "Test '$($Path)'"
         if (!(Test-Path -Path $Path)) {
             throw "The path '$Path' does not exist."
             return
         } else {
-            Write-Information -Message "'$($Path)' exists, processing"
+            Write-Verbose -Message "'$($Path)' exists, processing"
         }
 
         $result = @{}
@@ -39,11 +39,12 @@ Function Get-FileHashtable {
 
     process {
         try {
-            Write-Information -Message "Get all files in '$($Path)'"
+            Write-Information -Message "Get all files in '$($Path)' and add to result hashtable"
+            
             $files = Get-ChildItem -Path $Path -File
 
             foreach ($file in $files) {
-                Write-Information -Message "Add '$($file.FullName)' to the hashtable with the '$($file.Name)' as the key"
+                Write-Verbose -Message "Add '$($file.FullName)' to the hashtable with the '$($file.Name)' as the key"
                 $result[$file.Name] = $file.FullName
             }
 
