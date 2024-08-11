@@ -26,16 +26,18 @@ Function Verb-Noun {
     begin{
         Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
 
-        Write-Information -Message "Test '$($Parameter)'"
+        Write-Verbose -Message "Test '$($Parameter)'"
 
-        Write-Information -Message "Test '$($Parameter2)'"
+        Write-Verbose -Message "Test '$($Parameter2)'"
 
         $result = @{}
     }
 
     process {
         try {
-            Write-Information -Message "Parameters passed: $($Parameter), $($Parameter2)"
+            Write-Information -Message "Parameter is '$($Parameter)'"
+            Write-Information -Message "Parameter2 is '$($Parameter2)', if true write a warning, else write error and exit."
+
             if($Parameter2){
                 Write-Warning -Message "Testing a Warning"
             }else{
@@ -43,7 +45,7 @@ Function Verb-Noun {
                 exit
             }
 
-            Write-Output "Success $($MyInvocation.MyCommand.Name) at '$(Get-Date)'"
+            Write-Output $result
         }
 
         catch {
