@@ -37,29 +37,28 @@ Set-StrictMode -Version Latest
 
 #region Declarations
 [version]$Script:sModuleVersion = "1.0.0.0"
+$PublicPath = Join-Path -Path $PSScriptRoot -ChildPath Public
+$PrivatePath = Join-Path -Path $PSScriptRoot -ChildPath Private
 #endregion Declarations
 
 #region Execution
 try {
     Write-Debug -Message "'$($MyInvocation.MyCommand.Name)' module import starting at '$(Get-Date)', version '$($Script:sModuleVersion)'"
-    
-    # get Public Functions and Export them if they exist
-    $PublicPath = Join-Path -Path $PSScriptRoot -ChildPath Public
-    $PublicPathPs1FilesExist = Test-Path "$($PublicPath)\*.ps1"
-
-    if ($PublicPathPs1FilesExist) {
+    Write-Verbose -Message "get Public Functions in '$($PublicPath)' and Export them if ps1 files exist "
+    if (Test-Path "$($PublicPath)\*.ps1") {
         Write-Information "'$($PublicPath)' contains .ps1 files, dot sourcing files"
-        Get-ChildItem -Path "$($PublicPath)\*.ps1" | ForEach-Object { . $_.FullName }
+        Get-ChildItem -Path "$($PublicPath)\*.ps1" | ForEach-Object { 
+            Write-Verbose "dot sourcing '$($_.FullName )'"
+            . $_.FullName
+        }
         Export-ModuleMember -Function (Get-ChildItem -Path "$($PublicPath)\*.ps1").BaseName
     } else {
         Write-Warning "'$($PublicPath)' does not contain any .ps1 files."
     }
 
-    # get Private Functions 
-    $PrivatePath = Join-Path -Path $PSScriptRoot -ChildPath Private
-    $PrivatePathPs1FilesExist = Test-Path "$($PrivatePath)\*.ps1"
+    Write-Verbose -Message "get Private Functions in '$($PrivatePath)' and Export them if ps1 files exist "
 
-    if ($PrivatePathPs1FilesExist) {
+    if (Test-Path "$($PrivatePath)\*.ps1") {
         Write-Information "'$($PrivatePath)' contains .ps1 files, dot sourcing files"
         Get-ChildItem -Path "$($PrivatePath)\*.ps1" | ForEach-Object { . $_.FullName }
     } else {
