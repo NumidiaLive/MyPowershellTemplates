@@ -33,7 +33,7 @@
     Any Links with addtional information on the use of the script
 #>
 
-begin{
+begin {
     #region Initialisations
     Set-StrictMode -Version Latest
     <# Set Action if required to troubleshoot
@@ -48,7 +48,7 @@ begin{
     
     # $ErrorActionPreference = "Continue" #Default Continue
     # $ProgressPreference = "Continue" #Default Continue
-    # $VerbosePreference = "SilentlyContinue" #Default SilentlyContinue
+    # $VerbosePreference = "Continue" #Default SilentlyContinue
     # $DebugPreference = "Continue" #Default SilentlyContinue
     # $WarningPreference = "Continue" #Default Continue
     # $InformationPreference = "Continue" #Default SilentlyContinue
@@ -56,44 +56,34 @@ begin{
     #endregion Initialisations
     
     #region Modules
-    
     ## Import-Module ActiveDirectory
     $ModulePath = (Split-Path -parent $MyInvocation.MyCommand.Definition).Replace('\Scripts', '\Module')
     $MyPowerShellTemplatesPath = Join-Path -Path $ModulePath -ChildPath MyPowerShellTemplates
-
     Import-Module "$MyPowerShellTemplatesPath\MyPowerShellTemplates.psm1"
-    
     #endregion Modules
     
     #region Declarations
-    
-    #Script Version
     [version]$Script:sScriptVersion = "1.0.0.0"
-    
     #endregion Declarations
 
     Write-Debug -Message "Begin $($MyInvocation.MyCommand.Name) version '$($Script:sScriptVersion)' at '$(Get-Date)'"
 }
 
-process{
+process {
     Write-Debug -Message "Process $($MyInvocation.MyCommand.Name) at '$(Get-Date)'"
-    try{
+    try {
         Write-Output "Success $($MyInvocation.MyCommand.Name) at '$(Get-Date)'"
-    }
-    
-    catch{
+    } catch {
         if ($_.Exception -and $_.Exception.Message) {
             Write-Error "An error occurred: $($_.Exception.Message)"
         } else {
             Write-Error "An error occurred, but no additional information is available."
         }
-    }
-
-    finally{
+    } finally {
         Write-Debug -Message "Finally $($MyInvocation.MyCommand.Name) at '$(Get-Date)'"
     }
 }
 
-end{
+end {
     Write-Debug -Message "End $($MyInvocation.MyCommand.Name) at '$(Get-Date)'"
 }
