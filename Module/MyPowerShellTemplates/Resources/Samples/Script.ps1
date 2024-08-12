@@ -40,7 +40,7 @@ param (
     [Parameter(Mandatory=$false,Position=0, HelpMessage = "ParamterMessage")]
     [string]$Parameter = "first",
     [Parameter(Mandatory=$false,Position=1, HelpMessage = "Paramter2Message")]
-    [boolean]$Parameter2 = $false
+    [boolean]$Parameter2 = $true
 )
 
 #endregion Script Parameters
@@ -63,7 +63,7 @@ begin{
     # $VerbosePreference = "SilentlyContinue" #Default SilentlyContinue
     # $DebugPreference = "Continue" #Default SilentlyContinue
     # $WarningPreference = "Continue" #Default Continue
-    $InformationPreference = "Continue" #Default SilentlyContinue
+    # $InformationPreference = "Continue" #Default SilentlyContinue
     
     #endregion Initialisations
     

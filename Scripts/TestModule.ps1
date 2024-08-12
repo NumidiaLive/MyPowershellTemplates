@@ -72,6 +72,8 @@ begin {
 process {
     Write-Debug -Message "Process $($MyInvocation.MyCommand.Name) at '$(Get-Date)'"
     try {
+        Set-Location D:\Dev\MyPowerShellTemplates\Module\MyPowerShellTemplates\Private
+        New-Function -Verb New -Noun Private
         Write-Output "Success $($MyInvocation.MyCommand.Name) at '$(Get-Date)'"
     } catch {
         if ($_.Exception -and $_.Exception.Message) {
