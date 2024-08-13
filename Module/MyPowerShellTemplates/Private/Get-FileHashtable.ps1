@@ -29,7 +29,6 @@ Function Get-FileHashtable {
         Write-Verbose -Message "Test '$($Path)'"
         if (!(Test-Path -Path $Path)) {
             throw "The path '$Path' does not exist."
-            return
         } else {
             Write-Verbose -Message "'$($Path)' exists, processing"
         }
