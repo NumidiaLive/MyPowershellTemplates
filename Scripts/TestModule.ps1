@@ -48,10 +48,10 @@ begin {
     
     # $ErrorActionPreference = "Continue" #Default Continue
     # $ProgressPreference = "Continue" #Default Continue
-    # $VerbosePreference = "Continue" #Default SilentlyContinue
-    # $DebugPreference = "Continue" #Default SilentlyContinue
+    $VerbosePreference = "Continue" #Default SilentlyContinue
+    $DebugPreference = "Continue" #Default SilentlyContinue
     # $WarningPreference = "Continue" #Default Continue
-    # $InformationPreference = "Continue" #Default SilentlyContinue
+    $InformationPreference = "Continue" #Default SilentlyContinue
     
     #endregion Initialisations
     
@@ -72,8 +72,12 @@ begin {
 process {
     Write-Debug -Message "Process $($MyInvocation.MyCommand.Name) at '$(Get-Date)'"
     try {
-        Set-Location D:\Dev\MyPowerShellTemplates\Module\MyPowerShellTemplates\Private
-        New-Function -Verb New -Noun Private
+        # Set-Location D:\Dev\MyPowerShellTemplates\Module\MyPowerShellTemplates\Public
+        # New-Function -Verb New -Noun TestScript -Verbose -Debug
+
+        Set-Location D:\Dev\MyPowerShellTemplates\Scripts
+        New-Script -Name Test_new_Script
+
         Write-Output "Success $($MyInvocation.MyCommand.Name) at '$(Get-Date)'"
     } catch {
         if ($_.Exception -and $_.Exception.Message) {

@@ -26,40 +26,28 @@ Function New-Function {
     )
     
     begin{
-        # Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
-
-        # Write-Verbose -Message "Test '$($Parameter)'"
-
-        # Write-Verbose -Message "Test '$($Parameter2)'"
-
-        # $result = @{}
+        Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
 
         $templatePath = $Samples["Function.ps1"]
         $newFunctionName = "$Verb-$Noun"
         $newFilePath = "$newFunctionName.ps1"
 
         if (-Not (Test-Path $templatePath)) {
-            Write-Error "Template file not found: $templatePath"
-            return
+            throw "Template file not found: $templatePath"
+        } else {
+            Write-Verbose "Template file found: $templatePath"
         }
     }
 
     process {
         try {
-            # Write-Information -Message "Parameter is '$($Parameter)'"
-            # Write-Information -Message "Parameter2 is '$($Parameter2)', if true write a warning, else write error and exit."
-
-            # if($Parameter2){
-            #     Write-Warning -Message "Testing a Warning"
-            # }else{
-            #     Write-Error -Message "Testing a Error"
-            #     exit
-            # }
-
+            Write-Verbose "Getting file content from '$($templatePath)'"
             $templateContent = Get-Content -Path $templatePath -Raw
-            $newContent = $templateContent -replace "Function New-Function", "Function $newFunctionName"
+
+            Write-Verbose "Replacing '""Function Verb-Noun"" with ""Function $($newFunctionName)""' "
             $newContent = $templateContent -replace "Function Verb-Noun", "Function $newFunctionName"
 
+            Write-Verbose "Set-Content to path '$($newFilePath)'"
             $newContent | Set-Content -Path $newFilePath
 
             Write-Output "New function file created: $newFilePath"
