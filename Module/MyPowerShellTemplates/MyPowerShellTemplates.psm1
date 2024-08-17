@@ -36,7 +36,7 @@ Set-StrictMode -Version Latest
 #endregion Modules
 
 #region Declarations
-[version]$Script:PstModuleVersion = "0.0.0.1"
+[version]$Script:PstModuleVersion = "0.0.0.2"
 $Script:ModuleRootFilePath = $MyInvocation.MyCommand.Path
 $Script:ModuleRootFileName = $MyInvocation.MyCommand.Name
 $Script:ModulePSScriptRoot = $PSScriptRoot

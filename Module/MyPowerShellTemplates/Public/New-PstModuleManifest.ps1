@@ -115,7 +115,13 @@ Function New-PstModuleManifest {
             # Write the updated content back to the file
             $UpdatedContent | Set-Content -Path $RootModulePath
 
-            New-ModuleManifest -Path $ManifestFilePath -RootModule $RootModuleFileName -FunctionsToExport $FunctionNames -ModuleVersion $ModuleVersion
+            New-ModuleManifest  -Path $ManifestFilePath `
+                                -RootModule $RootModuleFileName `
+                                -FunctionsToExport $FunctionNames `
+                                -ModuleVersion $ModuleVersion `
+                                -CmdletsToExport @() `
+                                -VariablesToExport @() `
+                                -AliasesToExport @()
 
             Write-Output "New Module manifest created '$($ManifestFilePath)' for RootModuleFileName '$($RootModuleFileName)', ModuleVersion '$($ModuleVersion)"
         }
