@@ -36,33 +36,36 @@ Set-StrictMode -Version Latest
 #endregion Modules
 
 #region Declarations
-[version]$Script:sModuleVersion = "1.0.0.0"
-$PublicPath = Join-Path -Path $PSScriptRoot -ChildPath Public
-$PrivatePath = Join-Path -Path $PSScriptRoot -ChildPath Private
+[version]$Script:PstModuleVersion = "0.0.0.1"
+$Script:ModuleRootFilePath = $MyInvocation.MyCommand.Path
+$Script:ModuleRootFileName = $MyInvocation.MyCommand.Name
+$Script:ModulePSScriptRoot = $PSScriptRoot
+$Script:PublicPath = Join-Path -Path $Script:ModulePSScriptRoot -ChildPath Public
+$Script:PrivatePath = Join-Path -Path $Script:ModulePSScriptRoot -ChildPath Private
 #endregion Declarations
 
 #region Execution
 try {
-    Write-Debug -Message "'$($MyInvocation.MyCommand.Name)' module import starting at '$(Get-Date)', version '$($Script:sModuleVersion)'"
-    Write-Verbose -Message "get Public Functions in '$($PublicPath)' and Export them if ps1 files exist "
-    if (Test-Path "$($PublicPath)\*.ps1") {
-        Write-Information "'$($PublicPath)' contains .ps1 files, dot sourcing files"
-        Get-ChildItem -Path "$($PublicPath)\*.ps1" | ForEach-Object { 
+    Write-Debug -Message "'$($Script:ModuleRootFileName)' module import starting at '$(Get-Date)', version ''"
+    Write-Verbose -Message "get Public Functions in '$($Script:PublicPath)' and Export them if ps1 files exist "
+    if (Test-Path "$($Script:PublicPath)\*.ps1") {
+        Write-Information "'$($Script:PublicPath)' contains .ps1 files, dot sourcing files"
+        Get-ChildItem -Path "$($Script:PublicPath)\*.ps1" | ForEach-Object { 
             Write-Verbose "dot sourcing '$($_.FullName )'"
             . $_.FullName
         }
-        Export-ModuleMember -Function (Get-ChildItem -Path "$($PublicPath)\*.ps1").BaseName
+        Export-ModuleMember -Function (Get-ChildItem -Path "$($Script:PublicPath)\*.ps1").BaseName
     } else {
-        Write-Warning "'$($PublicPath)' does not contain any .ps1 files."
+        Write-Warning "'$($Script:PublicPath)' does not contain any .ps1 files."
     }
 
-    Write-Verbose -Message "get Private Functions in '$($PrivatePath)' and Export them if ps1 files exist "
+    Write-Verbose -Message "get Private Functions in '$($Script:PrivatePath)' and Export them if ps1 files exist "
 
-    if (Test-Path "$($PrivatePath)\*.ps1") {
-        Write-Information "'$($PrivatePath)' contains .ps1 files, dot sourcing files"
-        Get-ChildItem -Path "$($PrivatePath)\*.ps1" | ForEach-Object { . $_.FullName }
+    if (Test-Path "$($Script:PrivatePath)\*.ps1") {
+        Write-Information "'$($Script:PrivatePath)' contains .ps1 files, dot sourcing files"
+        Get-ChildItem -Path "$($Script:PrivatePath)\*.ps1" | ForEach-Object { . $_.FullName }
     } else {
-        Write-Warning "'$($PrivatePath)' does not contain any .ps1 files."
+        Write-Warning "'$($Script:PrivatePath)' does not contain any .ps1 files."
     }
 
     # get Resources and create FileHashTables varuables
@@ -71,7 +74,7 @@ try {
         Set-Variable -Name $Resource.Name -Value $(Get-FileHashtable -Path $Resource.FullName)
     }
 
-    Write-Output "'$($MyInvocation.MyCommand.Name)' imported successfuly at '$(Get-Date)'"
+    Write-Output "'$($Script:ModuleRootFileName)' imported successfuly at '$(Get-Date)'"
 } catch {
     if ($_.Exception -and $_.Exception.Message) {
         Write-Error "An error occurred: $($_.Exception.Message)"
@@ -79,6 +82,6 @@ try {
         Write-Error "An error occurred, but no additional information is available."
     }
 } finally {
-    Write-Debug -Message "Finally $($MyInvocation.MyCommand.Name) at '$(Get-Date)'"
+    Write-Debug -Message "Finally $($Script:ModuleRootFileName) at '$(Get-Date)'"
 }
 #endregion Execution

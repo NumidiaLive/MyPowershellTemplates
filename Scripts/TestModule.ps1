@@ -59,7 +59,7 @@ begin {
     ## Import-Module ActiveDirectory
     $ModulePath = (Split-Path -parent $MyInvocation.MyCommand.Definition).Replace('\Scripts', '\Module')
     $MyPowerShellTemplatesPath = Join-Path -Path $ModulePath -ChildPath MyPowerShellTemplates
-    Import-Module "$MyPowerShellTemplatesPath\MyPowerShellTemplates.psm1"
+    Import-Module $MyPowerShellTemplatesPath
     #endregion Modules
     
     #region Declarations
@@ -75,8 +75,10 @@ process {
         # Set-Location D:\Dev\MyPowerShellTemplates\Module\MyPowerShellTemplates\Public
         # New-Function -Verb New -Noun TestScript -Verbose -Debug
 
-        Set-Location D:\Dev\MyPowerShellTemplates\Scripts
-        New-Script -Name Test_new_Script
+        # Set-Location D:\Dev\MyPowerShellTemplates\Scripts
+        # New-Script -Name Test_new_Script
+
+        New-PstModuleManifest
 
         Write-Output "Success $($MyInvocation.MyCommand.Name) at '$(Get-Date)'"
     } catch {

@@ -79,7 +79,7 @@ Function New-PstModuleManifest {
             }
 
             $RootModuleContent = Get-Content -Path $RootModulePath
-            $UpdatedContent = @()
+            $UpdatedContent = New-Object System.Collections.ArrayList
             $versionFound = $false
             $regionDeclarationsFound = $false
             $ModuleVersion = $null
@@ -91,10 +91,10 @@ Function New-PstModuleManifest {
                     $ModuleVersion = [version]::new($currentVersion.Major, $currentVersion.Minor, $currentVersion.Build, $currentVersion.Revision + 1)
                     
                     # Replace the existing version line with the new version
-                    $UpdatedContent += '[version]$Script:PstModuleVersion = "' + $ModuleVersion.ToString() + '"'
+                    $UpdatedContent.Add('[version]$Script:PstModuleVersion = "' + $ModuleVersion.ToString() + '"') > $null
                     $versionFound = $true
                 } else {
-                    $UpdatedContent += $Line
+                    $UpdatedContent.Add($Line) > $null
                 }
                 if ($Line -match '#region Declarations') {
                     $regionDeclarationsFound = $true
@@ -104,16 +104,16 @@ Function New-PstModuleManifest {
             # If the version line was not found, initialize $ModuleVersion and insert it after #region Declarations with version 0.0.0.1
             if (-not $versionFound -and $regionDeclarationsFound) {
                 $ModuleVersion = [version]"0.0.0.1"
-                foreach ($i in 0..($UpdatedContent.Count - 1)) {
+                for ($i = 0; $i -lt $UpdatedContent.Count; $i++) {
                     if ($UpdatedContent[$i] -match '#region Declarations') {
-                        $UpdatedContent.Insert($i + 1, '[version]`$Script:PstModuleVersion = "' + $ModuleVersion.ToString() + '"')
+                        $UpdatedContent.Insert($i + 1, '[version]$Script:PstModuleVersion = "' + $ModuleVersion.ToString() + '"') > $null
                         break
                     }
                 }
             }
 
             # Write the updated content back to the file
-            Set-Content -Path $RootModulePath -Value $UpdatedContent
+            $UpdatedContent | Set-Content -Path $RootModulePath
 
             New-ModuleManifest -Path $ManifestFilePath -RootModule $RootModuleFileName -FunctionsToExport $FunctionNames -ModuleVersion $ModuleVersion
 
