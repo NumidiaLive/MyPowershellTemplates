@@ -12,13 +12,13 @@
 RootModule = 'MyPowerShellTemplates.psm1'
 
 # Version number of this module.
-ModuleVersion = '0.0.0.2'
+ModuleVersion = '0.0.0.3'
 
 # Supported PSEditions
 # CompatiblePSEditions = @()
 
 # ID used to uniquely identify this module
-GUID = 'adacd44b-7697-478a-b4c7-f65b5852923e'
+GUID = 'd28048dd-c0b2-468a-8e7e-ff347da7500d'
 
 # Author of this module
 Author = 'geoff'
@@ -69,7 +69,8 @@ Copyright = '(c) geoff. All rights reserved.'
 # NestedModules = @()
 
 # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
-FunctionsToExport = 'New-Function', 'New-PstModuleManifest', 'New-Script'
+FunctionsToExport = 'New-PstFunction', 'New-PstModule', 'New-PstModuleManifest', 
+               'New-PstScript'
 
 # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.
 CmdletsToExport = @()

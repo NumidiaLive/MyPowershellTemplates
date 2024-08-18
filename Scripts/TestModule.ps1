@@ -73,12 +73,15 @@ process {
     Write-Debug -Message "Process $($MyInvocation.MyCommand.Name) at '$(Get-Date)'"
     try {
         # Set-Location D:\Dev\MyPowerShellTemplates\Module\MyPowerShellTemplates\Public
-        # New-Function -Verb New -Noun TestScript -Verbose -Debug
+        # New-PstFunction -Verb New -Noun TestScript -Verbose -Debug
 
         # Set-Location D:\Dev\MyPowerShellTemplates\Scripts
-        # New-Script -Name Test_new_Script
+        # New-PstScript -Name Test_new_Script
 
-        New-PstModuleManifest
+        # Set-Location D:\Dev\MyPowerShellTemplates\Scripts
+        # New-PstModuleManifest
+
+        # New-PstModule "D:\Dev\MyPowerShellModulle"
 
         Write-Output "Success $($MyInvocation.MyCommand.Name) at '$(Get-Date)'"
     } catch {

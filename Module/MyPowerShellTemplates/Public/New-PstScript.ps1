@@ -1,4 +1,4 @@
-Function New-Script {
+Function New-PstScript {
 <#
 .SYNOPSIS
     Creates a new script file from a base template.
@@ -7,7 +7,7 @@ Function New-Script {
 .PARAMETER Name
     (Required) The name for the new script file.
 .EXAMPLE
-    New-Script -Name MyScript
+    New-PstScript -Name MyScript
     This example creates a new script file named MyScript.ps1 based on the template.
 .NOTES
     Ensure that the template file Script.ps1 exists in the same directory as this script.
