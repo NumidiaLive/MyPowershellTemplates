@@ -2,7 +2,51 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="MyPowerShellTemplates" 
         Height="450" 
-        Width="800">
+        Width="800"
+        Background="LightSteelBlue">
+    <Window.Resources>
+        <ResourceDictionary>
+            <Style TargetType="{x:Type Button}" x:Key="ModernButton">
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Width" Value="42"/>
+                <Setter Property="HorizontalAlignment" Value="Center"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="FontSize" Value="16"/>
+                <Setter Property="Background" Value="AliceBlue"/>
+            </Style>
+
+            <Style TargetType="{x:Type GroupBox}" x:Key="ModernGroupBox">
+                <Setter Property="BorderBrush" Value="White"/>
+                <Setter Property="BorderThickness" Value=".5"/>
+                <Setter Property="FontSize" Value="16"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="DarkBlue"/>
+                <Setter Property="Margin" Value="4,0,4,4"/>
+                <Setter Property="Height" Value="Auto"/>
+            </Style>
+
+            <Style TargetType="{x:Type Ellipse}" x:Key="ModernnGroupBoxEllipse">
+                <Setter Property="Width" Value="15"/>
+                <Setter Property="Height" Value="15"/>
+                <Setter Property="Fill" Value="Yellow"/>
+                <Setter Property="Margin" Value="5,0"/>
+                <Setter Property="HorizontalAlignment" Value="Center"/>
+                <Setter Property="Grid.Column" Value="0"/>
+            </Style>
+            
+            <Style TargetType="{x:Type TextBlock}" x:Key="ModernGroupBoxTextBlock">
+                <Setter Property="Foreground" Value="DarkBlue"/>
+                <Setter Property="FontSize" Value="16"/>
+                <Setter Property="FontFamily" Value="Segoe UI"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="HorizontalAlignment" Value="Left"/>
+                <Setter Property="Padding" Value="5,0,0,0"/>
+                <Setter Property="Grid.Column" Value="1"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
     <StackPanel>
         <Grid>
             <Grid.RowDefinitions>
@@ -12,7 +56,7 @@
                 <RowDefinition Height="50"/>
             </Grid.RowDefinitions>
 
-            <Grid Grid.Row="0" Margin="4">
+            <Grid Margin="4" Grid.Row="0">
                 <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="DarkBlue" FontFamily="Segoe UI Variable Display Semibold"
                     FontSize="24" FontWeight="Bold">
                     <InlineUIContainer BaselineAlignment="Center">
@@ -22,11 +66,36 @@
                 </TextBlock>
             </Grid>
 
-            <ScrollViewer Grid.Row="1" Margin="4" VerticalScrollBarVisibility="Auto" Height="250">
-                fill with group box that you can select a list of public functions
-                enable the group box related to the function
-                the function group box will provide gui examples of selecting or filling data required for functio parameters
-                Once allt the tests are satisfied enable execute
+            <ScrollViewer Margin="4" VerticalScrollBarVisibility="Auto" Height="250" Grid.Row="1">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="74"/>
+                        <RowDefinition Height="74*"/>
+                    </Grid.RowDefinitions>
+                    <GroupBox Name="gbFunctionSelector" Style="{StaticResource ModernGroupBox}" Grid.Row="0">
+                        <GroupBox.Header>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="24*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="auto"/>
+                                </Grid.RowDefinitions>
+                                <Ellipse Name="stsFunctionSelector" Style="{StaticResource ModernnGroupBoxEllipse}">
+                                    <Ellipse.ToolTip>
+                                        <ToolTip>
+                                            <TextBlock Name="tbStsFunctionSelector" Text="Test have not been ran"/>
+                                        </ToolTip>
+                                    </Ellipse.ToolTip>
+                                </Ellipse>
+                                <TextBlock Text="Select Function" Style="{StaticResource ModernGroupBoxTextBlock}"/>
+                            </Grid>
+                        </GroupBox.Header>
+                    </GroupBox>
+                    <GroupBox Name="gbNewScript" Style="{StaticResource ModernGroupBox}" Grid.Row="1">
+                    </GroupBox>
+                </Grid>
             </ScrollViewer>
 
             <Grid Grid.Row="2" Margin="4">
