@@ -45,6 +45,36 @@
                 <Setter Property="Padding" Value="5,0,0,0"/>
                 <Setter Property="Grid.Column" Value="1"/>
             </Style>
+
+            <Style TargetType="{x:Type ComboBox}" x:Key="ModernComboBox">
+                <Setter Property="BorderThickness" Value="1,1,1,1"/>
+                <Setter Property="BorderBrush" Value="LightGray"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                <Setter Property="Foreground" Value="Black"/>
+                <Setter Property="FontFamily" Value="Segoe UI Light"/>
+                <Setter Property="FontSize" Value="18"/>
+                <Setter Property="Height" Value="40"/>
+            </Style>
+
+            <Style TargetType="{x:Type TextBox}" x:Key="ModernTextBoxEdit">
+                <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                <Setter Property="BorderBrush" Value="LightGray"/>
+                <Setter Property="Background" Value="White"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                <Setter Property="Foreground" Value="Black"/>
+                <Setter Property="FontFamily" Value="Segoe UI Light"/>
+                <Setter Property="FontSize" Value="18"/>
+                <Setter Property="Height" Value="40"/>
+            </Style>
+
+            <Style TargetType="{x:Type TextBlock}" x:Key="ModernTextBlock">
+                <Setter Property="Foreground" Value="DarkBlue"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="FontFamily" Value="Segoe UI"/>
+            </Style>
         </ResourceDictionary>
     </Window.Resources>
     <StackPanel>
@@ -92,8 +122,37 @@
                                 <TextBlock Text="Select Function" Style="{StaticResource ModernGroupBoxTextBlock}"/>
                             </Grid>
                         </GroupBox.Header>
+
+                        <ComboBox Name="cmbFunctionSelector" Style="{StaticResource ModernComboBox}" Width="420" Grid.Row="1" Margin="4" IsEnabled="False">
+                            <ComboBox.ToolTip>
+                                <ToolTip>Select Software Item to Integrate</ToolTip>
+                            </ComboBox.ToolTip>
+                        </ComboBox>
                     </GroupBox>
-                    <GroupBox Name="gbNewScript" Style="{StaticResource ModernGroupBox}" Grid.Row="1">
+                    <GroupBox Name="gbNewPstScript" Style="{StaticResource ModernGroupBox}" Grid.Row="1" Visibility="Collapsed">
+                        <GroupBox.Header>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="24*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="auto"/>
+                                </Grid.RowDefinitions>
+                                <Ellipse Name="stsNewPstScript" Style="{StaticResource ModernnGroupBoxEllipse}">
+                                    <Ellipse.ToolTip>
+                                        <ToolTip>
+                                            <TextBlock Name="tbStsNewPstScript" Text="Test have not been ran"/>
+                                        </ToolTip>
+                                    </Ellipse.ToolTip>
+                                </Ellipse>
+                                <TextBlock Text="New-PstScript Parameters" Style="{StaticResource ModernGroupBoxTextBlock}"/>
+                            </Grid>
+                        </GroupBox.Header>
+                        <StackPanel>
+                            <TextBox Name="txtNewPstScriptName" IsReadOnly="True" Style="{StaticResource ModernTextBoxEdit}" Grid.Row="0" Margin="2"/>
+                            <TextBlock Text="Name" Style="{StaticResource ModernTextBlock}" Grid.Row="1" Margin="10,0,0,0"/>
+                        </StackPanel>
                     </GroupBox>
                 </Grid>
             </ScrollViewer>

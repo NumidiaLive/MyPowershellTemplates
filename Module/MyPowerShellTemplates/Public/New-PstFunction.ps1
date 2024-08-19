@@ -1,106 +1,70 @@
-Function New-PstModule {
+Function New-PstFunction {
 <#
 .SYNOPSIS
-    Creates a new PowerShell module from a template zip file.
+    Creates a new PowerShell function from a base template.
 .DESCRIPTION
-    This function unpacks a zip file containing a base module template, renames the `.psm1` and `.psd1` template files
-    according to the module name (derived from the leaf of the Path parameter), and performs error handling.
-.PARAMETER Path
-    (Optional) The destination path where the new module will be created. Defaults to the current directory.
+    This function takes an approved verb and noun, copies a function template, and renames the file and function block to the specified verb-noun combination.
+.PARAMETER Verb
+    (Required) The approved verb for the function name.
+.PARAMETER Noun
+    (Required) The noun for the function name.
 .EXAMPLE
-    New-PstModule -Path "C:\Modules\MyNewModule"
-    This example creates a new module named `MyNewModule` in the `C:\Modules` directory.
+    New-FunctionFromTemplate -Verb Get -Noun Item
+    This example creates a new function file named Get-Item.ps1 with the function name Get-Item.
 .NOTES
-    This function is useful for quickly generating new PowerShell modules based on a standardized template.
+    Ensure that the template file function.ps1 exists in the same directory as this script.
 .LINK
-    No links available.
+    For more information on approved verbs, visit: https://docs.microsoft.com/en-us/powershell/scripting/developer/cmdlet/approved-verbs-for-windows-powershell-commands
 #>
     [CmdletBinding()]
     param (
-        [Parameter(Mandatory=$false, Position=0, HelpMessage="The destination path where the new module will be created.")]
-        [string]$Path = (Get-Location)
+        [Parameter(Mandatory=$true,Position=0, HelpMessage = "The approved verb for the function name.")]
+        [ValidateSet()]
+        [string]$Verb,
+        [Parameter(Mandatory=$true,Position=1, HelpMessage = "The noun for the function name.")]
+        [string]$Noun
     )
-    
-    begin {
+
+    begin{
         Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
 
-        Write-Verbose -Message "Path: '$($Path)'"
+        $templatePath = $Samples["Function.ps1"]
+        $newFunctionName = "$Verb-$Noun"
+        $newFilePath = "$newFunctionName.ps1"
 
-        # Check if the Path is not empty (contains any files or folders)
-        if (Test-Path -Path $Path) {
-            $existingItems = Get-ChildItem -Path $Path
-            if ($existingItems.Count -gt 0) {
-                throw "The path '$Path' is not empty. Please choose an empty directory."
-            }
+        if (-Not (Test-Path $templatePath)) {
+            throw "Template file not found: $templatePath"
+        } else {
+            Write-Verbose "Template file found: $templatePath"
         }
-
-        # Get the leaf name of the Path, which will be the new module name
-        $ModuleName = Split-Path -Path $Path -Leaf
-
-        Write-Verbose -Message "ModuleName: '$($ModuleName)'"
-        
-        # Use the predefined file path from the $Samples hashtable
-        if (-not $Samples.ContainsKey("Module.zip")) {
-            throw "The file 'Module.zip' was not found in the Samples hashtable."
-        }
-
-        $ZipFilePath = $Samples["Module.zip"]
-
-        if (-not (Test-Path $ZipFilePath)){
-            throw "The file path '$($ZipFilePath)' was not found."
-        }
-
-        Write-Verbose -Message "ZipFilePath: '$($ZipFilePath)'"
     }
 
     process {
         try {
-            Write-Information -Message "Unpacking zip file to '$($Path)'"
+            Write-Verbose "Getting file content from '$($templatePath)'"
+            $templateContent = Get-Content -Path $templatePath -Raw
 
-            # Ensure the destination path exists
-            if (-not (Test-Path -Path $Path)) {
-                New-Item -Path $Path -ItemType Directory -Force | Out-Null
-            }
+            Write-Verbose "Replacing '""Function Verb-Noun"" with ""Function $($newFunctionName)""' "
+            $newContent = $templateContent -replace "Function Verb-Noun", "Function $newFunctionName"
 
-            # Extract the contents of the zip file to the destination path
-            Expand-Archive -Path $ZipFilePath -DestinationPath $Path -Force
+            Write-Verbose "Set-Content to path '$($newFilePath)'"
+            $newContent | Set-Content -Path $newFilePath
 
-            # Get the .psm1 file from the extracted contents
-            $Psm1File = Get-ChildItem -Path $Path -Filter "*.psm1" | Select-Object -First 1
-
-            if ($Psm1File) {
-                # Rename the .psm1 file to match the module name
-                $NewPsm1Name = "$Path\$ModuleName.psm1"
-                Rename-Item -Path $Psm1File.FullName -NewName $NewPsm1Name -Force
-                Write-Information -Message "Renamed .psm1 file to '$NewPsm1Name'"
-            } else {
-                throw "No .psm1 file found in the extracted template."
-            }
-
-            # Get the .psd1 file from the extracted contents
-            $Psd1File = Get-ChildItem -Path $Path -Filter "*.psd1" | Select-Object -First 1
-
-            if ($Psd1File) {
-                # Rename the .psd1 file to match the module name
-                $NewPsd1Name = "$Path\$ModuleName.psd1"
-                Rename-Item -Path $Psd1File.FullName -NewName $NewPsd1Name -Force
-                Write-Information -Message "Renamed .psd1 file to '$NewPsd1Name'"
-            } else {
-                Write-Warning -Message "No .psd1 file found in the extracted template."
-            }
-
-            Write-Output "New Module create from PstModuleTemplate in '$($Path)'"
+            Write-Output "New function file created: $newFilePath"
         }
+
         catch {
-            Write-Error -Message "An error occurred: $($_.Exception.Message)"
+            if ($_.Exception -and $_.Exception.Message) {
+                Write-Error "An error occurred: $($_.Exception.Message)"
+            } else {
+                Write-Error "An error occurred, but no additional information is available."
+            }
         }
     }
 
-    end {
+    end{
         if ($?) {
             Write-Debug -Message "End '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
-            Write-Information -Message "Module '$ModuleName' created successfully at '$Path'."
         }
     }
 }
-    
