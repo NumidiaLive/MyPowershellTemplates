@@ -19,7 +19,7 @@ Function New-PstFunction {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory=$true,Position=0, HelpMessage = "The approved verb for the function name.")]
-        [ValidateSet()]
+        [ValidateSet("Add", "Clear", "Close", "Copy", "Enter", "Exit", "Find", "Format", "Get", "Hide", "Join", "Lock", "Move", "New", "Open", "Optimize", "Pop", "Push", "Redo", "Remove", "Rename", "Reset", "Resize", "Search", "Select", "Set", "Show", "Skip", "Split", "Step", "Switch", "Undo", "Unlock", "Watch", "Write")]
         [string]$Verb,
         [Parameter(Mandatory=$true,Position=1, HelpMessage = "The noun for the function name.")]
         [string]$Noun

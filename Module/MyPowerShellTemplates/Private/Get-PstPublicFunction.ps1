@@ -17,18 +17,14 @@ Function Get-PstPublicFunction {
 #>
     [CmdletBinding()]
     param (
-        [Parameter(Mandatory=$true,Position=0, HelpMessage = "ParamterMessage")]
+        [Parameter(Mandatory=$false,Position=0, HelpMessage = "ParamterMessage")]
         [string]$Verb,
         [Parameter(Mandatory=$true,Position=1, HelpMessage = "Paramter2Message")]
-        [boolean]$Noun
+        [string]$Noun
     )
     
     begin{
         Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
-
-        Write-Verbose -Message "Test '$($Parameter)'"
-
-        Write-Verbose -Message "Test '$($Parameter2)'"
 
         $result = @{}
     }

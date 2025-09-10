@@ -96,7 +96,7 @@
                 </TextBlock>
             </Grid>
 
-            <ScrollViewer Margin="4" VerticalScrollBarVisibility="Auto" Height="250" Grid.Row="1">
+            <ScrollViewer Name="svMainContent" Margin="4" VerticalScrollBarVisibility="Auto" Height="250" Grid.Row="1">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="74"/>
