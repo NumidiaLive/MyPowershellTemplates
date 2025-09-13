@@ -396,3 +396,29 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# PowerShell specific files
+temp/
+tmp/
+*.ps1.bak
+*.psd1.bak
+*.psm1.bak
+TestResults.xml
+*.coverage
+
+# Obsidian (personal notes)
+.obsidian/
+
+# PowerShell Gallery API keys
+*.apikey
+
+# Test files generated during development
+*TestNoun*.ps1
+Script123.ps1
+ValidScript.ps1
+Test_Script.ps1
+Test-Script.ps1
+
+# Environment files
+.env
+.env.local
