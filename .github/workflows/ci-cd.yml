@@ -125,7 +125,7 @@ jobs:
         $pesterConfig.Run.Path = './tests'
         $pesterConfig.Run.PassThru = $true
         $pesterConfig.CodeCoverage.Enabled = $true
-        $pesterConfig.CodeCoverage.Path = './src/**/*.ps1'
+        $pesterConfig.CodeCoverage.Path = (Get-ChildItem -Path './src' -Recurse -Filter '*.ps1').FullName
         $pesterConfig.CodeCoverage.OutputPath = './coverage.xml'
         $pesterConfig.CodeCoverage.OutputFormat = 'JaCoCo'
         $pesterConfig.TestResult.Enabled = $true
@@ -162,7 +162,7 @@ jobs:
         $pesterConfig.Run.Path = './tests'
         $pesterConfig.Run.PassThru = $true
         $pesterConfig.CodeCoverage.Enabled = $true
-        $pesterConfig.CodeCoverage.Path = './src/**/*.ps1'
+        $pesterConfig.CodeCoverage.Path = (Get-ChildItem -Path './src' -Recurse -Filter '*.ps1').FullName
         $pesterConfig.CodeCoverage.OutputPath = './coverage.xml'
         $pesterConfig.CodeCoverage.OutputFormat = 'JaCoCo'
         $pesterConfig.TestResult.Enabled = $true
