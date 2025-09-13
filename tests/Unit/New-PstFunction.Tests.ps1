@@ -38,13 +38,14 @@ Function Verb-Noun {
 }
 "@
     
-    # Define the real template path that the module uses
-    $realTemplatePath = "C:\Users\geoff\code\MyPowershellTemplates\src\MyPowerShellTemplates\Resources\Samples\Function.ps1"
+    # Define the real template path that the module uses - make it dynamic for cross-platform support
+    $moduleRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+    $realTemplatePath = Join-Path $moduleRoot "src\MyPowerShellTemplates\Resources\Samples\Function.ps1"
     
-    # Mock Test-Path to return true for the real template path
+    # Mock Test-Path to return true for any template path pattern (cross-platform compatible)
     Mock Test-Path {
         param($Path)
-        if ($Path -eq $realTemplatePath) {
+        if ($Path -match "Function\.ps1$" -and $Path -match "Resources\\Samples|Resources/Samples") {
             return $true  # Template exists
         } elseif ($Path -match "\.ps1$") {
             return $false # Output files don't exist (default)
@@ -52,10 +53,10 @@ Function Verb-Noun {
         return $false
     } -ModuleName MyPowerShellTemplates
     
-    # Mock Get-Content to return our template content for the real path
+    # Mock Get-Content to return our template content for any template path pattern
     Mock Get-Content {
         param($Path, $Raw)
-        if ($Path -eq $realTemplatePath) {
+        if ($Path -match "Function\.ps1$" -and $Path -match "Resources\\Samples|Resources/Samples") {
             return $mockTemplateContent
         }
         return ""
@@ -173,7 +174,7 @@ Describe "New-PstFunction" {
             # Test with a mock that simulates missing template for this specific test
             Mock Test-Path { 
                 param($Path)
-                if ($Path -eq $realTemplatePath) {
+                if ($Path -match "Function\.ps1$" -and $Path -match "Resources\\Samples|Resources/Samples") {
                     return $false  # Simulate template doesn't exist
                 }
                 return $false

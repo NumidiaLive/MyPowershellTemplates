@@ -130,7 +130,7 @@ jobs:
         $pesterConfig.CodeCoverage.OutputFormat = 'JaCoCo'
         $pesterConfig.TestResult.Enabled = $true
         $pesterConfig.TestResult.OutputPath = './TestResults.xml'
-        $pesterConfig.TestResult.OutputFormat = 'NUnitXml'
+        $pesterConfig.TestResult.OutputFormat = 'JUnitXml'
         $pesterConfig.Output.Verbosity = 'Detailed'
         
         # Run tests
@@ -167,7 +167,7 @@ jobs:
         $pesterConfig.CodeCoverage.OutputFormat = 'JaCoCo'
         $pesterConfig.TestResult.Enabled = $true
         $pesterConfig.TestResult.OutputPath = './TestResults.xml'
-        $pesterConfig.TestResult.OutputFormat = 'NUnitXml'
+        $pesterConfig.TestResult.OutputFormat = 'JUnitXml'
         $pesterConfig.Output.Verbosity = 'Detailed'
         
         # Run tests
