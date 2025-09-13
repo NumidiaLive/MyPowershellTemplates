@@ -214,6 +214,65 @@ Describe "New-PstFunction" {
 }
 
 Describe "New-PstFunction Integration" {
+    BeforeAll {
+        # For integration tests, we want to mock file system operations but allow
+        # the actual template processing logic to work
+        
+        # Define mock template content that matches what's in the real template files
+        $mockTemplateContent = @"
+Function Verb-Noun {
+    <#
+    .SYNOPSIS
+        Brief summary of function
+    .DESCRIPTION
+        Function description
+    .PARAMETER Parameter
+        (Required) or not? Describe parameter usage
+    .EXAMPLE
+        Give examples of the function usage
+    .NOTES
+        Any other notes the user may need to know about the function
+    .LINK
+        Any links with additional information on the use of the function
+    #>
+    [CmdletBinding(SupportsShouldProcess = `$true)]
+    param (
+        [Parameter(Mandatory=`$true,Position=0, HelpMessage = "FirstParamater Message")]
+        [string]`$FirstParamater
+    )
+    begin {
+        Write-Debug -Message "Begin '`$(`$MyInvocation.MyCommand.Name)' at '`$(Get-Date)'"
+    }
+    process {
+        try {
+            # Implementation goes here
+        }
+        catch {
+            Write-Error `$_.Exception.Message
+        }
+    }
+    end {
+        Write-Debug -Message "End '`$(`$MyInvocation.MyCommand.Name)' at '`$(Get-Date)'"
+    }
+}
+"@
+
+        # Mock Test-Path to return true for template files
+        Mock Test-Path { return $true } -ModuleName MyPowerShellTemplates
+        
+        # Mock Get-Content for template files - return content exactly as it would be read
+        Mock Get-Content { return $mockTemplateContent } -ModuleName MyPowerShellTemplates
+        
+        # Mock Set-Content to track what would be written, but don't interfere with processing
+        Mock Set-Content {
+            $global:LastSetContentPath = $Path
+            $global:LastSetContentValue = $Value
+        } -ModuleName MyPowerShellTemplates
+        
+        # Mock Write-Output to prevent actual console output
+        Mock Write-Output { } -ModuleName MyPowerShellTemplates
+    }
+
     Context "When generating multiple functions" {
         It "Should create multiple function files without conflicts" {
             $functions = @(
@@ -249,7 +308,7 @@ Describe "New-PstFunction Integration" {
             $null = [System.Management.Automation.Language.Parser]::ParseInput(
                 $global:LastSetContentValue, [ref]$null, [ref]$errors
             )
-            $errors | Should -BeNullOrEmpty -Because "Generated PowerShell should be syntactically correct"
+            $errors | Should -Be $null -Because "Generated PowerShell should be syntactically correct"
         }
     }
 }

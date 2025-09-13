@@ -206,7 +206,7 @@ jobs:
       with:
         name: Test Results (${{ matrix.os }} - PS${{ matrix.psversion }})
         path: TestResults.xml
-        reporter: dotnet-trx
+        reporter: java-junit
         fail-on-error: true
 
   build:
