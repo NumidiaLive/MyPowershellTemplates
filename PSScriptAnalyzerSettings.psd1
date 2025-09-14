@@ -17,7 +17,9 @@
         # Minor output type and usage issues acceptable for now
         'PSUseOutputTypeCorrectly',
         'PSUseCmdletCorrectly',
-        'PSUseDeclaredVarsMoreThanAssignments'
+        'PSUseDeclaredVarsMoreThanAssignments',
+        # Assignment alignment in manifest files can be handled by formatting tools
+        'PSAlignAssignmentStatement'
     )
     
     # Custom rule configurations

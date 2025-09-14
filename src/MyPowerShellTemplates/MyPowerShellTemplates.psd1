@@ -21,7 +21,7 @@
     # Copyright statement for this module
     Copyright         = '(c) 2024 NumidiaLive. All rights reserved.'
     # Description of the functionality provided by this module
-    Description = 'A comprehensive PowerShell module development toolkit for creating templates, scaffolding modules, and generating PowerShell scripts with best practices built-in.'
+    Description       = 'A comprehensive PowerShell module development toolkit for creating templates, scaffolding modules, and generating PowerShell scripts with best practices built-in.'
     # Minimum version of the PowerShell engine required by this module
     PowerShellVersion = '5.1'
     # Name of the PowerShell host required by this module
@@ -65,13 +65,13 @@
     PrivateData       = @{
         PSData = @{
             # Tags applied to this module. These help with module discovery in online galleries.
-            Tags = @('PowerShell', 'Template', 'Module', 'Scaffolding', 'Development', 'CodeGeneration', 'PSModule', 'Templates', 'Functions', 'Scripts')
+            Tags        = @('PowerShell', 'Template', 'Module', 'Scaffolding', 'Development', 'CodeGeneration', 'PSModule', 'Templates', 'Functions', 'Scripts')
             # A URL to the license for this module.
-            LicenseUri = 'https://github.com/NumidiaLive/MyPowershellTemplates/blob/main/LICENSE'
+            LicenseUri  = 'https://github.com/NumidiaLive/MyPowershellTemplates/blob/main/LICENSE'
             # A URL to the main website for this project.
-            ProjectUri = 'https://github.com/NumidiaLive/MyPowershellTemplates'
+            ProjectUri  = 'https://github.com/NumidiaLive/MyPowershellTemplates'
             # A URL to an icon representing this module.
-            IconUri = 'https://raw.githubusercontent.com/NumidiaLive/MyPowershellTemplates/main/docs/icon.png'
+            IconUri     = 'https://raw.githubusercontent.com/NumidiaLive/MyPowershellTemplates/main/docs/icon.png'
             # ReleaseNotes of this module
             ReleaseNotes = @'
 ## v0.0.0.4
