@@ -52,7 +52,7 @@ param(
     [Parameter(Mandatory = $true, ParameterSetName = 'Bump')]
     [ValidateSet('Major', 'Minor', 'Patch')]
     [string]$BumpType,
-    
+
     [Parameter(Mandatory = $true, ParameterSetName = 'Specific')]
     [ValidateScript({
         if ($_ -notmatch '^\d+\.\d+\.\d+(-[\w\d.-]+)?$') {
@@ -61,20 +61,17 @@ param(
         $true
     })]
     [string]$Version,
-    
+
     [Parameter()]
     [switch]$SkipTests,
-    
+
     [Parameter()]
-    [switch]$SkipTag,
-    
-    [Parameter()]
-    [switch]$WhatIf
+    [switch]$SkipTag
 )
 
 begin {
-    Write-Host "🚀 MyPowerShellTemplates Release Preparation" -ForegroundColor Cyan
-    Write-Host "============================================" -ForegroundColor Cyan
+    Write-Host "*** MyPowerShellTemplates Release Preparation ***" -ForegroundColor Cyan
+    Write-Host "===============================================" -ForegroundColor Cyan
     
     $ErrorActionPreference = 'Stop'
     
@@ -106,7 +103,7 @@ begin {
 process {
     try {
         # Step 1: Determine new version
-        Write-Host "`n📋 Step 1: Determining version..." -ForegroundColor Green
+        Write-Host "`n[Step 1] Determining version..." -ForegroundColor Green
         
         if (-not (Test-Path $manifestPath)) {
             throw "Module manifest not found: $manifestPath"
@@ -135,7 +132,7 @@ process {
         
         # Step 2: Run tests and validation
         if (-not $SkipTests) {
-            Write-Host "`n🧪 Step 2: Running tests and validation..." -ForegroundColor Green
+            Write-Host "`n[Step 2] Running tests and validation..." -ForegroundColor Green
             
             # Install required modules
             Write-Host "  Installing/updating test dependencies..." -ForegroundColor White
@@ -148,11 +145,11 @@ process {
             $analysisResults = Invoke-ScriptAnalyzer -Path $srcPath -Recurse -Settings (Join-Path $rootPath "PSScriptAnalyzerSettings.psd1")
             
             if ($analysisResults) {
-                Write-Host "  ❌ PSScriptAnalyzer found issues:" -ForegroundColor Red
+                Write-Host "  [ERROR] PSScriptAnalyzer found issues:" -ForegroundColor Red
                 $analysisResults | Format-Table -AutoSize
                 throw "PSScriptAnalyzer validation failed. Please fix issues before release."
             } else {
-                Write-Host "  ✅ PSScriptAnalyzer: No issues found" -ForegroundColor Green
+                Write-Host "  [SUCCESS] PSScriptAnalyzer: No issues found" -ForegroundColor Green
             }
             
             # Run Pester tests
@@ -165,17 +162,17 @@ process {
             $testResults = Invoke-Pester -Configuration $pesterConfig
             
             if ($testResults.FailedCount -gt 0) {
-                Write-Host "  ❌ Tests failed: $($testResults.FailedCount)/$($testResults.TotalCount)" -ForegroundColor Red
+                Write-Host "  [ERROR] Tests failed: $($testResults.FailedCount)/$($testResults.TotalCount)" -ForegroundColor Red
                 throw "Tests failed. Please fix failing tests before release."
             } else {
-                Write-Host "  ✅ All tests passed: $($testResults.PassedCount)/$($testResults.TotalCount)" -ForegroundColor Green
+                Write-Host "  [SUCCESS] All tests passed: $($testResults.PassedCount)/$($testResults.TotalCount)" -ForegroundColor Green
             }
         } else {
-            Write-Host "`n⚠️  Step 2: Skipping tests (not recommended)" -ForegroundColor Yellow
+            Write-Host "`n[WARNING] Step 2: Skipping tests (not recommended)" -ForegroundColor Yellow
         }
         
         # Step 3: Update module manifest
-        Write-Host "`n📝 Step 3: Updating module manifest..." -ForegroundColor Green
+        Write-Host "`n[Step 3] Updating module manifest..." -ForegroundColor Green
         
         if ($PSCmdlet.ShouldProcess($manifestPath, "Update module version to $newVersionString")) {
             $manifestContent = Get-Content -Path $manifestPath -Raw
@@ -192,29 +189,33 @@ process {
             }
             
             Set-Content -Path $manifestPath -Value $manifestContent -Encoding UTF8
-            Write-Host "  ✅ Module manifest updated" -ForegroundColor Green
+            Write-Host "  [SUCCESS] Module manifest updated" -ForegroundColor Green
         }
         
         # Step 4: Test module import
-        Write-Host "`n🔍 Step 4: Testing module import..." -ForegroundColor Green
+        Write-Host "`n[Step 4] Testing module import..." -ForegroundColor Green
         
-        try {
-            Import-Module $manifestPath -Force
-            $module = Get-Module -Name MyPowerShellTemplates
-            
-            if ($module.Version -eq $newVersionString -or $module.Version.ToString() -eq $newVersionString) {
-                Write-Host "  ✅ Module imports successfully with version $($module.Version)" -ForegroundColor Green
-                Write-Host "  📦 Exported functions: $($module.ExportedFunctions.Count)" -ForegroundColor White
-            } else {
-                throw "Version mismatch: Expected $newVersionString, got $($module.Version)"
+        if ($PSCmdlet.ShouldProcess($manifestPath, "Test module import")) {
+            try {
+                Import-Module $manifestPath -Force
+                $module = Get-Module -Name MyPowerShellTemplates
+                
+                if ($module.Version -eq $newVersionString -or $module.Version.ToString() -eq $newVersionString) {
+                    Write-Host "  [SUCCESS] Module imports successfully with version $($module.Version)" -ForegroundColor Green
+                    Write-Host "  [INFO] Exported functions: $($module.ExportedFunctions.Count)" -ForegroundColor White
+                } else {
+                    throw "Version mismatch: Expected $newVersionString, got $($module.Version)"
+                }
+            } catch {
+                throw "Failed to import updated module: $_"
             }
-        } catch {
-            throw "Failed to import updated module: $_"
+        } else {
+            Write-Host "  [INFO] Skipping module import test in WhatIf mode" -ForegroundColor Yellow
         }
         
         # Step 5: Create git tag
         if (-not $SkipTag) {
-            Write-Host "`n🏷️  Step 5: Creating git tag..." -ForegroundColor Green
+            Write-Host "`n[Step 5] Creating git tag..." -ForegroundColor Green
             
             $tagName = "v$newVersionString"
             $tagMessage = "Release $newVersionString"
@@ -227,44 +228,46 @@ process {
                 # Create and push tag
                 git tag -a $tagName -m $tagMessage
                 
-                Write-Host "  ✅ Created tag: $tagName" -ForegroundColor Green
-                Write-Host "  📤 Pushing changes and tag to origin..." -ForegroundColor White
+                Write-Host "  [SUCCESS] Created tag: $tagName" -ForegroundColor Green
+                Write-Host "  [INFO] Pushing changes and tag to origin..." -ForegroundColor White
                 
                 git push origin main
                 git push origin $tagName
                 
-                Write-Host "  ✅ Changes and tag pushed successfully" -ForegroundColor Green
+                Write-Host "  [SUCCESS] Changes and tag pushed successfully" -ForegroundColor Green
+            } else {
+                Write-Host "  [INFO] Would create tag: $tagName (WhatIf mode)" -ForegroundColor Yellow
             }
         } else {
-            Write-Host "`n⚠️  Step 5: Skipping git tag creation" -ForegroundColor Yellow
+            Write-Host "`n[WARNING] Step 5: Skipping git tag creation" -ForegroundColor Yellow
         }
         
         # Step 6: Summary
-        Write-Host "`n🎉 Release preparation completed!" -ForegroundColor Green
-        Write-Host "================================================" -ForegroundColor Green
+        Write-Host "`n*** Release preparation completed! ***" -ForegroundColor Green
+        Write-Host "====================================" -ForegroundColor Green
         Write-Host "  Version: $newVersionString" -ForegroundColor White
         Write-Host "  Tag: v$newVersionString" -ForegroundColor White
         
         if (-not $SkipTag -and -not $WhatIf) {
-            Write-Host "  🚀 GitHub Actions release workflow should now be triggered automatically" -ForegroundColor Cyan
-            Write-Host "  📊 Monitor progress at: https://github.com/NumidiaLive/MyPowershellTemplates/actions" -ForegroundColor Cyan
+            Write-Host "  [INFO] GitHub Actions release workflow should now be triggered automatically" -ForegroundColor Cyan
+            Write-Host "  [INFO] Monitor progress at: https://github.com/NumidiaLive/MyPowershellTemplates/actions" -ForegroundColor Cyan
         } else {
-            Write-Host "  ⚠️  Remember to push the tag to trigger the automated release" -ForegroundColor Yellow
+            Write-Host "  [WARNING] Remember to push the tag to trigger the automated release" -ForegroundColor Yellow
         }
         
-        Write-Host "`n📋 Next steps:" -ForegroundColor White
+        Write-Host "`n[Next Steps]:" -ForegroundColor White
         Write-Host "  1. Monitor GitHub Actions workflow" -ForegroundColor Gray
         Write-Host "  2. Verify PowerShell Gallery publication" -ForegroundColor Gray
         Write-Host "  3. Check GitHub Release creation" -ForegroundColor Gray
         Write-Host "  4. Test installation: Install-Module MyPowerShellTemplates" -ForegroundColor Gray
         
     } catch {
-        Write-Host "`n❌ Release preparation failed!" -ForegroundColor Red
+        Write-Host "`n[ERROR] Release preparation failed!" -ForegroundColor Red
         Write-Host "Error: $_" -ForegroundColor Red
         throw
     }
 }
 
 end {
-    Write-Host "`n✨ Release script completed." -ForegroundColor Cyan
+    Write-Host "`n*** Release script completed. ***" -ForegroundColor Cyan
 }
