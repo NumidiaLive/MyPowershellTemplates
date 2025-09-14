@@ -195,18 +195,22 @@ process {
         # Step 4: Test module import
         Write-Host "`n[Step 4] Testing module import..." -ForegroundColor Green
         
-        try {
-            Import-Module $manifestPath -Force
-            $module = Get-Module -Name MyPowerShellTemplates
-            
-            if ($module.Version -eq $newVersionString -or $module.Version.ToString() -eq $newVersionString) {
-                Write-Host "  [SUCCESS] Module imports successfully with version $($module.Version)" -ForegroundColor Green
-                Write-Host "  [INFO] Exported functions: $($module.ExportedFunctions.Count)" -ForegroundColor White
-            } else {
-                throw "Version mismatch: Expected $newVersionString, got $($module.Version)"
+        if (-not $WhatIf) {
+            try {
+                Import-Module $manifestPath -Force
+                $module = Get-Module -Name MyPowerShellTemplates
+                
+                if ($module.Version -eq $newVersionString -or $module.Version.ToString() -eq $newVersionString) {
+                    Write-Host "  [SUCCESS] Module imports successfully with version $($module.Version)" -ForegroundColor Green
+                    Write-Host "  [INFO] Exported functions: $($module.ExportedFunctions.Count)" -ForegroundColor White
+                } else {
+                    throw "Version mismatch: Expected $newVersionString, got $($module.Version)"
+                }
+            } catch {
+                throw "Failed to import updated module: $_"
             }
-        } catch {
-            throw "Failed to import updated module: $_"
+        } else {
+            Write-Host "  [INFO] Skipping module import test in WhatIf mode" -ForegroundColor Yellow
         }
         
         # Step 5: Create git tag
@@ -231,6 +235,8 @@ process {
                 git push origin $tagName
                 
                 Write-Host "  [SUCCESS] Changes and tag pushed successfully" -ForegroundColor Green
+            } else {
+                Write-Host "  [INFO] Would create tag: $tagName (WhatIf mode)" -ForegroundColor Yellow
             }
         } else {
             Write-Host "`n[WARNING] Step 5: Skipping git tag creation" -ForegroundColor Yellow
