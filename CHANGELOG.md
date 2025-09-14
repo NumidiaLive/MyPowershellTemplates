@@ -1,0 +1,100 @@
+# Changelog
+
+All notable changes to MyPowerShellTemplates will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- PowerShell Gallery release automation
+- Comprehensive CI/CD pipeline with cross-platform testing
+- Release preparation scripts and tooling
+- Semantic versioning automation
+
+### Changed
+- Updated module manifest with PowerShell Gallery metadata
+- Enhanced documentation with release guides
+
+## [0.0.0.4] - 2024-09-14
+
+### Added
+- Complete GitHub Actions CI/CD pipeline
+- Cross-platform testing on Windows, Linux, and macOS
+- PowerShell 5.1, 7.2, and 7.3 compatibility testing
+- Comprehensive Pester test suite with 26 tests
+- PSScriptAnalyzer compliance validation
+- Test coverage reporting with JaCoCo format
+- GitHub test reporter integration
+- Automated build and artifact creation
+- Template-based code generation system
+- GUI function selector with XAML interface
+- Automation mode detection for CI/CD environments
+
+### Functions
+- `New-PstFunction` - Generate PowerShell functions from templates
+- `New-PstModule` - Scaffold complete PowerShell modules with best practices
+- `New-PstScript` - Create PowerShell scripts with proper structure
+- `New-PstModuleManifest` - Generate module manifests with function exports
+- `Open-PstGuiFunctionSelector` - Interactive template selection GUI
+- `Get-PstAutomationMode` - Detect automation environments (CI/CD)
+- `Set-PstAutomationMode` - Override automation mode detection
+
+### Infrastructure
+- Cross-platform path handling with pattern-based template resolution
+- Module-scoped mocking for reliable test isolation
+- JUnitXml format for test result reporting
+- GitHub Actions permissions configuration for check runs
+- PSScriptAnalyzer settings with zero-tolerance policy
+- Comprehensive error handling and logging
+
+### Testing
+- Unit tests for all public functions
+- Integration tests for template processing
+- Parameter validation testing with reflection
+- Cross-platform template file resolution testing
+- Comprehensive mocking strategy for file system operations
+
+### Documentation
+- Comprehensive README with installation and usage instructions
+- Testing guide with Pester best practices
+- Project restructure documentation
+- GitHub Copilot instructions for development standards
+
+## [0.0.0.3] - 2024-08-24
+
+### Added
+- Initial template system
+- Basic module structure
+- Core function implementations
+
+## [0.0.0.2] - 2024-08-20
+
+### Added
+- Project scaffolding
+- Basic PowerShell module framework
+
+## [0.0.0.1] - 2024-08-15
+
+### Added
+- Initial project creation
+- Basic repository structure
+
+---
+
+## Release Types
+
+- **Added**: New features
+- **Changed**: Changes in existing functionality  
+- **Deprecated**: Soon-to-be removed features
+- **Removed**: Removed features
+- **Fixed**: Bug fixes
+- **Security**: Vulnerability fixes
+
+## Links
+
+- [PowerShell Gallery](https://www.powershellgallery.com/packages/MyPowerShellTemplates)
+- [GitHub Repository](https://github.com/NumidiaLive/MyPowershellTemplates)
+- [Release Guide](docs/RELEASE-GUIDE.md)
+- [Contributing Guide](docs/CONTRIBUTING.md)

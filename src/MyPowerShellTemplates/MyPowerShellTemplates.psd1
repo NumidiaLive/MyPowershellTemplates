@@ -9,7 +9,7 @@
     # Script module or binary module file associated with this manifest.
     RootModule        = 'MyPowerShellTemplates.psm1'
     # Version number of this module.
-    ModuleVersion     = '0.0.0.4'
+    ModuleVersion     = '1.0.0'
     # Supported PSEditions
     # CompatiblePSEditions = @()
     # ID used to uniquely identify this module
@@ -17,13 +17,13 @@
     # Author of this module
     Author            = 'numidia'
     # Company or vendor of this module
-    CompanyName       = 'Unknown'
+    CompanyName       = 'NumidiaLive'
     # Copyright statement for this module
-    Copyright         = '(c) numidia. All rights reserved.'
+    Copyright         = '(c) 2024 NumidiaLive. All rights reserved.'
     # Description of the functionality provided by this module
-    # Description = ''
+    Description = 'A comprehensive PowerShell module development toolkit for creating templates, scaffolding modules, and generating PowerShell scripts with best practices built-in.'
     # Minimum version of the PowerShell engine required by this module
-    # PowerShellVersion = ''
+    PowerShellVersion = '5.1'
     # Name of the PowerShell host required by this module
     # PowerShellHostName = ''
     # Minimum version of the PowerShell host required by this module
@@ -65,19 +65,40 @@
     PrivateData       = @{
         PSData = @{
             # Tags applied to this module. These help with module discovery in online galleries.
-            # Tags = @()
+            Tags = @('PowerShell', 'Template', 'Module', 'Scaffolding', 'Development', 'CodeGeneration', 'PSModule', 'Templates', 'Functions', 'Scripts')
             # A URL to the license for this module.
-            # LicenseUri = ''
+            LicenseUri = 'https://github.com/NumidiaLive/MyPowershellTemplates/blob/main/LICENSE'
             # A URL to the main website for this project.
-            # ProjectUri = ''
+            ProjectUri = 'https://github.com/NumidiaLive/MyPowershellTemplates'
             # A URL to an icon representing this module.
-            # IconUri = ''
+            IconUri = 'https://raw.githubusercontent.com/NumidiaLive/MyPowershellTemplates/main/docs/icon.png'
             # ReleaseNotes of this module
-            # ReleaseNotes = ''
+            ReleaseNotes = @'
+## v0.0.0.4
+- Complete CI/CD pipeline implementation
+- Cross-platform compatibility (Windows, Linux, macOS)
+- Comprehensive test coverage with Pester 5.x
+- PSScriptAnalyzer compliance
+- Template-based code generation for functions, modules, and scripts
+- GUI function selector with XAML interface
+- Automation mode detection for CI/CD environments
+
+## Features
+- New-PstFunction: Generate PowerShell functions from templates
+- New-PstModule: Scaffold complete PowerShell modules
+- New-PstScript: Create PowerShell scripts with best practices
+- New-PstModuleManifest: Generate module manifests
+- Open-PstGuiFunctionSelector: Interactive template selection GUI
+- Get/Set-PstAutomationMode: Automation environment detection
+
+## Requirements
+- PowerShell 5.1+ or PowerShell Core 7+
+- Windows, Linux, or macOS
+'@
             # Prerelease string of this module
             # Prerelease = ''
             # Flag to indicate whether the module requires explicit user acceptance for install/update/save
-            # RequireLicenseAcceptance = $false
+            RequireLicenseAcceptance = $false
             # External dependent modules of this module
             # ExternalModuleDependencies = @()
         } # End of PSData hashtable
