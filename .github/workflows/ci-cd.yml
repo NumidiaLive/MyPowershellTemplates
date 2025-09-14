@@ -14,6 +14,11 @@ jobs:
   test:
     name: Test on PowerShell ${{ matrix.psversion }} - ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      issues: read
+      checks: write
+      pull-requests: write
     strategy:
       fail-fast: false
       matrix:
