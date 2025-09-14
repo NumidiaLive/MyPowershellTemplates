@@ -186,7 +186,25 @@ function Invoke-BuildTest {
         $pesterConfig.Run.Path = './tests'
         $pesterConfig.Run.PassThru = $true
         $pesterConfig.CodeCoverage.Enabled = $true
-        $pesterConfig.CodeCoverage.Path = './src/**/*.ps1'
+        
+        # Build explicit list of PowerShell files for code coverage
+        $coverageFiles = @()
+        $srcPath = './src/MyPowerShellTemplates'
+        if (Test-Path "$srcPath/Public") {
+            $coverageFiles += Get-ChildItem -Path "$srcPath/Public/*.ps1" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+        }
+        if (Test-Path "$srcPath/Private") {
+            $coverageFiles += Get-ChildItem -Path "$srcPath/Private/*.ps1" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+        }
+        
+        if ($coverageFiles.Count -gt 0) {
+            $pesterConfig.CodeCoverage.Path = $coverageFiles
+        } else {
+            # Fallback: disable code coverage if no files found
+            Write-BuildLog "No PowerShell files found for code coverage, disabling coverage analysis" -Level Warning
+            $pesterConfig.CodeCoverage.Enabled = $false
+        }
+        
         $pesterConfig.CodeCoverage.OutputPath = './coverage.xml'
         $pesterConfig.CodeCoverage.OutputFormat = 'JaCoCo'
         $pesterConfig.TestResult.Enabled = $true
