@@ -242,26 +242,39 @@ jobs:
         
         Write-Host "Release notes extracted to: $notesFile"
 
-    - name: Create GitHub Release
-      uses: actions/create-release@v1
+    - name: Create GitHub Release with Asset
+      shell: pwsh
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: ${{ needs.validate.outputs.tag }}
-        release_name: MyPowerShellTemplates ${{ needs.validate.outputs.version }}
-        body_path: ./release-notes.md
-        draft: false
-        prerelease: ${{ needs.validate.outputs.is-prerelease }}
-
-    - name: Upload Release Asset
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./MyPowerShellTemplates-${{ needs.validate.outputs.version }}.zip
-        asset_name: MyPowerShellTemplates-${{ needs.validate.outputs.version }}.zip
-        asset_content_type: application/zip
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        $version = "${{ needs.validate.outputs.version }}"
+        $tag = "${{ needs.validate.outputs.tag }}"
+        $isPrerelease = "${{ needs.validate.outputs.is-prerelease }}" -eq "true"
+        
+        Write-Host "Creating GitHub release for $tag..."
+        
+        # Build the gh release create command
+        $releaseArgs = @(
+          'release', 'create', $tag,
+          "./MyPowerShellTemplates-$version.zip",
+          '--title', "MyPowerShellTemplates $version",
+          '--notes-file', './release-notes.md'
+        )
+        
+        if ($isPrerelease) {
+          $releaseArgs += '--prerelease'
+        }
+        
+        # Create the release with the asset
+        & gh @releaseArgs
+        
+        if ($LASTEXITCODE -eq 0) {
+          Write-Host "✅ GitHub release created successfully!"
+          Write-Host "Release URL: https://github.com/NumidiaLive/MyPowershellTemplates/releases/tag/$tag"
+        } else {
+          Write-Error "Failed to create GitHub release"
+          throw "GitHub release creation failed with exit code $LASTEXITCODE"
+        }
 
   notify:
     name: Post-Release Notifications
