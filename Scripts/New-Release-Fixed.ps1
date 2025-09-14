@@ -195,7 +195,7 @@ process {
         # Step 4: Test module import
         Write-Host "`n[Step 4] Testing module import..." -ForegroundColor Green
         
-        if (-not $WhatIf) {
+        if ($PSCmdlet.ShouldProcess($manifestPath, "Test module import")) {
             try {
                 Import-Module $manifestPath -Force
                 $module = Get-Module -Name MyPowerShellTemplates
