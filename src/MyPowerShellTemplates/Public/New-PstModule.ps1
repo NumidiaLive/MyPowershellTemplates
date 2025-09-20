@@ -29,7 +29,7 @@
         }
         # Check if the Path is not empty (contains any files or folders)
         if (Test-Path -Path $Path) {
-            $existingItems = @(Get-ChildItem -Path $Path)
+            $existingItems = @(Get-ChildItem -Path $Path -Force)
             if ($existingItems.Count -gt 0) {
                 throw "The path '$Path' is not empty. Please choose an empty directory."
             }
