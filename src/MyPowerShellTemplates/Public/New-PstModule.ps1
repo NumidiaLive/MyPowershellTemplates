@@ -29,7 +29,7 @@
         }
         # Check if the Path is not empty (contains any files or folders)
         if (Test-Path -Path $Path) {
-            $existingItems = Get-ChildItem -Path $Path
+            $existingItems = @(Get-ChildItem -Path $Path -Force)
             if ($existingItems.Count -gt 0) {
                 throw "The path '$Path' is not empty. Please choose an empty directory."
             }
@@ -58,7 +58,7 @@
             $Psm1File = Get-ChildItem -Path $Path -Filter "*.psm1" | Select-Object -First 1
             if ($Psm1File) {
                 # Rename the .psm1 file to match the module name
-                $NewPsm1Name = "$Path\$ModuleName.psm1"
+                $NewPsm1Name = Join-Path -Path $Path -ChildPath "$ModuleName.psm1"
                 Rename-Item -Path $Psm1File.FullName -NewName $NewPsm1Name -Force
                 Write-Information -Message "Renamed .psm1 file to '$NewPsm1Name'"
             } else {
@@ -68,7 +68,7 @@
             $Psd1File = Get-ChildItem -Path $Path -Filter "*.psd1" | Select-Object -First 1
             if ($Psd1File) {
                 # Rename the .psd1 file to match the module name
-                $NewPsd1Name = "$Path\$ModuleName.psd1"
+                $NewPsd1Name = Join-Path -Path $Path -ChildPath "$ModuleName.psd1"
                 Rename-Item -Path $Psd1File.FullName -NewName $NewPsd1Name -Force
                 Write-Information -Message "Renamed .psd1 file to '$NewPsd1Name'"
             } else {

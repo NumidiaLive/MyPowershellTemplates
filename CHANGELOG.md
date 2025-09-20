@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3] - 2025-09-20
+
+### Fixed
+- Fixed `New-PstModule` error when executing on empty directories where `$existingItems.Count` property was not found
+- Enhanced array handling in directory validation to prevent PropertyNotFoundException
+
+### Added
+- Comprehensive unit tests for `New-PstModule` function
+- Test coverage for empty directory edge cases and error scenarios
+
+## [1.0.2] - 2024-XX-XX
+
 ### Added
 - PowerShell Gallery release automation
 - Comprehensive CI/CD pipeline with cross-platform testing
