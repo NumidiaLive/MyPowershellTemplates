@@ -9,7 +9,7 @@
     # Script module or binary module file associated with this manifest.
     RootModule        = 'MyPowerShellTemplates.psm1'
     # Version number of this module.
-    ModuleVersion     = '1.0.3'
+    ModuleVersion     = '1.1.0'
     # Supported PSEditions
     # CompatiblePSEditions = @()
     # ID used to uniquely identify this module
@@ -74,6 +74,19 @@
             IconUri     = 'https://raw.githubusercontent.com/NumidiaLive/MyPowershellTemplates/main/docs/icon.png'
             # ReleaseNotes of this module
             ReleaseNotes = @'
+## v1.1.0 (2025-11-09)
+- **NEW FEATURE**: Added complexity levels for function and script templates
+- **ENHANCEMENT**: New-PstFunction now supports -ComplexityLevel parameter (Basic, Moderate, Complex)
+- **ENHANCEMENT**: New-PstScript now supports -ComplexityLevel parameter (Basic, Moderate, Complex)
+- **NEW TEMPLATES**: Added Function-Basic.ps1, Function-Moderate.ps1, Script-Basic.ps1, Script-Complex.ps1
+- **DOCUMENTATION**: Added comprehensive PowerShell Complexity Levels guide
+- **BACKWARD COMPATIBLE**: Existing functions default to Complex level for compatibility
+
+### Complexity Levels:
+- **Basic**: Minimal structure for simple automation tasks
+- **Moderate**: Parameter validation, basic error handling, help documentation
+- **Complex**: Full cmdlet features, pipeline support, begin/process/end blocks
+
 ## v1.0.2 (2025-09-14)
 - Version bump via release script
 
@@ -90,9 +103,9 @@
 - Automation mode detection for CI/CD environments
 
 ## Features
-- New-PstFunction: Generate PowerShell functions from templates
+- New-PstFunction: Generate PowerShell functions from templates with complexity levels
 - New-PstModule: Scaffold complete PowerShell modules
-- New-PstScript: Create PowerShell scripts with best practices
+- New-PstScript: Create PowerShell scripts with complexity levels
 - New-PstModuleManifest: Generate module manifests
 - Open-PstGuiFunctionSelector: Interactive template selection GUI
 - Get/Set-PstAutomationMode: Automation environment detection
