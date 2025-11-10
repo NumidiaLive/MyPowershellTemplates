@@ -1,11 +1,11 @@
-﻿function New-PstScript {
+function New-PstScript {
     <#
 .SYNOPSIS
     Creates a new script file from a template with configurable complexity levels.
 .DESCRIPTION
-    This function takes a name parameter, copies a script template based on the specified 
+    This function takes a name parameter, copies a script template based on the specified
     complexity level, and saves it with the specified name.
-    
+
     Complexity Levels:
     - Basic: Simple script with linear execution and minimal structure
     - Moderate: Script with parameter validation, basic error handling, and logging
@@ -13,7 +13,7 @@
 .PARAMETER Name
     (Required) The name for the new script file.
 .PARAMETER ComplexityLevel
-    (Optional) The complexity level of the script template. Valid values: Basic, Moderate, Complex. 
+    (Optional) The complexity level of the script template. Valid values: Basic, Moderate, Complex.
     Defaults to Moderate for typical script scenarios.
 .PARAMETER Force
     (Optional) Forces creation even if file exists, useful in automation scenarios.
@@ -38,17 +38,17 @@
             HelpMessage = "The name for the new script file.")]
         [ValidatePattern('^[A-Za-z][A-Za-z0-9\-_]*$')]
         [string]$Name,
-        
+
         [Parameter(Mandatory = $false)]
         [ValidateSet("Basic", "Moderate", "Complex")]
         [string]$ComplexityLevel = "Moderate",
-        
+
         [Parameter(Mandatory = $false)]
         [switch]$Force
     )
     begin {
         Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
-        
+
         # Select template based on complexity level
         $templateFileName = switch ($ComplexityLevel) {
             "Basic"     { "Script-Basic.ps1" }
@@ -56,14 +56,14 @@
             "Complex"   { "Script-Complex.ps1" }
             default     { "Script-Moderate.ps1" }  # Fallback to Moderate
         }
-        
-        
+
+
         $templatePath = $Samples[$templateFileName]
         $newFilePath = "$Name.ps1"
-        
+
         Write-Verbose "Using complexity level: $ComplexityLevel"
         Write-Verbose "Selected template: $templateFileName"
-        
+
         if (-not $templatePath) {
             throw "Template '$templateFileName' not found in Samples hashtable. Available templates: $($Samples.Keys -join ', ')"
         }

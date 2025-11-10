@@ -1,4 +1,4 @@
-﻿function Get-PstAutomationMode {
+function Get-PstAutomationMode {
     <#
     .SYNOPSIS
         Gets the current automation mode status for PowerShell Template functions.

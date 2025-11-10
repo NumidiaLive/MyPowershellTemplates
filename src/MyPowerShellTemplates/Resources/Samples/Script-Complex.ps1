@@ -52,7 +52,7 @@ param (
     [Parameter(Mandatory = $false, Position = 0, ValueFromPipeline = $true, ParameterSetName = 'Pipeline')]
     [ValidateNotNull()]
     [object[]]$InputObject,
-    
+
     [Parameter(Mandatory = $true, Position = 0, ParameterSetName = 'Path')]
     [ValidateScript({
             if (-not (Test-Path $_)) {
@@ -61,11 +61,11 @@ param (
             return $true
         })]
     [string]$Path,
-    
+
     [Parameter(Mandatory = $false)]
     [ValidateSet('Process', 'Validate', 'Report', 'Cleanup')]
     [string]$Action = 'Process',
-    
+
     [Parameter(Mandatory = $false)]
     [switch]$Force
 )
@@ -76,20 +76,20 @@ begin {
     Set-StrictMode -Version Latest
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'Continue'
-    
+
     Write-Debug "Script started at $(Get-Date)"
     Write-Verbose "Parameter Set: $($PSCmdlet.ParameterSetName)"
     Write-Verbose "Action: $Action"
-    
+
     # Initialize counters and collections
     $processedCount = 0
     $errorCount = 0
     $results = [System.Collections.Generic.List[PSCustomObject]]::new()
-    
+
     # Validate prerequisites
     try {
         Write-Verbose "Validating script prerequisites..."
-        
+
         # Add any required validation here
         if ($PSCmdlet.ParameterSetName -eq 'Path') {
             Write-Verbose "Validating path: $Path"
@@ -97,7 +97,7 @@ begin {
                 throw "Specified path does not exist: $Path"
             }
         }
-        
+
         Write-Verbose "Prerequisites validated successfully"
     }
     catch {
@@ -110,28 +110,28 @@ begin {
 process {
     try {
         Write-Debug "Processing block started"
-        
+
         # Determine input source
         $itemsToProcess = switch ($PSCmdlet.ParameterSetName) {
-            'Pipeline' { 
+            'Pipeline' {
                 Write-Verbose "Processing pipeline input"
-                $InputObject 
+                $InputObject
             }
-            'Path' { 
+            'Path' {
                 Write-Verbose "Processing path input: $Path"
                 Get-ChildItem -Path $Path -ErrorAction Stop
             }
         }
-        
+
         # Process each item
         foreach ($item in $itemsToProcess) {
             try {
                 Write-Debug "Processing item: $($item.Name ?? $item.ToString())"
-                
+
                 # Construct operation description for ShouldProcess
                 $target = $item.Name ?? $item.ToString()
                 $operation = "Perform $Action operation"
-                
+
                 if ($PSCmdlet.ShouldProcess($target, $operation)) {
                     # Main processing logic based on action
                     $result = switch ($Action) {
@@ -187,12 +187,12 @@ process {
                             }
                         }
                     }
-                    
+
                     # Add result to collection and output
                     $results.Add($result)
                     Write-Output $result
                     $processedCount++
-                    
+
                     # Update progress
                     if ($itemsToProcess.Count -gt 1) {
                         $percentComplete = [math]::Round(($processedCount / $itemsToProcess.Count) * 100, 2)
@@ -212,10 +212,10 @@ process {
                     Timestamp = Get-Date
                     Details = "Error: $($_.Exception.Message)"
                 }
-                
+
                 $results.Add($errorResult)
                 Write-Error "Failed to process item '$($item.Name ?? $item.ToString())': $($_.Exception.Message)"
-                
+
                 # Continue processing other items unless in strict mode
                 if ($ErrorActionPreference -eq 'Stop') {
                     throw
@@ -236,28 +236,28 @@ process {
 end {
     try {
         Write-Debug "Script end block started"
-        
+
         # Generate summary
         $summary = [PSCustomObject]@{
             TotalItems = $processedCount + $errorCount
             ProcessedSuccessfully = $processedCount
             Errors = $errorCount
-            SuccessRate = if (($processedCount + $errorCount) -gt 0) { 
-                [math]::Round(($processedCount / ($processedCount + $errorCount)) * 100, 2) 
+            SuccessRate = if (($processedCount + $errorCount) -gt 0) {
+                [math]::Round(($processedCount / ($processedCount + $errorCount)) * 100, 2)
             } else { 0 }
             Action = $Action
             CompletedAt = Get-Date
         }
-        
+
         Write-Verbose "Processing Summary:"
         Write-Verbose "  Total Items: $($summary.TotalItems)"
         Write-Verbose "  Successful: $($summary.ProcessedSuccessfully)"
         Write-Verbose "  Errors: $($summary.Errors)"
         Write-Verbose "  Success Rate: $($summary.SuccessRate)%"
-        
+
         # Output summary
         Write-Output $summary
-        
+
         # Exit with appropriate code
         if ($errorCount -gt 0) {
             Write-Warning "Script completed with $errorCount errors"

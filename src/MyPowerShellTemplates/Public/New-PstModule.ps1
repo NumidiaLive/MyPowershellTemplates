@@ -1,12 +1,12 @@
-﻿function New-PstModule {
+function New-PstModule {
     <#
 .SYNOPSIS
     Creates a new PowerShell module from a template zip file.
 .DESCRIPTION
     This function unpacks a zip file containing a base module template, renames the `.psm1` and `.psd1` template files
     according to the module name (derived from the leaf of the Path parameter), and performs error handling.
-    
-    Module templates are created with Complex-level features including proper folder structure, 
+
+    Module templates are created with Complex-level features including proper folder structure,
     manifest files, and PowerShell best practices for production-ready modules.
 .PARAMETER Path
     (Optional) The destination path where the new module will be created. Defaults to the current directory.

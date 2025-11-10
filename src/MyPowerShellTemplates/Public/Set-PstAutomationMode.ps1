@@ -1,4 +1,4 @@
-﻿function Set-PstAutomationMode {
+function Set-PstAutomationMode {
     <#
     .SYNOPSIS
         Sets the automation mode for PowerShell Template functions.

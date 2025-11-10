@@ -1,11 +1,11 @@
-﻿function New-PstFunction {
+function New-PstFunction {
     <#
 .SYNOPSIS
     Creates a new PowerShell function from a template with configurable complexity levels.
 .DESCRIPTION
-    This function takes an approved verb and noun, copies a function template based on the specified 
+    This function takes an approved verb and noun, copies a function template based on the specified
     complexity level, and renames the file and function block to the specified verb-noun combination.
-    
+
     Complexity Levels:
     - Basic: Simple function with minimal structure (no error handling, basic parameters)
     - Moderate: Function with parameter validation, basic error handling, and help documentation
@@ -15,7 +15,7 @@
 .PARAMETER Noun
     (Required) The noun for the function name.
 .PARAMETER ComplexityLevel
-    (Optional) The complexity level of the function template. Valid values: Basic, Moderate, Complex. 
+    (Optional) The complexity level of the function template. Valid values: Basic, Moderate, Complex.
     Defaults to Complex for backward compatibility.
 .PARAMETER Force
     (Optional) Forces creation even if file exists, useful in automation scenarios.
@@ -40,22 +40,22 @@
             HelpMessage = "The approved verb for the function name.")]
         [ValidateSet("Add", "Approve", "Assert", "Backup", "Block", "Checkpoint", "Clear", "Close", "Compare", "Complete", "Compress", "Confirm", "Connect", "Convert", "ConvertFrom", "ConvertTo", "Copy", "Debug", "Deny", "Disable", "Disconnect", "Dismount", "Edit", "Enable", "Enter", "Exit", "Expand", "Export", "Find", "Format", "Get", "Grant", "Group", "Hide", "Import", "Initialize", "Install", "Invoke", "Join", "Limit", "Lock", "Measure", "Merge", "Mount", "Move", "New", "Open", "Optimize", "Out", "Ping", "Pop", "Protect", "Publish", "Push", "Read", "Receive", "Redo", "Register", "Remove", "Rename", "Repair", "Request", "Reset", "Resize", "Resolve", "Restart", "Restore", "Resume", "Revoke", "Save", "Search", "Select", "Send", "Set", "Show", "Skip", "Split", "Start", "Step", "Stop", "Submit", "Suspend", "Switch", "Sync", "Test", "Trace", "Unblock", "Undo", "Uninstall", "Unlock", "Unprotect", "Unpublish", "Unregister", "Update", "Use", "Wait", "Watch", "Write")]
         [string]$Verb,
-        
+
         [Parameter(Mandatory = $true, Position = 1,
             HelpMessage = "The noun for the function name.")]
         [ValidatePattern('^[A-Za-z][A-Za-z0-9]*$')]
         [string]$Noun,
-        
+
         [Parameter(Mandatory = $false)]
         [ValidateSet("Basic", "Moderate", "Complex")]
         [string]$ComplexityLevel = "Complex",
-        
+
         [Parameter(Mandatory = $false)]
         [switch]$Force
     )
     begin {
         Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
-        
+
         # Select template based on complexity level
         $templateFileName = switch ($ComplexityLevel) {
             "Basic"     { "Function-Basic.ps1" }
@@ -63,7 +63,7 @@
             "Complex"   { "Function-Complex.ps1" }
             default     { "Function-Complex.ps1" }  # Fallback to Complex
         }
-        
+
         $templatePath = $Samples[$templateFileName]
         $newFunctionName = "$Verb-$Noun"
         $newFilePath = "$newFunctionName.ps1"

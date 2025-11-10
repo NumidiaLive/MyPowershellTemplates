@@ -1,4 +1,4 @@
-﻿function Get-ModuleRootFilePath {
+function Get-ModuleRootFilePath {
     <#
 .SYNOPSIS
     Gets the PstModules ModuleRootFilePath variable

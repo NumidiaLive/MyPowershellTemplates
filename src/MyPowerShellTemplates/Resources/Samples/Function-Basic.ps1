@@ -3,10 +3,10 @@ function Verb-Noun {
     param(
         $Parameter
     )
-    
+
     # Main function logic goes here
     Write-Output "Processing $Parameter"
-    
+
     # Return result
     return $Parameter
 }

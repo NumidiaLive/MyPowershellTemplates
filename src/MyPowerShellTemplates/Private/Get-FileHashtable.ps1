@@ -1,4 +1,4 @@
-﻿function Get-FileHashtable {
+function Get-FileHashtable {
     <#
 .SYNOPSIS
     This function creates a hashtable representing the files in a given directory.

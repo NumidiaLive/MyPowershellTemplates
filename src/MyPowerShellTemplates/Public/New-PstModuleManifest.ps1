@@ -1,4 +1,4 @@
-﻿function New-PstModuleManifest {
+function New-PstModuleManifest {
     <#
 .SYNOPSIS
     Generates a PowerShell module manifest by enumerating all function files in the Public folder and updating the module version.

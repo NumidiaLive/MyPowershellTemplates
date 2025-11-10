@@ -1,4 +1,4 @@
-﻿#requires -version 5
+#requires -version 5
 <#
 .SYNOPSIS
     <Overview of script>
