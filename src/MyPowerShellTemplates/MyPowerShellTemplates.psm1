@@ -67,10 +67,40 @@ try {
     } else {
         Write-Warning "'$($Script:PrivatePath)' does not contain any .ps1 files."
     }
-    # get Resources and create FileHashTables varuables
-    $Resources = Get-ChildItem -Path (Join-Path -Path $PSScriptRoot -ChildPath Resources) -Directory
-    foreach ($Resource in $Resources) {
-        Set-Variable -Name $Resource.Name -Value $(Get-FileHashtable -Path $Resource.FullName)
+    # get Resources and create FileHashTables variables
+    try {
+        $resourcesPath = Join-Path -Path $PSScriptRoot -ChildPath Resources
+        Write-Verbose "Looking for resources in: $resourcesPath"
+        
+        if (Test-Path $resourcesPath) {
+            $Resources = Get-ChildItem -Path $resourcesPath -Directory
+            Write-Verbose "Found $($Resources.Count) resource directories"
+            
+            foreach ($Resource in $Resources) {
+                Write-Verbose "Processing resource directory: $($Resource.Name) at $($Resource.FullName)"
+                try {
+                    $hashtable = Get-FileHashtable -Path $Resource.FullName
+                    Set-Variable -Name $Resource.Name -Value $hashtable -Scope Script
+                    Write-Verbose "Created variable $($Resource.Name) with $($hashtable.Count) entries"
+                    
+                    # Debug: Show what's in the hashtable
+                    if ($Resource.Name -eq 'Samples') {
+                        Write-Verbose "Samples hashtable contents:"
+                        $hashtable.GetEnumerator() | ForEach-Object { 
+                            Write-Verbose "  $($_.Key) = $($_.Value)" 
+                        }
+                    }
+                }
+                catch {
+                    Write-Warning "Failed to create hashtable for resource $($Resource.Name): $($_.Exception.Message)"
+                }
+            }
+        } else {
+            Write-Warning "Resources directory not found: $resourcesPath"
+        }
+    }
+    catch {
+        Write-Warning "Error processing resources: $($_.Exception.Message)"
     }
     Write-Output "'$($Script:ModuleRootFileName)' imported successfuly at '$(Get-Date)'"
 } catch {
