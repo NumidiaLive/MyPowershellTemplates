@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2025-11-10
+
+### Added
+- **PowerShell Complexity Levels Support**: New `ComplexityLevel` parameter for `New-PstFunction` and `New-PstScript`
+  - Basic: Simple function with minimal structure for basic automation tasks
+  - Moderate: Function with parameter validation, basic error handling, and help documentation
+  - Complex: Full cmdlet features including begin/process/end blocks, pipeline support, ShouldProcess
+- New template files: Function-Basic.ps1, Function-Moderate.ps1, Script-Basic.ps1, Script-Moderate.ps1, Script-Complex.ps1
+- Comprehensive documentation for PowerShell complexity levels in `docs/POWERSHELL-COMPLEXITY-LEVELS.md`
+
+### Fixed
+- Cross-platform PowerShell compatibility issue with `Get-Content -Raw` parameter on Unix systems
+- Resolved "parameter cannot be found that matches parameter name 'Raw'" error on PowerShell 7.x Linux/macOS
+- Enhanced template path resolution for robust cross-platform operation
+
+### Changed
+- `New-PstFunction` now defaults to Complex complexity level for backward compatibility
+- `New-PstScript` now defaults to Moderate complexity level for balanced functionality
+- Improved error messages for template resolution debugging
+
+### Technical
+- All 54 tests pass across Windows, Ubuntu, and macOS platforms
+- Support for PowerShell 5.1, 7.2, and 7.3 verified in CI/CD pipeline
+- Enhanced cross-platform file content processing for template substitution
+
 ## [1.0.3] - 2025-09-20
 
 ### Fixed

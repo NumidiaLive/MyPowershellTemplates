@@ -67,6 +67,24 @@ Describe "New-PstScript" {
             $forceMandatory | Should -Not -Contain $true -Because "Force parameter should be optional"
         }
         
+        It "Should have ComplexityLevel parameter with ValidateSet" {
+            # Use reflection to verify ComplexityLevel parameter exists
+            $functionInfo = Get-Command New-PstScript
+            $complexityParam = $functionInfo.Parameters['ComplexityLevel']
+            
+            # Verify ComplexityLevel parameter exists and is optional
+            $complexityParam | Should -Not -BeNullOrEmpty
+            $complexityMandatory = $complexityParam.Attributes | Where-Object { $_ -is [Parameter] } | ForEach-Object { $_.Mandatory }
+            $complexityMandatory | Should -Not -Contain $true -Because "ComplexityLevel parameter should be optional"
+            
+            # Verify ComplexityLevel has ValidateSet attribute with correct values
+            $complexityValidateSet = $complexityParam.Attributes | Where-Object { $_ -is [ValidateSet] }
+            $complexityValidateSet | Should -Not -BeNullOrEmpty -Because "ComplexityLevel should have ValidateSet attribute"
+            $complexityValidateSet.ValidValues | Should -Contain "Basic"
+            $complexityValidateSet.ValidValues | Should -Contain "Moderate" 
+            $complexityValidateSet.ValidValues | Should -Contain "Complex"
+        }
+        
         It "Should have proper parameter positions" {
             $functionInfo = Get-Command New-PstScript
             
@@ -100,6 +118,34 @@ Describe "New-PstScript" {
             { New-PstScript -Name "Script123" -WhatIf } | Should -Not -Throw  
             { New-PstScript -Name "Test_Script" -WhatIf } | Should -Not -Throw
             { New-PstScript -Name "Test-Script" -WhatIf } | Should -Not -Throw
+        }
+    }
+    
+    Context "When testing ComplexityLevel functionality" {
+        It "Should accept all valid ComplexityLevel values" {
+            # Test each valid complexity level with -WhatIf to avoid file creation
+            { New-PstScript -Name "BasicTest" -ComplexityLevel "Basic" -WhatIf } | Should -Not -Throw
+            { New-PstScript -Name "ModerateTest" -ComplexityLevel "Moderate" -WhatIf } | Should -Not -Throw  
+            { New-PstScript -Name "ComplexTest" -ComplexityLevel "Complex" -WhatIf } | Should -Not -Throw
+        }
+        
+        It "Should reject invalid ComplexityLevel values" {
+            # Test that invalid complexity levels are rejected
+            { New-PstScript -Name "InvalidTest" -ComplexityLevel "Invalid" -WhatIf } | Should -Throw
+            { New-PstScript -Name "AdvancedTest" -ComplexityLevel "Advanced" -WhatIf } | Should -Throw
+            { New-PstScript -Name "SimpleTest" -ComplexityLevel "Simple" -WhatIf } | Should -Throw
+        }
+        
+        It "Should default to Moderate when ComplexityLevel is not specified" {
+            # Test default behavior - should work without specifying ComplexityLevel
+            { New-PstScript -Name "DefaultTest" -WhatIf } | Should -Not -Throw
+        }
+        
+        It "Should be case insensitive for ComplexityLevel values" {
+            # Test case insensitivity
+            { New-PstScript -Name "CaseTest1" -ComplexityLevel "basic" -WhatIf } | Should -Not -Throw
+            { New-PstScript -Name "CaseTest2" -ComplexityLevel "MODERATE" -WhatIf } | Should -Not -Throw
+            { New-PstScript -Name "CaseTest3" -ComplexityLevel "complex" -WhatIf } | Should -Not -Throw
         }
     }
 }

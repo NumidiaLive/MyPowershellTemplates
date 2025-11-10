@@ -5,13 +5,17 @@
 .DESCRIPTION
     This function unpacks a zip file containing a base module template, renames the `.psm1` and `.psd1` template files
     according to the module name (derived from the leaf of the Path parameter), and performs error handling.
+    
+    Module templates are created with Complex-level features including proper folder structure, 
+    manifest files, and PowerShell best practices for production-ready modules.
 .PARAMETER Path
     (Optional) The destination path where the new module will be created. Defaults to the current directory.
 .EXAMPLE
     New-PstModule -Path "C:\Modules\MyNewModule"
-    This example creates a new module named `MyNewModule` in the `C:\Modules` directory.
+    This example creates a new module named `MyNewModule` in the `C:\Modules` directory with complex-level features.
 .NOTES
-    This function is useful for quickly generating new PowerShell modules based on a standardized template.
+    This function creates production-ready PowerShell modules with proper structure and best practices.
+    Module templates always use Complex-level patterns for reliability and maintainability.
 .LINK
     No links available.
 #>

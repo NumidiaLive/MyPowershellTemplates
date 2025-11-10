@@ -1,16 +1,34 @@
 ﻿function New-PstScript {
     <#
 .SYNOPSIS
-    Creates a new script file from a base template.
+    Creates a new script file from a template with configurable complexity levels.
 .DESCRIPTION
-    This function takes a name parameter, copies a script template, and saves it with the specified name.
+    This function takes a name parameter, copies a script template based on the specified 
+    complexity level, and saves it with the specified name.
+    
+    Complexity Levels:
+    - Basic: Simple script with linear execution and minimal structure
+    - Moderate: Script with parameter validation, basic error handling, and logging
+    - Complex: Advanced script with begin/process/end blocks, pipeline support, and comprehensive features
 .PARAMETER Name
     (Required) The name for the new script file.
+.PARAMETER ComplexityLevel
+    (Optional) The complexity level of the script template. Valid values: Basic, Moderate, Complex. 
+    Defaults to Moderate for typical script scenarios.
+.PARAMETER Force
+    (Optional) Forces creation even if file exists, useful in automation scenarios.
 .EXAMPLE
     New-PstScript -Name MyScript
-    This example creates a new script file named MyScript.ps1 based on the template.
+    Creates a new moderate complexity script file named MyScript.ps1.
+.EXAMPLE
+    New-PstScript -Name SimpleTask -ComplexityLevel Basic
+    Creates a simple script with minimal structure for basic automation.
+.EXAMPLE
+    New-PstScript -Name AdvancedProcessor -ComplexityLevel Complex
+    Creates an advanced script with full begin/process/end structure and pipeline support.
 .NOTES
-    Ensure that the template file Script.ps1 exists in the same directory as this script.
+    Ensure that the appropriate template files exist in the Resources/Samples directory.
+    Template files: Script-Basic.ps1, Script-Moderate.ps1, Script-Complex.ps1
 .LINK
     For more information on PowerShell scripting, visit: https://docs.microsoft.com/en-us/powershell/scripting/overview
 #>
@@ -20,16 +38,38 @@
             HelpMessage = "The name for the new script file.")]
         [ValidatePattern('^[A-Za-z][A-Za-z0-9\-_]*$')]
         [string]$Name,
+        
+        [Parameter(Mandatory = $false)]
+        [ValidateSet("Basic", "Moderate", "Complex")]
+        [string]$ComplexityLevel = "Moderate",
+        
         [Parameter(Mandatory = $false)]
         [switch]$Force
     )
     begin {
         Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
-        $templatePath = $Samples["Script.ps1"]
+        
+        # Select template based on complexity level
+        $templateFileName = switch ($ComplexityLevel) {
+            "Basic"     { "Script-Basic.ps1" }
+            "Moderate"  { "Script-Moderate.ps1" }
+            "Complex"   { "Script-Complex.ps1" }
+            default     { "Script-Moderate.ps1" }  # Fallback to Moderate
+        }
+        
+        
+        $templatePath = $Samples[$templateFileName]
         $newFilePath = "$Name.ps1"
+        
+        Write-Verbose "Using complexity level: $ComplexityLevel"
+        Write-Verbose "Selected template: $templateFileName"
+        
+        if (-not $templatePath) {
+            throw "Template '$templateFileName' not found in Samples hashtable. Available templates: $($Samples.Keys -join ', ')"
+        }
         if (-not (Test-Path $templatePath)) {
             throw "Template file not found: $templatePath"
-        }else {
+        } else {
             Write-Verbose "Template file found: $templatePath"
         }
     }
