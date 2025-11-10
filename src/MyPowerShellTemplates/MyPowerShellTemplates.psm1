@@ -69,15 +69,8 @@ try {
     }
     # get Resources and create FileHashTables varuables
     $Resources = Get-ChildItem -Path (Join-Path -Path $PSScriptRoot -ChildPath Resources) -Directory
-    Write-Verbose "DEBUG: Found $($Resources.Count) resource directories"
     foreach ($Resource in $Resources) {
-        Write-Verbose "DEBUG: Processing resource: $($Resource.Name) at $($Resource.FullName)"
-        $hashtable = Get-FileHashtable -Path $Resource.FullName
-        Set-Variable -Name $Resource.Name -Value $hashtable
-        Write-Verbose "DEBUG: Created variable $($Resource.Name) with $($hashtable.Count) entries"
-        if ($Resource.Name -eq 'Samples') {
-            Write-Verbose "DEBUG: Samples hashtable keys: $($hashtable.Keys -join ', ')"
-        }
+        Set-Variable -Name $Resource.Name -Value $(Get-FileHashtable -Path $Resource.FullName)
     }
     Write-Output "'$($Script:ModuleRootFileName)' imported successfuly at '$(Get-Date)'"
 } catch {

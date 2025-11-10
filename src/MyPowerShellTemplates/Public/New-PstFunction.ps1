@@ -64,13 +64,6 @@
             default     { "Function-Complex.ps1" }  # Fallback to Complex
         }
         
-        Write-Verbose "DEBUG: Samples variable type: $($Samples.GetType().Name)"
-        Write-Verbose "DEBUG: Samples variable null check: $($Samples -eq $null)"
-        Write-Verbose "DEBUG: Samples variable count: $($Samples.Count)"
-        if ($Samples) {
-            Write-Verbose "DEBUG: Available template keys: $($Samples.Keys -join ', ')"
-        }
-        
         $templatePath = $Samples[$templateFileName]
         $newFunctionName = "$Verb-$Noun"
         $newFilePath = "$newFunctionName.ps1"
@@ -111,7 +104,7 @@
             # Proceed with file creation - skip ShouldProcess in automation mode
             if ($isAutomationMode -or $PSCmdlet.ShouldProcess($newFilePath, "Create new function file")) {
                 Write-Verbose "Getting file content from '$($templatePath)'"
-                $templateContent = Get-Content -Path $templatePath -Raw
+                $templateContent = (Get-Content -Path $templatePath) -join "`n"
                 Write-Verbose "Replacing '""Function Verb-Noun"" with ""Function $($newFunctionName)""' "
                 $newContent = $templateContent -replace "Function Verb-Noun", "Function $newFunctionName"
                 Write-Verbose "Set-Content to path '$($newFilePath)'"
