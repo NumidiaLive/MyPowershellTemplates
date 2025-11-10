@@ -64,6 +64,9 @@
         Write-Verbose "Using complexity level: $ComplexityLevel"
         Write-Verbose "Selected template: $templateFileName"
         
+        if (-not $templatePath) {
+            throw "Template '$templateFileName' not found in Samples hashtable. Available templates: $($Samples.Keys -join ', ')"
+        }
         if (-not (Test-Path $templatePath)) {
             throw "Template file not found: $templatePath"
         } else {
