@@ -57,60 +57,15 @@
             default     { "Script-Moderate.ps1" }  # Fallback to Moderate
         }
         
-        # Get the template file path based on complexity level
-        $templatePath = $null
         
-        # Try to get template from Samples hashtable first
-        if ($Samples -and $Samples.ContainsKey($templateFileName)) {
-            $templatePath = $Samples[$templateFileName]
-            Write-Verbose "Found template in Samples hashtable: $templatePath"
-        } else {
-            Write-Verbose "Template not found in Samples hashtable or hashtable not available"
-            if ($Samples) {
-                Write-Verbose "Available templates in Samples:"
-                $Samples.GetEnumerator() | ForEach-Object { Write-Verbose "  $($_.Key)" }
-            } else {
-                Write-Verbose "Samples hashtable is null or empty"
-            }
-        }
-        
-        # Fallback: try to construct path manually if hashtable lookup fails
-        if (-not $templatePath -or -not (Test-Path $templatePath)) {
-            Write-Verbose "Trying fallback template path resolution"
-            $resourcesPath = Join-Path -Path $PSScriptRoot -ChildPath ".." -AdditionalChildPath "Resources", "Samples"
-            $fallbackPath = Join-Path -Path $resourcesPath -ChildPath $templateFileName
-            Write-Verbose "Fallback path: $fallbackPath"
-            
-            if (Test-Path $fallbackPath) {
-                $templatePath = $fallbackPath
-                Write-Verbose "Using fallback template path: $templatePath"
-            } else {
-                Write-Verbose "Fallback template path does not exist: $fallbackPath"
-                
-                # Try alternative fallback paths for different CI environments
-                $alternativePaths = @(
-                    (Join-Path -Path $PSScriptRoot -ChildPath "Resources" | Join-Path -ChildPath "Samples" | Join-Path -ChildPath $templateFileName),
-                    (Join-Path -Path $script:ModulePSScriptRoot -ChildPath "Resources" | Join-Path -ChildPath "Samples" | Join-Path -ChildPath $templateFileName)
-                )
-                
-                foreach ($altPath in $alternativePaths) {
-                    Write-Verbose "Trying alternative path: $altPath"
-                    if (Test-Path $altPath) {
-                        $templatePath = $altPath
-                        Write-Verbose "Using alternative template path: $templatePath"
-                        break
-                    }
-                }
-            }
-        }
-        
+        $templatePath = $Samples[$templateFileName]
         $newFilePath = "$Name.ps1"
         
         Write-Verbose "Using complexity level: $ComplexityLevel"
         Write-Verbose "Selected template: $templateFileName"
         
-        if (-not $templatePath -or -not (Test-Path $templatePath)) {
-            throw "Template file not found: $templateFileName. Ensure that the appropriate template files exist in the Resources/Samples directory."
+        if (-not (Test-Path $templatePath)) {
+            throw "Template file not found: $templatePath"
         } else {
             Write-Verbose "Template file found: $templatePath"
         }
