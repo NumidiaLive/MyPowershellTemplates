@@ -64,6 +64,13 @@
             default     { "Function-Complex.ps1" }  # Fallback to Complex
         }
         
+        Write-Verbose "DEBUG: Samples variable type: $($Samples.GetType().Name)"
+        Write-Verbose "DEBUG: Samples variable null check: $($Samples -eq $null)"
+        Write-Verbose "DEBUG: Samples variable count: $($Samples.Count)"
+        if ($Samples) {
+            Write-Verbose "DEBUG: Available template keys: $($Samples.Keys -join ', ')"
+        }
+        
         $templatePath = $Samples[$templateFileName]
         $newFunctionName = "$Verb-$Noun"
         $newFilePath = "$newFunctionName.ps1"
