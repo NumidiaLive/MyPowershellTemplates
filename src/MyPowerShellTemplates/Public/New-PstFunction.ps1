@@ -64,15 +64,32 @@
             default     { "Function-Complex.ps1" }  # Fallback to Complex
         }
         
-        $templatePath = $Samples[$templateFileName]
+        # Get the template file path based on complexity level
+        $templatePath = $null
+        
+        # Try to get template from Samples hashtable first
+        if ($Samples -and $Samples.ContainsKey($templateFileName)) {
+            $templatePath = $Samples[$templateFileName]
+        }
+        
+        # Fallback: try to construct path manually if hashtable lookup fails
+        if (-not $templatePath -or -not (Test-Path $templatePath)) {
+            $resourcesPath = Join-Path -Path $PSScriptRoot -ChildPath ".." -AdditionalChildPath "Resources", "Samples"
+            $fallbackPath = Join-Path -Path $resourcesPath -ChildPath $templateFileName
+            if (Test-Path $fallbackPath) {
+                $templatePath = $fallbackPath
+                Write-Verbose "Using fallback template path: $templatePath"
+            }
+        }
+        
         $newFunctionName = "$Verb-$Noun"
         $newFilePath = "$newFunctionName.ps1"
         
         Write-Verbose "Using complexity level: $ComplexityLevel"
         Write-Verbose "Selected template: $templateFileName"
         
-        if (-not (Test-Path $templatePath)) {
-            throw "Template file not found: $templatePath"
+        if (-not $templatePath -or -not (Test-Path $templatePath)) {
+            throw "Template file not found: $templateFileName. Ensure that the appropriate template files exist in the Resources/Samples directory."
         } else {
             Write-Verbose "Template file found: $templatePath"
         }
