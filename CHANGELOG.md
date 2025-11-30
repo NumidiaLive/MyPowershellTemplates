@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2025-11-30
+
+### Added
+- **Project Layout Support**: New `-IncludeProjectLayout` parameter for all cmdlets
+  - `New-PstFunction`: Creates complete project structure with src/, tests/Unit/, tests/Integration/, docs/ directories
+  - `New-PstScript`: Creates project structure with standard PowerShell project layout
+  - `New-PstModule`: Creates project structure for module development
+  - Automatically generates README.md and .gitignore files when enabled
+
+### Removed
+- Legacy C# WPF GUI files (Gui/ directory) - functionality migrated to PowerShell-based GUI
+- Obsolete Get-TestClean.ps1 script
+
+### Fixed
+- WhatIf support in `New-PstModule`: File operations now properly execute only when ShouldProcess returns true
+- PSScriptAnalyzer trailing whitespace warnings
+
 ## [1.2.0] - 2025-11-10
 
 ### Added
