@@ -184,30 +184,31 @@ temp/
             # Extract the contents of the zip file to the destination path
             if ($PSCmdlet.ShouldProcess($ModuleDestination, "Extract module template")) {
                 Expand-Archive -Path $ZipFilePath -DestinationPath $ModuleDestination -Force
-            }
-            # Get the .psm1 file from the extracted contents
-            $Psm1File = Get-ChildItem -Path $ModuleDestination -Filter "*.psm1" | Select-Object -First 1
-            if ($Psm1File) {
-                # Rename the .psm1 file to match the module name
-                $NewPsm1Name = Join-Path -Path $ModuleDestination -ChildPath "$ModuleName.psm1"
-                if ($PSCmdlet.ShouldProcess($NewPsm1Name, "Rename .psm1 file")) {
-                    Rename-Item -Path $Psm1File.FullName -NewName $NewPsm1Name -Force
-                    Write-Information -Message "Renamed .psm1 file to '$NewPsm1Name'"
+                
+                # Get the .psm1 file from the extracted contents
+                $Psm1File = Get-ChildItem -Path $ModuleDestination -Filter "*.psm1" | Select-Object -First 1
+                if ($Psm1File) {
+                    # Rename the .psm1 file to match the module name
+                    $NewPsm1Name = Join-Path -Path $ModuleDestination -ChildPath "$ModuleName.psm1"
+                    if ($PSCmdlet.ShouldProcess($NewPsm1Name, "Rename .psm1 file")) {
+                        Rename-Item -Path $Psm1File.FullName -NewName $NewPsm1Name -Force
+                        Write-Information -Message "Renamed .psm1 file to '$NewPsm1Name'"
+                    }
+                } else {
+                    throw "No .psm1 file found in the extracted template."
                 }
-            } else {
-                throw "No .psm1 file found in the extracted template."
-            }
-            # Get the .psd1 file from the extracted contents
-            $Psd1File = Get-ChildItem -Path $ModuleDestination -Filter "*.psd1" | Select-Object -First 1
-            if ($Psd1File) {
-                # Rename the .psd1 file to match the module name
-                $NewPsd1Name = Join-Path -Path $ModuleDestination -ChildPath "$ModuleName.psd1"
-                if ($PSCmdlet.ShouldProcess($NewPsd1Name, "Rename .psd1 file")) {
-                    Rename-Item -Path $Psd1File.FullName -NewName $NewPsd1Name -Force
-                    Write-Information -Message "Renamed .psd1 file to '$NewPsd1Name'"
+                # Get the .psd1 file from the extracted contents
+                $Psd1File = Get-ChildItem -Path $ModuleDestination -Filter "*.psd1" | Select-Object -First 1
+                if ($Psd1File) {
+                    # Rename the .psd1 file to match the module name
+                    $NewPsd1Name = Join-Path -Path $ModuleDestination -ChildPath "$ModuleName.psd1"
+                    if ($PSCmdlet.ShouldProcess($NewPsd1Name, "Rename .psd1 file")) {
+                        Rename-Item -Path $Psd1File.FullName -NewName $NewPsd1Name -Force
+                        Write-Information -Message "Renamed .psd1 file to '$NewPsd1Name'"
+                    }
+                } else {
+                    Write-Warning -Message "No .psd1 file found in the extracted template."
                 }
-            } else {
-                Write-Warning -Message "No .psd1 file found in the extracted template."
             }
 
             if ($IncludeProjectLayout) {
