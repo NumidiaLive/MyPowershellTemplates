@@ -184,7 +184,7 @@ temp/
             # Extract the contents of the zip file to the destination path
             if ($PSCmdlet.ShouldProcess($ModuleDestination, "Extract module template")) {
                 Expand-Archive -Path $ZipFilePath -DestinationPath $ModuleDestination -Force
-                
+
                 # Get the .psm1 file from the extracted contents
                 $Psm1File = Get-ChildItem -Path $ModuleDestination -Filter "*.psm1" | Select-Object -First 1
                 if ($Psm1File) {
