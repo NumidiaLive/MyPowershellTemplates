@@ -19,6 +19,8 @@ function New-PstFunction {
     Defaults to Complex for backward compatibility.
 .PARAMETER Force
     (Optional) Forces creation even if file exists, useful in automation scenarios.
+.PARAMETER IncludeProjectLayout
+    (Optional) Creates a complete project structure including src/, tests/, docs/ directories and supporting files.
 .EXAMPLE
     New-PstFunction -Verb Get -Noun Item
     Creates a new complex function file named Get-Item.ps1 with full cmdlet features.
@@ -28,6 +30,9 @@ function New-PstFunction {
 .EXAMPLE
     New-PstFunction -Verb Set -Noun Configuration -ComplexityLevel Moderate
     Creates a moderately complex function with parameter validation and error handling.
+.EXAMPLE
+    New-PstFunction -Verb Get -Noun UserData -IncludeProjectLayout
+    Creates a complete project structure with Get-UserData.ps1 in src/, test files, documentation, and .gitignore.
 .NOTES
     Ensure that the appropriate template files exist in the Resources/Samples directory.
     Template files: Function-Basic.ps1, Function-Moderate.ps1, Function-Complex.ps1
@@ -51,7 +56,10 @@ function New-PstFunction {
         [string]$ComplexityLevel = "Complex",
 
         [Parameter(Mandatory = $false)]
-        [switch]$Force
+        [switch]$Force,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$IncludeProjectLayout
     )
     begin {
         Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
@@ -66,7 +74,14 @@ function New-PstFunction {
 
         $templatePath = $Samples[$templateFileName]
         $newFunctionName = "$Verb-$Noun"
-        $newFilePath = "$newFunctionName.ps1"
+
+        # Determine file path based on project layout option
+        if ($IncludeProjectLayout) {
+            $projectRoot = $newFunctionName
+            $newFilePath = Join-Path $projectRoot "src" "$newFunctionName.ps1"
+        } else {
+            $newFilePath = "$newFunctionName.ps1"
+        }
 
         Write-Verbose "Using complexity level: $ComplexityLevel"
         Write-Verbose "Selected template: $templateFileName"
@@ -90,6 +105,144 @@ function New-PstFunction {
             ($Host.Name -eq 'ServerRemoteHost') -or
             (-not [Environment]::UserInteractive) -or
             ($global:ConfirmPreference -eq 'None')
+
+            # Create project structure if IncludeProjectLayout is specified
+            if ($IncludeProjectLayout) {
+                $projectRoot = $newFunctionName
+
+                # Create directory structure
+                $directories = @(
+                    $projectRoot,
+                    (Join-Path $projectRoot "src"),
+                    (Join-Path $projectRoot "tests"),
+                    (Join-Path $projectRoot "tests" "Unit"),
+                    (Join-Path $projectRoot "tests" "Integration"),
+                    (Join-Path $projectRoot "docs")
+                )
+
+                foreach ($dir in $directories) {
+                    if (-not (Test-Path $dir)) {
+                        if ($isAutomationMode -or $PSCmdlet.ShouldProcess($dir, "Create directory")) {
+                            New-Item -Path $dir -ItemType Directory -Force | Out-Null
+                            Write-Verbose "Created directory: $dir"
+                        }
+                    }
+                }
+
+                # Create README.md in root
+                $readmeContent = @"
+# $newFunctionName
+
+PowerShell function for [brief description].
+
+## Installation
+
+``````powershell
+Import-Module .\src\$newFunctionName.ps1
+``````
+
+## Usage
+
+``````powershell
+$newFunctionName -Parameter Value
+``````
+
+## Testing
+
+``````powershell
+Invoke-Pester -Path .\tests\
+``````
+
+## License
+
+[Specify license]
+"@
+                $readmePath = Join-Path $projectRoot "README.md"
+                if ($isAutomationMode -or $PSCmdlet.ShouldProcess($readmePath, "Create README.md")) {
+                    $readmeContent | Set-Content -Path $readmePath
+                    Write-Verbose "Created: $readmePath"
+                }
+
+                # Create .gitignore
+                $gitignoreContent = @"
+# Build artifacts
+build/
+*.nupkg
+
+# Test results
+TestResults*.xml
+coverage*.xml
+
+# Temporary files
+temp/
+*.tmp
+*.log
+"@
+                $gitignorePath = Join-Path $projectRoot ".gitignore"
+                if ($isAutomationMode -or $PSCmdlet.ShouldProcess($gitignorePath, "Create .gitignore")) {
+                    $gitignoreContent | Set-Content -Path $gitignorePath
+                    Write-Verbose "Created: $gitignorePath"
+                }
+
+                # Create docs README.md
+                $docsReadmeContent = @"
+# $newFunctionName Documentation
+
+## Overview
+
+[Function overview and purpose]
+
+## Parameters
+
+[Parameter documentation]
+
+## Examples
+
+[Usage examples]
+
+## Notes
+
+[Additional notes]
+"@
+                $docsReadmePath = Join-Path $projectRoot "docs" "README.md"
+                if ($isAutomationMode -or $PSCmdlet.ShouldProcess($docsReadmePath, "Create docs README.md")) {
+                    $docsReadmeContent | Set-Content -Path $docsReadmePath
+                    Write-Verbose "Created: $docsReadmePath"
+                }
+
+                # Create test file
+                $testContent = @"
+BeforeAll {
+    Import-Module "`$PSScriptRoot\..\..\src\$newFunctionName.ps1" -Force
+}
+
+Describe "$newFunctionName" {
+    Context "When valid parameters are provided" {
+        It "Should execute without errors" {
+            # Arrange
+
+            # Act
+
+            # Assert
+            `$true | Should -Be `$true
+        }
+    }
+
+    Context "When invalid parameters are provided" {
+        It "Should throw an error" {
+            # Arrange & Act & Assert
+            { $newFunctionName -Parameter `$null } | Should -Throw
+        }
+    }
+}
+"@
+                $testFilePath = Join-Path $projectRoot "tests" "Unit" "$newFunctionName.Tests.ps1"
+                if ($isAutomationMode -or $PSCmdlet.ShouldProcess($testFilePath, "Create test file")) {
+                    $testContent | Set-Content -Path $testFilePath
+                    Write-Verbose "Created: $testFilePath"
+                }
+            }
+
             # Check if file already exists
             if ((Test-Path $newFilePath) -and -not $isAutomationMode) {
                 if (-not $PSCmdlet.ShouldProcess($newFilePath, "Overwrite existing function file")) {
@@ -107,9 +260,24 @@ function New-PstFunction {
                 $templateContent = (Get-Content -Path $templatePath) -join "`n"
                 Write-Verbose "Replacing '""Function Verb-Noun"" with ""Function $($newFunctionName)""' "
                 $newContent = $templateContent -replace "Function Verb-Noun", "Function $newFunctionName"
+
+                # Create parent directory if it doesn't exist (for project layout)
+                $parentDir = Split-Path -Path $newFilePath -Parent
+                if ($parentDir -and -not (Test-Path $parentDir)) {
+                    New-Item -Path $parentDir -ItemType Directory -Force | Out-Null
+                }
+
                 Write-Verbose "Set-Content to path '$($newFilePath)'"
                 $newContent | Set-Content -Path $newFilePath
-                Write-Output "New function file created: $newFilePath"
+
+                if ($IncludeProjectLayout) {
+                    Write-Output "New function project created: $projectRoot"
+                    Write-Output "  - Function file: $newFilePath"
+                    Write-Output "  - Test file: tests\Unit\$newFunctionName.Tests.ps1"
+                    Write-Output "  - Documentation: docs\README.md"
+                } else {
+                    Write-Output "New function file created: $newFilePath"
+                }
             }
             else {
                 Write-Verbose "Operation cancelled or skipped."
@@ -129,3 +297,4 @@ function New-PstFunction {
         }
     }
 }
+
