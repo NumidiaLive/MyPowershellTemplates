@@ -26,7 +26,8 @@ function Get-PstComplexitySchema {
 
     .NOTES
         Version:        1.0
-        Author:         MyPowerShellTemplates
+        Author:         numidia
+        Creation Date:  2025-12-01
         Purpose:        Define progressive PowerShell learning levels
     #>
     [CmdletBinding()]
