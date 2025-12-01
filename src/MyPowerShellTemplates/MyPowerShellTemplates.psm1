@@ -1,24 +1,19 @@
 ﻿#requires -version 5
 <#
 .SYNOPSIS
-    <Overview of script>
+    MyPowerShellTemplates module - PowerShell development toolkit
+
 .DESCRIPTION
-    <Brief description of script>
-.INPUTS
-    <Inputs if any, otherwise state None>
-.OUTPUTS
-    Logs output by default to $env:temp, the users temp folder
-    <Outputs if any, otherwise state None>
-    <example: Log file stored in C:\Windows\Temp\<name>.log>
+    Root module file for MyPowerShellTemplates.
+    This module provides comprehensive tools for creating PowerShell functions,
+    scripts, and modules with best practices and progressive complexity levels.
+
+    Module metadata (version, author, etc.) is defined in MyPowerShellTemplates.psd1
+
 .NOTES
-    Version:        1.0
-    Author:         <Name>
-    Creation Date:  <Date>
-    Purpose/Change: Initial script development
-.EXAMPLE
-    <Example goes here. Repeat this attribute for more than one example>
-.LINK
-    Any Links with addtional information on the use of the script
+    For module information, see the module manifest (.psd1 file)
+    Author:         numidia
+    Module Version: See MyPowerShellTemplates.psd1
 #>
 #region Initialisations
 Set-StrictMode -Version Latest
@@ -27,7 +22,11 @@ Set-StrictMode -Version Latest
 ## Import-Module ActiveDirectory
 #endregion Modules
 #region Declarations
-[version]$Script:PstModuleVersion = "0.0.0.4"
+# Get module version from manifest (single source of truth)
+$manifestPath = Join-Path -Path $PSScriptRoot -ChildPath 'MyPowerShellTemplates.psd1'
+$manifest = Import-PowerShellDataFile -Path $manifestPath
+$Script:PstModuleVersion = [version]$manifest.ModuleVersion
+
 $Script:ModuleRootFilePath = $MyInvocation.MyCommand.Path
 $Script:ModuleRootFileName = $MyInvocation.MyCommand.Name
 $Script:ModulePSScriptRoot = $PSScriptRoot
