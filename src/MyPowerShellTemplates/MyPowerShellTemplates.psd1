@@ -9,7 +9,7 @@
     # Script module or binary module file associated with this manifest.
     RootModule        = 'MyPowerShellTemplates.psm1'
     # Version number of this module.
-    ModuleVersion     = '1.3.0'
+    ModuleVersion     = '1.4.0'
     # Supported PSEditions
     # CompatiblePSEditions = @()
     # ID used to uniquely identify this module
@@ -21,7 +21,7 @@
     # Copyright statement for this module
     Copyright         = '(c) 2024 NumidiaLive. All rights reserved.'
     # Description of the functionality provided by this module
-    Description       = 'A comprehensive PowerShell module development toolkit for creating templates, scaffolding modules, and generating PowerShell scripts with best practices built-in.'
+    Description       = 'A comprehensive PowerShell module development toolkit for creating templates, scaffolding modules, and generating PowerShell scripts with intelligent code generation and complexity levels.'
     # Minimum version of the PowerShell engine required by this module
     PowerShellVersion = '5.1'
     # Name of the PowerShell host required by this module

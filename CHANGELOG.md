@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2025-12-03
+
+### Added
+- **Intelligent Code Generation System** (Epic #7): Dynamic code generation based on complexity levels
+  - New `-UseGenerator` switch for `New-PstFunction`, `New-PstScript`, and `New-PstModule`
+  - New `-Complexity` parameter with values: Basic, Standard, Advanced
+  - New `-Parameters` parameter accepting string arrays or hashtables with full type definitions
+  - New `-Synopsis`, `-Description`, `-Examples`, `-Notes`, `-Author` parameters for customization
+  
+- **Code Builder Components** (9 new private functions):
+  - `Get-PstComplexitySchema`: Central complexity level definitions
+  - `Get-PstComplexityFeatures`: Feature lookup by complexity and type
+  - `ConvertTo-PstParameterDefinition`: Normalizes parameter input formats
+  - `Get-PstApprovedVerb`: Validates PowerShell approved verbs
+  - `New-PstCommentBasedHelp`: Generates help blocks by complexity
+  - `New-PstParameterBlock`: Generates param() blocks with validation
+  - `New-PstFunctionSignature`: Generates function declarations
+  - `New-PstBeginBlock`, `New-PstProcessBlock`, `New-PstEndBlock`: Block generators
+
+- **Content Generators**:
+  - `New-PstGeneratedCode`: Main orchestrator for function generation
+  - `New-PstScriptContent`: Complete script content by complexity
+  - `New-PstModuleRootContent`: Module .psm1 file content by complexity
+
+- **Comprehensive Test Suite**: 193 new unit tests for generator components
+  - Total module test count: 273 tests, all passing
+
+- **Documentation**: New INTELLIGENT-CODE-GENERATION.md guide
+
+### Changed
+- `New-PstFunction`: Now supports both template mode (default) and generator mode
+- `New-PstScript`: Now supports both template mode (default) and generator mode  
+- `New-PstModule`: Now supports generator mode for .psm1 file content
+- Complexity level mapping: Basic→Basic, Moderate→Standard, Complex→Advanced
+
+### Fixed
+- `ConvertTo-PstParameterDefinition`: Added ValidationSet property support
+- `New-PstParameterBlock`: Added ValidateSet attribute generation for Standard/Advanced
+
 ## [1.3.0] - 2025-11-30
 
 ### Added
