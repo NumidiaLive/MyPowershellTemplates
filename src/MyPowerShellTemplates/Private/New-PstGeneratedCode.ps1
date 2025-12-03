@@ -126,6 +126,27 @@ function New-PstGeneratedCode {
                 $normalizedParams = @(ConvertTo-PstParameterDefinition -ParameterInput $Parameters)
             }
 
+            # Get complexity features to determine structure
+            $features = Get-PstComplexityFeatures -Complexity $Complexity -Type $Type
+
+            # Handle different types
+            if ($Type -eq 'Script') {
+                # Scripts have different structure - no function wrapper
+                $generatedCode = New-PstScriptContent `
+                    -ScriptName $FunctionName `
+                    -Complexity $Complexity `
+                    -Parameters $normalizedParams `
+                    -Synopsis $Synopsis `
+                    -Description $Description `
+                    -Examples $Examples `
+                    -Notes $Notes `
+                    -Author $Author
+                
+                Write-Output $generatedCode
+                return
+            }
+
+            # For Functions, continue with function-style generation
             # Build help description (New-PstCommentBasedHelp uses Description for SYNOPSIS)
             $helpDescription = if ($Synopsis) { $Synopsis } elseif ($Description) { $Description } else { "Brief description of $FunctionName" }
 
@@ -153,11 +174,8 @@ function New-PstGeneratedCode {
                 [void]$codeBuilder.AppendLine()
             }
 
-            # Get complexity features to determine structure
-            $features = Get-PstComplexityFeatures -Complexity $Complexity -Type $Type
-
-            # Generate begin block if supported
-            if ($features.Structure.BeginBlock) {
+            # Generate begin block if supported (Function type)
+            if ($features.Structure.ContainsKey('BeginBlock') -and $features.Structure.BeginBlock) {
                 $beginBlock = New-PstBeginBlock -Complexity $Complexity -FunctionName $FunctionName
                 [void]$codeBuilder.AppendLine($beginBlock)
                 [void]$codeBuilder.AppendLine()
@@ -172,8 +190,8 @@ function New-PstGeneratedCode {
 
             [void]$codeBuilder.AppendLine($processBlock)
 
-            # Generate end block if supported
-            if ($features.Structure.EndBlock) {
+            # Generate end block if supported (Function type)
+            if ($features.Structure.ContainsKey('EndBlock') -and $features.Structure.EndBlock) {
                 [void]$codeBuilder.AppendLine()
                 $endBlock = New-PstEndBlock -Complexity $Complexity -FunctionName $FunctionName
                 [void]$codeBuilder.AppendLine($endBlock)
