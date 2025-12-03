@@ -67,6 +67,7 @@ function New-PstParameterBlock {
                 $pipeline = if ($param.ContainsKey('Pipeline')) { $param.Pipeline } else { $false }
                 $helpMessage = if ($param.ContainsKey('HelpMessage')) { $param.HelpMessage } else { '' }
                 $validation = if ($param.ContainsKey('Validation')) { $param.Validation } else { @() }
+                $validationSet = if ($param.ContainsKey('ValidationSet')) { $param.ValidationSet } else { $null }
                 $paramType = if ($param.ContainsKey('Type')) { $param.Type } else { 'string' }
                 $defaultValue = if ($param.ContainsKey('DefaultValue')) { $param.DefaultValue } else { $null }
                 
@@ -99,6 +100,14 @@ function New-PstParameterBlock {
                         if ($features.Parameters.ValidateAttributes -contains $val) {
                             [void]$sb.AppendLine("        [$val()]")
                         }
+                    }
+                }
+
+                # Add ValidationSet if specified (Standard and Advanced)
+                if ($null -ne $validationSet -and $validationSet.Count -gt 0) {
+                    if ($features.Parameters.ValidateAttributes -contains 'ValidateSet') {
+                        $setValues = ($validationSet | ForEach-Object { "'$_'" }) -join ', '
+                        [void]$sb.AppendLine("        [ValidateSet($setValues)]")
                     }
                 }
 

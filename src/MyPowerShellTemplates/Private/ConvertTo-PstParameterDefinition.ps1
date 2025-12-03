@@ -77,6 +77,7 @@ function ConvertTo-PstParameterDefinition {
                         Position = if ($param.ContainsKey('Position')) { $param.Position } else { $null }
                         HelpMessage = if ($param.ContainsKey('HelpMessage')) { $param.HelpMessage } else { '' }
                         Validation = if ($param.ContainsKey('Validation')) { $param.Validation } else { @() }
+                        ValidationSet = if ($param.ContainsKey('ValidationSet')) { $param.ValidationSet } else { $null }
                         DefaultValue = if ($param.ContainsKey('DefaultValue')) { $param.DefaultValue } else { $null }
                     }
                     Write-Verbose "Normalized hashtable parameter '$($param.Name)'"
