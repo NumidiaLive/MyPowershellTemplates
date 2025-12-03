@@ -41,7 +41,10 @@ function New-PstParameterBlock {
 
     process {
         try {
-            if ($Parameters.Count -eq 0) {
+            # Ensure Parameters is an array
+            $params = @($Parameters)
+            
+            if ($params.Count -eq 0) {
                 Write-Verbose "No parameters specified, generating empty param block"
                 return "    param()"
             }
@@ -51,56 +54,67 @@ function New-PstParameterBlock {
 
             [void]$sb.AppendLine("    param(")
 
-            for ($i = 0; $i -lt $Parameters.Count; $i++) {
-                $param = $Parameters[$i]
-                $isLast = ($i -eq ($Parameters.Count - 1))
+            for ($i = 0; $i -lt $params.Count; $i++) {
+                $param = $params[$i]
+                $isLast = ($i -eq ($params.Count - 1))
 
                 # Build Parameter attribute
                 $paramAttributes = [System.Collections.ArrayList]::new()
-                [void]$paramAttributes.Add("Mandatory = `$$($param.Mandatory.ToString().ToLower())")
+                
+                # Get values with null-safe access
+                $isMandatory = if ($param.ContainsKey('Mandatory')) { $param.Mandatory } else { $false }
+                $position = if ($param.ContainsKey('Position')) { $param.Position } else { $null }
+                $pipeline = if ($param.ContainsKey('Pipeline')) { $param.Pipeline } else { $false }
+                $helpMessage = if ($param.ContainsKey('HelpMessage')) { $param.HelpMessage } else { '' }
+                $validation = if ($param.ContainsKey('Validation')) { $param.Validation } else { @() }
+                $paramType = if ($param.ContainsKey('Type')) { $param.Type } else { 'string' }
+                $defaultValue = if ($param.ContainsKey('DefaultValue')) { $param.DefaultValue } else { $null }
+                
+                [void]$paramAttributes.Add("Mandatory = `$$($isMandatory.ToString().ToLower())")
 
                 # Add position for Standard and Advanced
-                if ($features.Parameters.SupportsPosition -and $null -ne $param.Position) {
-                    [void]$paramAttributes.Add("Position = $($param.Position)")
+                if ($features.Parameters.SupportsPosition -and $null -ne $position) {
+                    [void]$paramAttributes.Add("Position = $position")
                 }
 
                 # Add pipeline support for Standard and Advanced
-                if ($features.Parameters.SupportsPipeline -and $param.Pipeline) {
+                if ($features.Parameters.SupportsPipeline -and $pipeline) {
                     [void]$paramAttributes.Add("ValueFromPipeline = `$true")
                     [void]$paramAttributes.Add("ValueFromPipelineByPropertyName = `$true")
                 }
 
                 # Add help message for Standard and Advanced
-                if ($features.Parameters.SupportsHelpMessages -and $param.HelpMessage) {
-                    [void]$paramAttributes.Add("HelpMessage = '$($param.HelpMessage)'")
+                if ($features.Parameters.SupportsHelpMessages -and $helpMessage) {
+                    [void]$paramAttributes.Add("HelpMessage = '$helpMessage'")
                 }
 
                 # Write Parameter attribute
                 [void]$sb.AppendLine("        [Parameter($($paramAttributes -join ', '))]")
 
                 # Add validation attributes
-                if ($param.Validation.Count -gt 0) {
-                    foreach ($validation in $param.Validation) {
+                $validationArray = @($validation)
+                if ($validationArray.Count -gt 0) {
+                    foreach ($val in $validationArray) {
                         # Check if validation is allowed at this complexity level
-                        if ($features.Parameters.ValidateAttributes -contains $validation) {
-                            [void]$sb.AppendLine("        [$validation()]")
+                        if ($features.Parameters.ValidateAttributes -contains $val) {
+                            [void]$sb.AppendLine("        [$val()]")
                         }
                     }
                 }
 
                 # Add type and name
-                [void]$sb.Append("        [$($param.Type)]`$$($param.Name)")
+                [void]$sb.Append("        [$paramType]`$$($param.Name)")
 
                 # Add default value if specified
-                if ($null -ne $param.DefaultValue) {
-                    if ($param.Type -eq 'string') {
-                        [void]$sb.Append(" = '$($param.DefaultValue)'")
+                if ($null -ne $defaultValue) {
+                    if ($paramType -eq 'string') {
+                        [void]$sb.Append(" = '$defaultValue'")
                     }
-                    elseif ($param.Type -eq 'bool') {
-                        [void]$sb.Append(" = `$$($param.DefaultValue)")
+                    elseif ($paramType -eq 'bool') {
+                        [void]$sb.Append(" = `$$defaultValue")
                     }
                     else {
-                        [void]$sb.Append(" = $($param.DefaultValue)")
+                        [void]$sb.Append(" = $defaultValue")
                     }
                 }
 

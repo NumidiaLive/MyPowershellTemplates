@@ -9,7 +9,7 @@ function New-PstGeneratedCode {
         or modules. It accepts a configuration object and produces properly formatted,
         working PowerShell code based on the specified complexity level.
 
-    .PARAMETER Name
+    .PARAMETER FunctionName
         The name of the function, script, or module to generate.
 
     .PARAMETER Type
@@ -39,7 +39,7 @@ function New-PstGeneratedCode {
 
     .EXAMPLE
         $params = @{
-            Name = "Get-UserData"
+            FunctionName = "Get-UserData"
             Type = "Function"
             Complexity = "Standard"
             Parameters = @("UserId", "IncludeDetails")
@@ -51,7 +51,7 @@ function New-PstGeneratedCode {
 
     .EXAMPLE
         $params = @{
-            Name = "Process-Items"
+            FunctionName = "Process-Items"
             Type = "Function"
             Complexity = "Advanced"
             Parameters = @(
@@ -72,9 +72,9 @@ function New-PstGeneratedCode {
     #>
     [CmdletBinding()]
     param (
-        [Parameter(Mandatory = $true, Position = 0)]
+        [Parameter(Mandatory = $true)]
         [ValidateNotNullOrEmpty()]
-        [string]$Name,
+        [string]$FunctionName,
 
         [Parameter(Mandatory = $true)]
         [ValidateSet('Function', 'Script', 'Module')]
@@ -108,7 +108,7 @@ function New-PstGeneratedCode {
 
         # Validate function name has approved verb if Type is Function
         if ($Type -eq 'Function') {
-            $verb = ($Name -split '-')[0]
+            $verb = ($FunctionName -split '-')[0]
             if (-not (Get-PstApprovedVerb -Verb $verb)) {
                 Write-Warning "Verb '$verb' is not an approved PowerShell verb. Consider using an approved verb."
             }
@@ -120,21 +120,21 @@ function New-PstGeneratedCode {
 
     process {
         try {
-            # Normalize parameters to standard format
+            # Normalize parameters to standard format (wrap in @() to ensure array)
             $normalizedParams = @()
             if ($Parameters.Count -gt 0) {
-                $normalizedParams = ConvertTo-PstParameterDefinition -ParameterInput $Parameters
+                $normalizedParams = @(ConvertTo-PstParameterDefinition -ParameterInput $Parameters)
             }
 
             # Build help description (New-PstCommentBasedHelp uses Description for SYNOPSIS)
-            $helpDescription = if ($Synopsis) { $Synopsis } elseif ($Description) { $Description } else { "Brief description of $Name" }
+            $helpDescription = if ($Synopsis) { $Synopsis } elseif ($Description) { $Description } else { "Brief description of $FunctionName" }
 
             # Build examples array
-            $helpExamples = if ($Examples) { $Examples } else { @("$Name -Parameter Value") }
+            $helpExamples = if ($Examples) { $Examples } else { @("$FunctionName -Parameter Value") }
 
             # Generate comment-based help
             $help = New-PstCommentBasedHelp `
-                -FunctionName $Name `
+                -FunctionName $FunctionName `
                 -Complexity $Complexity `
                 -Parameters $normalizedParams `
                 -Description $helpDescription `
@@ -143,7 +143,7 @@ function New-PstGeneratedCode {
             [void]$codeBuilder.AppendLine($help)
 
             # Generate function signature
-            $signature = New-PstFunctionSignature -Name $Name -Complexity $Complexity
+            $signature = New-PstFunctionSignature -FunctionName $FunctionName -Complexity $Complexity
             [void]$codeBuilder.AppendLine($signature)
 
             # Generate parameter block if we have parameters or complexity requires it
@@ -154,27 +154,28 @@ function New-PstGeneratedCode {
             }
 
             # Get complexity features to determine structure
-            $features = Get-PstComplexityFeatures -Complexity $Complexity
+            $features = Get-PstComplexityFeatures -Complexity $Complexity -Type $Type
 
             # Generate begin block if supported
             if ($features.Structure.BeginBlock) {
-                $beginBlock = New-PstBeginBlock -Complexity $Complexity -FunctionName $Name
+                $beginBlock = New-PstBeginBlock -Complexity $Complexity -FunctionName $FunctionName
                 [void]$codeBuilder.AppendLine($beginBlock)
                 [void]$codeBuilder.AppendLine()
             }
 
             # Generate process block
+            $pipelineParams = @($normalizedParams | Where-Object { $_.Pipeline -eq $true })
             $processBlock = New-PstProcessBlock `
                 -Complexity $Complexity `
-                -FunctionName $Name `
-                -HasPipelineInput ($normalizedParams | Where-Object { $_.Pipeline -eq $true }).Count -gt 0
+                -FunctionName $FunctionName `
+                -HasShouldProcess ($pipelineParams.Count -gt 0)
 
             [void]$codeBuilder.AppendLine($processBlock)
 
             # Generate end block if supported
             if ($features.Structure.EndBlock) {
                 [void]$codeBuilder.AppendLine()
-                $endBlock = New-PstEndBlock -Complexity $Complexity -FunctionName $Name
+                $endBlock = New-PstEndBlock -Complexity $Complexity -FunctionName $FunctionName
                 [void]$codeBuilder.AppendLine($endBlock)
             }
 
