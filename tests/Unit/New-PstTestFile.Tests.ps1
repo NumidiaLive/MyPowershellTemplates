@@ -1,11 +1,12 @@
 BeforeAll {
-    # Import the module first to get dependencies
+    # Import the module to get dependencies
     $ModulePath = "$PSScriptRoot\..\..\src\MyPowerShellTemplates"
     Import-Module $ModulePath -Force
-
-    # Dot-source the private function for testing
-    . "$ModulePath\Private\New-PstTestFile.ps1"
 }
+
+# Use InModuleScope to access private functions directly from the module's scope
+# This ensures all private functions (including helpers) are accessible
+InModuleScope 'MyPowerShellTemplates' {
 
 Describe "New-PstTestFile" -Tag 'Unit' {
     Context "When generating Basic complexity tests" {
@@ -162,3 +163,5 @@ Describe "New-PstTestFile" -Tag 'Unit' {
         }
     }
 }
+
+} # End InModuleScope
