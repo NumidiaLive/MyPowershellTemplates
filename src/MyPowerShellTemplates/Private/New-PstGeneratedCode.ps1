@@ -141,7 +141,7 @@ function New-PstGeneratedCode {
                     -Examples $Examples `
                     -Notes $Notes `
                     -Author $Author
-                
+
                 Write-Output $generatedCode
                 return
             }

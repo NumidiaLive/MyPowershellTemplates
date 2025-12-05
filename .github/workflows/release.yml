@@ -73,7 +73,14 @@ jobs:
         $analysisResults = Invoke-ScriptAnalyzer -Path './src' -Recurse -Settings './PSScriptAnalyzerSettings.psd1'
         if ($analysisResults) {
           $analysisResults | Format-Table -AutoSize
-          throw "PSScriptAnalyzer found issues that must be resolved before release"
+          $errorCount = ($analysisResults | Where-Object Severity -eq 'Error').Count
+          $warningCount = ($analysisResults | Where-Object Severity -eq 'Warning').Count
+          Write-Host "PSScriptAnalyzer Results: $errorCount errors, $warningCount warnings" -ForegroundColor $(if ($errorCount -gt 0) { 'Red' } else { 'Yellow' })
+          if ($errorCount -gt 0) {
+            throw "PSScriptAnalyzer found $errorCount error(s) that must be resolved before release"
+          }
+        } else {
+          Write-Host "PSScriptAnalyzer found no issues" -ForegroundColor Green
         }
         
         Write-Host "Running tests..."

@@ -2,7 +2,7 @@ function New-PstScriptContent {
     <#
     .SYNOPSIS
         Generates PowerShell script content based on complexity level.
-    
+
     .DESCRIPTION
         Creates complete script content with appropriate structure and features
         based on the specified complexity level. Scripts differ from functions
@@ -12,35 +12,35 @@ function New-PstScriptContent {
         Basic: Simple script with basic parameters and try/catch
         Standard: Production script with CmdletBinding, validation, and logging
         Advanced: Full script with configuration, transcript, and cleanup
-    
+
     .PARAMETER ScriptName
         The name of the script being generated (used in documentation).
-    
+
     .PARAMETER Complexity
         The complexity level. Valid values: Basic, Standard, Advanced.
-    
+
     .PARAMETER Parameters
         Array of normalized parameter definitions.
-    
+
     .PARAMETER Synopsis
         Brief description for the script header.
-    
+
     .PARAMETER Description
         Detailed description for the script header.
-    
+
     .PARAMETER Examples
         Array of usage examples.
-    
+
     .PARAMETER Notes
         Additional notes for the header.
-    
+
     .PARAMETER Author
         Author name for the header.
-    
+
     .EXAMPLE
         New-PstScriptContent -ScriptName "Deploy-Application" -Complexity "Standard"
         Generates a Standard complexity script template.
-    
+
     .NOTES
         Version:        1.0
         Author:         numidia
@@ -80,7 +80,7 @@ function New-PstScriptContent {
     begin {
         Write-Debug "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
         $sb = [System.Text.StringBuilder]::new()
-        
+
         # Set defaults
         if (-not $Synopsis) { $Synopsis = "Brief description of $ScriptName script" }
         if (-not $Description) { $Description = "Detailed description of what $ScriptName does." }
@@ -98,7 +98,7 @@ function New-PstScriptContent {
                 [void]$sb.AppendLine(".DESCRIPTION")
                 [void]$sb.AppendLine("    $Description")
                 [void]$sb.AppendLine("")
-                
+
                 # Parameters documentation
                 foreach ($param in $Parameters) {
                     $paramName = if ($param -is [hashtable]) { $param.Name } else { $param.ToString() }
@@ -106,7 +106,7 @@ function New-PstScriptContent {
                     [void]$sb.AppendLine("    Description of $paramName parameter.")
                     [void]$sb.AppendLine("")
                 }
-                
+
                 # Example
                 [void]$sb.AppendLine(".EXAMPLE")
                 [void]$sb.AppendLine("    $($Examples[0])")
@@ -150,7 +150,7 @@ function New-PstScriptContent {
                 [void]$sb.AppendLine(".DESCRIPTION")
                 [void]$sb.AppendLine("    $Description")
                 [void]$sb.AppendLine("")
-                
+
                 # Parameters documentation
                 foreach ($param in $Parameters) {
                     $paramName = if ($param -is [hashtable]) { $param.Name } else { $param.ToString() }
@@ -158,7 +158,7 @@ function New-PstScriptContent {
                     [void]$sb.AppendLine("    Description of $paramName parameter.")
                     [void]$sb.AppendLine("")
                 }
-                
+
                 # Examples
                 foreach ($example in $Examples) {
                     [void]$sb.AppendLine(".EXAMPLE")
@@ -180,7 +180,7 @@ function New-PstScriptContent {
                 [void]$sb.AppendLine("")
                 [void]$sb.AppendLine("[CmdletBinding(SupportsShouldProcess)]")
                 [void]$sb.AppendLine("param (")
-                
+
                 # Generate parameters
                 if ($Parameters.Count -gt 0) {
                     for ($i = 0; $i -lt $Parameters.Count; $i++) {
@@ -189,7 +189,7 @@ function New-PstScriptContent {
                         $paramType = if ($param -is [hashtable] -and $param.ContainsKey('Type')) { $param.Type } else { 'string' }
                         $isMandatory = if ($param -is [hashtable] -and $param.ContainsKey('Mandatory')) { $param.Mandatory } else { $false }
                         $comma = if ($i -lt $Parameters.Count - 1) { ',' } else { '' }
-                        
+
                         [void]$sb.AppendLine("    [Parameter(Mandatory = `$$isMandatory)]")
                         [void]$sb.AppendLine("    [ValidateNotNullOrEmpty()]")
                         [void]$sb.AppendLine("    [$paramType]`$$paramName$comma")
@@ -198,7 +198,7 @@ function New-PstScriptContent {
                 } else {
                     [void]$sb.AppendLine("    # Add parameters here")
                 }
-                
+
                 [void]$sb.AppendLine(")")
                 [void]$sb.AppendLine("")
                 [void]$sb.AppendLine("#region Initialization")
@@ -249,7 +249,7 @@ function New-PstScriptContent {
                 [void]$sb.AppendLine("    - Configuration management")
                 [void]$sb.AppendLine("    - Progress tracking")
                 [void]$sb.AppendLine("")
-                
+
                 # Parameters documentation
                 foreach ($param in $Parameters) {
                     $paramName = if ($param -is [hashtable]) { $param.Name } else { $param.ToString() }
@@ -257,7 +257,7 @@ function New-PstScriptContent {
                     [void]$sb.AppendLine("    Description of $paramName parameter.")
                     [void]$sb.AppendLine("")
                 }
-                
+
                 # Examples
                 foreach ($example in $Examples) {
                     [void]$sb.AppendLine(".EXAMPLE")
@@ -282,7 +282,7 @@ function New-PstScriptContent {
                 [void]$sb.AppendLine("")
                 [void]$sb.AppendLine("[CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]")
                 [void]$sb.AppendLine("param (")
-                
+
                 # Generate parameters with full attributes
                 if ($Parameters.Count -gt 0) {
                     for ($i = 0; $i -lt $Parameters.Count; $i++) {
@@ -291,7 +291,7 @@ function New-PstScriptContent {
                         $paramType = if ($param -is [hashtable] -and $param.ContainsKey('Type')) { $param.Type } else { 'string' }
                         $isMandatory = if ($param -is [hashtable] -and $param.ContainsKey('Mandatory')) { $param.Mandatory } else { $false }
                         $comma = if ($i -lt $Parameters.Count - 1) { ',' } else { '' }
-                        
+
                         [void]$sb.AppendLine("    [Parameter(Mandatory = `$$isMandatory,")
                         [void]$sb.AppendLine("        HelpMessage = `"Enter $paramName value`")]")
                         [void]$sb.AppendLine("    [ValidateNotNullOrEmpty()]")
@@ -304,7 +304,7 @@ function New-PstScriptContent {
                     [void]$sb.AppendLine("    [ValidateScript({ Test-Path `$_ -PathType Leaf })]")
                     [void]$sb.AppendLine("    [string]`$ConfigPath")
                 }
-                
+
                 [void]$sb.AppendLine(")")
                 [void]$sb.AppendLine("")
                 [void]$sb.AppendLine("#region Configuration")

@@ -2,7 +2,7 @@ function New-PstModuleRootContent {
     <#
     .SYNOPSIS
         Generates PowerShell module root file (.psm1) content based on complexity level.
-    
+
     .DESCRIPTION
         Creates the content for a PowerShell module root file with appropriate
         structure and features based on the specified complexity level.
@@ -10,21 +10,21 @@ function New-PstModuleRootContent {
         Basic: Simple dot-sourcing of Public/Private functions
         Standard: Adds error handling, verbose output, and function export
         Advanced: Full module with version checks, dependency loading, and cleanup
-    
+
     .PARAMETER ModuleName
         The name of the module.
-    
+
     .PARAMETER Complexity
         The complexity level. Valid values: Basic, Standard, Advanced.
-    
+
     .EXAMPLE
         New-PstModuleRootContent -ModuleName "MyModule" -Complexity "Basic"
         Generates a basic .psm1 content.
-    
+
     .EXAMPLE
         New-PstModuleRootContent -ModuleName "MyModule" -Complexity "Advanced"
         Generates a full-featured .psm1 with all advanced patterns.
-    
+
     .NOTES
         Version:        1.0
         Author:         MyPowerShellTemplates

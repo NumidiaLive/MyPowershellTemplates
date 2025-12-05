@@ -43,7 +43,7 @@ function New-PstParameterBlock {
         try {
             # Ensure Parameters is an array
             $params = @($Parameters)
-            
+
             if ($params.Count -eq 0) {
                 Write-Verbose "No parameters specified, generating empty param block"
                 return "    param()"
@@ -60,7 +60,7 @@ function New-PstParameterBlock {
 
                 # Build Parameter attribute
                 $paramAttributes = [System.Collections.ArrayList]::new()
-                
+
                 # Get values with null-safe access
                 $isMandatory = if ($param.ContainsKey('Mandatory')) { $param.Mandatory } else { $false }
                 $position = if ($param.ContainsKey('Position')) { $param.Position } else { $null }
@@ -70,7 +70,7 @@ function New-PstParameterBlock {
                 $validationSet = if ($param.ContainsKey('ValidationSet')) { $param.ValidationSet } else { $null }
                 $paramType = if ($param.ContainsKey('Type')) { $param.Type } else { 'string' }
                 $defaultValue = if ($param.ContainsKey('DefaultValue')) { $param.DefaultValue } else { $null }
-                
+
                 [void]$paramAttributes.Add("Mandatory = `$$($isMandatory.ToString().ToLower())")
 
                 # Add position for Standard and Advanced
