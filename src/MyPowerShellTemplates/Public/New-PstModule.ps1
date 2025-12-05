@@ -1,33 +1,58 @@
 function New-PstModule {
     <#
 .SYNOPSIS
-    Creates a new PowerShell module from a template zip file.
+    Creates a new PowerShell module from a template or using intelligent code generation.
 .DESCRIPTION
-    This function unpacks a zip file containing a base module template, renames the `.psm1` and `.psd1` template files
-    according to the module name (derived from the leaf of the Path parameter), and performs error handling.
+    This function creates a new PowerShell module with proper structure. It supports two modes:
 
-    Module templates are created with Complex-level features including proper folder structure,
-    manifest files, and PowerShell best practices for production-ready modules.
+    1. Template Mode (default): Unpacks a zip template and renames files
+    2. Generator Mode (-UseGenerator): Uses the intelligent code generation system to create
+       the module root file (.psm1) with proper structure based on complexity level
+
+    Complexity Levels (for Generator Mode):
+    - Basic: Simple module with minimal structure
+    - Standard: Module with proper loading, error handling, and exports
+    - Advanced: Full module features including version checking, dependency management
+
+    Module templates always include proper folder structure and manifest files.
 .PARAMETER Path
-    (Optional) The destination path where the new module will be created. Defaults to the current directory.
+    (Optional) The destination path where the new module will be created. Defaults to current directory.
+.PARAMETER Complexity
+    (Optional) The complexity level for code generation. Valid values: Basic, Standard, Advanced.
+    Defaults to Standard. Only used with -UseGenerator switch.
+.PARAMETER UseGenerator
+    (Optional) Switch to use the intelligent code generation system for the .psm1 file.
 .PARAMETER IncludeProjectLayout
-    (Optional) Creates a complete project structure with src/, tests/, docs/ directories and supporting files.
+    (Optional) Creates a complete project structure with src/, tests/, docs/ directories.
 .EXAMPLE
     New-PstModule -Path "C:\Modules\MyNewModule"
-    This example creates a new module named `MyNewModule` in the `C:\Modules` directory with complex-level features.
+    Creates a new module using the template (legacy mode).
+.EXAMPLE
+    New-PstModule -Path "C:\Modules\MyModule" -UseGenerator -Complexity Standard
+    Creates a module with a generated .psm1 file using Standard complexity.
 .EXAMPLE
     New-PstModule -Path "C:\Modules\MyAwesomeModule" -IncludeProjectLayout
-    Creates a complete project structure with the module in src/, test directories, documentation, and .gitignore.
+    Creates a complete project structure with the module in src/.
 .NOTES
-    This function creates production-ready PowerShell modules with proper structure and best practices.
-    Module templates always use Complex-level patterns for reliability and maintainability.
+    Template mode uses Module.zip from Resources/Samples.
+    Generator mode creates the .psm1 content dynamically.
 .LINK
-    No links available.
+    https://docs.microsoft.com/en-us/powershell/scripting/developer/module/writing-a-windows-powershell-module
 #>
     [CmdletBinding(SupportsShouldProcess)]
     param (
-        [Parameter(Mandatory = $false, Position = 0, HelpMessage = "The destination path where the new module will be created.")]
+        [Parameter(Mandatory = $false, Position = 0,
+            HelpMessage = "The destination path where the new module will be created.")]
         [string]$Path = (Get-Location),
+
+        [Parameter(Mandatory = $false,
+            HelpMessage = "Complexity level for code generation (Basic, Standard, Advanced).")]
+        [ValidateSet("Basic", "Standard", "Advanced")]
+        [string]$Complexity = "Standard",
+
+        [Parameter(Mandatory = $false,
+            HelpMessage = "Use the intelligent code generation system for the .psm1 file.")]
+        [switch]$UseGenerator,
 
         [Parameter(Mandatory = $false)]
         [switch]$IncludeProjectLayout
@@ -194,6 +219,15 @@ temp/
                         Rename-Item -Path $Psm1File.FullName -NewName $NewPsm1Name -Force
                         Write-Information -Message "Renamed .psm1 file to '$NewPsm1Name'"
                     }
+
+                    # If using generator, replace the .psm1 content with generated content
+                    if ($UseGenerator) {
+                        $generatedPsm1Content = New-PstModuleRootContent -ModuleName $ModuleName -Complexity $Complexity
+                        if ($PSCmdlet.ShouldProcess($NewPsm1Name, "Generate .psm1 content ($Complexity complexity)")) {
+                            Set-Content -Path $NewPsm1Name -Value $generatedPsm1Content -Force
+                            Write-Information -Message "Generated .psm1 content with $Complexity complexity"
+                        }
+                    }
                 } else {
                     throw "No .psm1 file found in the extracted template."
                 }
@@ -214,10 +248,17 @@ temp/
             if ($IncludeProjectLayout) {
                 Write-Output "New module project created: $Path"
                 Write-Output "  - Module: $ModuleDestination"
+                if ($UseGenerator) {
+                    Write-Output "  - .psm1: Generated ($Complexity complexity)"
+                }
                 Write-Output "  - Tests: $(Join-Path $Path 'tests')"
                 Write-Output "  - Documentation: $(Join-Path $Path 'docs' 'README.md')"
             } else {
-                Write-Output $result
+                if ($UseGenerator) {
+                    Write-Output "Module '$ModuleName' created at '$ModuleDestination' (Generated: $Complexity complexity)"
+                } else {
+                    Write-Output $result
+                }
             }
         }
         catch {

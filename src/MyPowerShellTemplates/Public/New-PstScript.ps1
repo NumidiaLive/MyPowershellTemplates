@@ -1,41 +1,56 @@
 function New-PstScript {
     <#
 .SYNOPSIS
-    Creates a new script file from a template with configurable complexity levels.
+    Creates a new script file from a template or using intelligent code generation.
 .DESCRIPTION
-    This function takes a name parameter, copies a script template based on the specified
-    complexity level, and saves it with the specified name.
+    This function takes a name parameter and creates a new PowerShell script based on the
+    specified complexity level. It supports two modes:
+
+    1. Template Mode (default): Copies a script template
+    2. Generator Mode (-UseGenerator): Uses the intelligent code generation system to create
+       customized scripts with proper structure based on complexity level
 
     Complexity Levels:
-    - Basic: Simple script with linear execution and minimal structure
-    - Moderate: Script with parameter validation, basic error handling, and logging
-    - Complex: Advanced script with begin/process/end blocks, pipeline support, and comprehensive features
+    - Basic: Simple script with minimal structure (no CmdletBinding, simple execution)
+    - Standard: Script with CmdletBinding, parameter validation, and error handling
+    - Advanced: Full script features including ShouldProcess, comprehensive error handling
+
+    Legacy ComplexityLevel values (Basic, Moderate, Complex) are automatically mapped to the new system.
 .PARAMETER Name
     (Required) The name for the new script file.
+.PARAMETER Complexity
+    (Optional) The complexity level for code generation. Valid values: Basic, Standard, Advanced.
+    Defaults to Standard. Only used with -UseGenerator switch.
 .PARAMETER ComplexityLevel
-    (Optional) The complexity level of the script template. Valid values: Basic, Moderate, Complex.
-    Defaults to Moderate for typical script scenarios.
+    (Optional) Legacy parameter for template mode. Valid values: Basic, Moderate, Complex.
+    Defaults to Moderate for backward compatibility. Ignored when -UseGenerator is specified.
+.PARAMETER Parameters
+    (Optional) Array of parameter definitions for the generated script. Each can be:
+    - A string (parameter name, defaults to [string] type)
+    - A hashtable with Name, Type, Mandatory, Pipeline, DefaultValue, etc.
+    Only used with -UseGenerator switch.
+.PARAMETER Synopsis
+    (Optional) Brief description for the script's help. Only used with -UseGenerator.
+.PARAMETER UseGenerator
+    (Optional) Switch to use the intelligent code generation system instead of templates.
 .PARAMETER Force
     (Optional) Forces creation even if file exists, useful in automation scenarios.
 .PARAMETER IncludeProjectLayout
-    (Optional) Creates a complete project structure including src/, tests/, docs/ directories and supporting files.
+    (Optional) Creates a complete project structure including src/, tests/, docs/ directories.
 .EXAMPLE
     New-PstScript -Name MyScript
-    Creates a new moderate complexity script file named MyScript.ps1.
+    Creates a new script using the Moderate template (legacy mode).
 .EXAMPLE
-    New-PstScript -Name SimpleTask -ComplexityLevel Basic
-    Creates a simple script with minimal structure for basic automation.
+    New-PstScript -Name DataProcessor -UseGenerator -Complexity Standard
+    Creates a Standard complexity script using the intelligent code generator.
 .EXAMPLE
-    New-PstScript -Name AdvancedProcessor -ComplexityLevel Complex
-    Creates an advanced script with full begin/process/end structure and pipeline support.
-.EXAMPLE
-    New-PstScript -Name ProcessData -IncludeProjectLayout
-    Creates a complete project structure with ProcessData.ps1 in src/, test files, documentation, and .gitignore.
+    New-PstScript -Name BatchJob -UseGenerator -Complexity Advanced -Parameters @('InputPath', 'OutputPath')
+    Creates an Advanced script with custom parameters using the code generator.
 .NOTES
-    Ensure that the appropriate template files exist in the Resources/Samples directory.
-    Template files: Script-Basic.ps1, Script-Moderate.ps1, Script-Complex.ps1
+    Template mode requires template files in Resources/Samples directory.
+    Generator mode uses the new complexity schema system for dynamic code creation.
 .LINK
-    For more information on PowerShell scripting, visit: https://docs.microsoft.com/en-us/powershell/scripting/overview
+    https://docs.microsoft.com/en-us/powershell/scripting/overview
 #>
     [CmdletBinding(SupportsShouldProcess)]
     param (
@@ -44,9 +59,27 @@ function New-PstScript {
         [ValidatePattern('^[A-Za-z][A-Za-z0-9\-_]*$')]
         [string]$Name,
 
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $false,
+            HelpMessage = "Complexity level for code generation (Basic, Standard, Advanced).")]
+        [ValidateSet("Basic", "Standard", "Advanced")]
+        [string]$Complexity = "Standard",
+
+        [Parameter(Mandatory = $false,
+            HelpMessage = "Legacy complexity level for template mode.")]
         [ValidateSet("Basic", "Moderate", "Complex")]
         [string]$ComplexityLevel = "Moderate",
+
+        [Parameter(Mandatory = $false,
+            HelpMessage = "Parameter definitions for the generated script.")]
+        [object[]]$Parameters = @(),
+
+        [Parameter(Mandatory = $false,
+            HelpMessage = "Brief description for the script's help.")]
+        [string]$Synopsis,
+
+        [Parameter(Mandatory = $false,
+            HelpMessage = "Use the intelligent code generation system instead of templates.")]
+        [switch]$UseGenerator,
 
         [Parameter(Mandatory = $false)]
         [switch]$Force,
@@ -57,17 +90,6 @@ function New-PstScript {
     begin {
         Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
 
-        # Select template based on complexity level
-        $templateFileName = switch ($ComplexityLevel) {
-            "Basic"     { "Script-Basic.ps1" }
-            "Moderate"  { "Script-Moderate.ps1" }
-            "Complex"   { "Script-Complex.ps1" }
-            default     { "Script-Moderate.ps1" }  # Fallback to Moderate
-        }
-
-
-        $templatePath = $Samples[$templateFileName]
-
         # Determine file path based on project layout option
         if ($IncludeProjectLayout) {
             $projectRoot = $Name
@@ -76,16 +98,32 @@ function New-PstScript {
             $newFilePath = "$Name.ps1"
         }
 
-        Write-Verbose "Using complexity level: $ComplexityLevel"
-        Write-Verbose "Selected template: $templateFileName"
-
-        if (-not $templatePath) {
-            throw "Template '$templateFileName' not found in Samples hashtable. Available templates: $($Samples.Keys -join ', ')"
-        }
-        if (-not (Test-Path $templatePath)) {
-            throw "Template file not found: $templatePath"
+        if ($UseGenerator) {
+            # Using new code generation system
+            Write-Verbose "Using intelligent code generation with complexity: $Complexity"
         } else {
-            Write-Verbose "Template file found: $templatePath"
+            # Using legacy template mode
+            # Select template based on complexity level
+            $templateFileName = switch ($ComplexityLevel) {
+                "Basic"     { "Script-Basic.ps1" }
+                "Moderate"  { "Script-Moderate.ps1" }
+                "Complex"   { "Script-Complex.ps1" }
+                default     { "Script-Moderate.ps1" }  # Fallback to Moderate
+            }
+
+            $templatePath = $Samples[$templateFileName]
+
+            Write-Verbose "Using template mode with complexity level: $ComplexityLevel"
+            Write-Verbose "Selected template: $templateFileName"
+
+            if (-not $templatePath) {
+                throw "Template '$templateFileName' not found in Samples hashtable. Available templates: $($Samples.Keys -join ', ')"
+            }
+            if (-not (Test-Path $templatePath)) {
+                throw "Template file not found: $templatePath"
+            } else {
+                Write-Verbose "Template file found: $templatePath"
+            }
         }
     }
     process {
@@ -247,6 +285,7 @@ Describe "$Name" {
                 Write-Warning "File '$newFilePath' already exists. Use -Force to overwrite in automation mode."
                 return
             }
+
             # Proceed with file creation - skip ShouldProcess in automation mode
             if ($isAutomationMode -or $PSCmdlet.ShouldProcess($newFilePath, "Create new script file")) {
                 # Create parent directory if it doesn't exist (for project layout)
@@ -255,16 +294,51 @@ Describe "$Name" {
                     New-Item -Path $parentDir -ItemType Directory -Force | Out-Null
                 }
 
-                Write-Information -Message "Copy-Item -Path '$($templatePath)' -Destination '$(Join-Path (Get-Location) $newFilePath)'"
-                Copy-Item -Path $templatePath -Destination $newFilePath
+                if ($UseGenerator) {
+                    # Use intelligent code generation
+                    Write-Verbose "Generating script code with complexity: $Complexity"
+
+                    $generatorParams = @{
+                        FunctionName = $Name
+                        Type = 'Script'
+                        Complexity = $Complexity
+                    }
+
+                    if ($Parameters.Count -gt 0) {
+                        $generatorParams.Parameters = $Parameters
+                    }
+
+                    if ($Synopsis) {
+                        $generatorParams.Synopsis = $Synopsis
+                    }
+
+                    $newContent = New-PstGeneratedCode @generatorParams
+                } else {
+                    # Use template mode
+                    Write-Information -Message "Copy-Item -Path '$($templatePath)' -Destination '$(Join-Path (Get-Location) $newFilePath)'"
+                    Copy-Item -Path $templatePath -Destination $newFilePath
+                    $newContent = $null  # Content already copied
+                }
+
+                # Write content if generated (template mode uses Copy-Item)
+                if ($newContent) {
+                    $newContent | Set-Content -Path $newFilePath
+                }
 
                 if ($IncludeProjectLayout) {
                     Write-Output "New script project created: $projectRoot"
                     Write-Output "  - Script file: $newFilePath"
                     Write-Output "  - Test file: tests\Unit\$Name.Tests.ps1"
                     Write-Output "  - Documentation: docs\README.md"
+                    if ($UseGenerator) {
+                        Write-Output "  - Generated with: $Complexity complexity"
+                    }
                 } else {
-                    Write-Output "New script file created: $newFilePath"
+                    if ($UseGenerator) {
+                        Write-Output "New script file created: $newFilePath (Generated: $Complexity complexity)"
+                    } else {
+                        Write-Output "New script file created: $newFilePath"
+                    }
                 }
             }
             else {
