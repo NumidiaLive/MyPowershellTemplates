@@ -1,8 +1,6 @@
-BeforeAll {
-    # Import the module to get dependencies
-    $ModulePath = "$PSScriptRoot\..\..\src\MyPowerShellTemplates"
-    Import-Module $ModulePath -Force
-}
+# Import the module at file scope (before discovery) to make InModuleScope work
+$ModulePath = "$PSScriptRoot\..\..\src\MyPowerShellTemplates"
+Import-Module $ModulePath -Force
 
 # Use InModuleScope to access private functions directly from the module's scope
 # This ensures all private functions (including helpers) are accessible
