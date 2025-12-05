@@ -40,6 +40,9 @@ function New-PstFunction {
     (Optional) Forces creation even if file exists, useful in automation scenarios.
 .PARAMETER IncludeProjectLayout
     (Optional) Creates a complete project structure including src/, tests/, docs/ directories.
+.PARAMETER IncludeTests
+    (Optional) Generates a Pester test file for the function based on the complexity level.
+    The test file is placed in tests/Unit/ when using -IncludeProjectLayout, or in the same directory otherwise.
 .EXAMPLE
     New-PstFunction -Verb Get -Noun Item
     Creates a new function using the Complex template (legacy mode).
@@ -96,7 +99,11 @@ function New-PstFunction {
         [switch]$Force,
 
         [Parameter(Mandatory = $false)]
-        [switch]$IncludeProjectLayout
+        [switch]$IncludeProjectLayout,
+
+        [Parameter(Mandatory = $false,
+            HelpMessage = "Generate Pester test file for the function.")]
+        [switch]$IncludeTests
     )
     begin {
         Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
@@ -254,34 +261,23 @@ temp/
                     Write-Verbose "Created: $docsReadmePath"
                 }
 
-                # Create test file
-                $testContent = @"
-BeforeAll {
-    Import-Module "`$PSScriptRoot\..\..\src\$newFunctionName.ps1" -Force
-}
-
-Describe "$newFunctionName" {
-    Context "When valid parameters are provided" {
-        It "Should execute without errors" {
-            # Arrange
-
-            # Act
-
-            # Assert
-            `$true | Should -Be `$true
-        }
-    }
-
-    Context "When invalid parameters are provided" {
-        It "Should throw an error" {
-            # Arrange & Act & Assert
-            { $newFunctionName -Parameter `$null } | Should -Throw
-        }
-    }
-}
-"@
+                # Create test file using New-PstTestFile
                 $testFilePath = Join-Path $projectRoot "tests" "Unit" "$newFunctionName.Tests.ps1"
                 if ($isAutomationMode -or $PSCmdlet.ShouldProcess($testFilePath, "Create test file")) {
+                    # Convert parameters to hashtable format for New-PstTestFile
+                    $normalizedParams = @()
+                    if ($Parameters.Count -gt 0) {
+                        foreach ($param in $Parameters) {
+                            if ($param -is [hashtable]) {
+                                $normalizedParams += $param
+                            } else {
+                                $normalizedParams += @{ Name = $param.ToString(); Mandatory = $true }
+                            }
+                        }
+                    }
+
+                    $testComplexity = if ($UseGenerator) { $Complexity } else { 'Standard' }
+                    $testContent = New-PstTestFile -Name $newFunctionName -Type Function -Complexity $testComplexity -Parameters $normalizedParams
                     $testContent | Set-Content -Path $testFilePath
                     Write-Verbose "Created: $testFilePath"
                 }
@@ -350,6 +346,29 @@ Describe "$newFunctionName" {
                         Write-Output "New function file created: $newFilePath (Generated: $Complexity complexity)"
                     } else {
                         Write-Output "New function file created: $newFilePath"
+                    }
+
+                    # Generate test file if -IncludeTests is specified (standalone mode)
+                    if ($IncludeTests) {
+                        $testFilePath = "$newFunctionName.Tests.ps1"
+                        if ($isAutomationMode -or $PSCmdlet.ShouldProcess($testFilePath, "Create test file")) {
+                            # Convert parameters to hashtable format for New-PstTestFile
+                            $normalizedParams = @()
+                            if ($Parameters.Count -gt 0) {
+                                foreach ($param in $Parameters) {
+                                    if ($param -is [hashtable]) {
+                                        $normalizedParams += $param
+                                    } else {
+                                        $normalizedParams += @{ Name = $param.ToString(); Mandatory = $true }
+                                    }
+                                }
+                            }
+
+                            $testComplexity = if ($UseGenerator) { $Complexity } else { 'Standard' }
+                            $testContent = New-PstTestFile -Name $newFunctionName -Type Function -Complexity $testComplexity -Parameters $normalizedParams
+                            $testContent | Set-Content -Path $testFilePath
+                            Write-Output "Test file created: $testFilePath"
+                        }
                     }
                 }
             }
