@@ -1,4 +1,4 @@
-﻿function Get-ModulePSScriptRoot {
+function Get-ModulePSScriptRoot {
     <#
 .SYNOPSIS
     Gets the PstModules ModulePSScriptRoot variable

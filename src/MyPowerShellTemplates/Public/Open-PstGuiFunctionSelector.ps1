@@ -1,4 +1,4 @@
-﻿function Open-PstGuiFunctionSelector {
+function Open-PstGuiFunctionSelector {
     <#
 .SYNOPSIS
     Brief summary of function

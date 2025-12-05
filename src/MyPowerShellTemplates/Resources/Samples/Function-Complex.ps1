@@ -1,4 +1,4 @@
-﻿Function Verb-Noun {
+Function Verb-Noun {
     <#
     .SYNOPSIS
         Brief summary of function

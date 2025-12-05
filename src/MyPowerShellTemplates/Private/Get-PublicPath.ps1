@@ -1,4 +1,4 @@
-﻿function Get-PublicPath {
+function Get-PublicPath {
     <#
 .SYNOPSIS
     Gets the PstModules PublicPath variable

@@ -1,4 +1,4 @@
-﻿function Get-PstPublicFunction {
+function Get-PstPublicFunction {
     <#
 .SYNOPSIS
     Brief summary of function
