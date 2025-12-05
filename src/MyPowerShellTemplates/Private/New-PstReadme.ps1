@@ -1,122 +1,5 @@
-function New-PstReadme {
-    <#
-    .SYNOPSIS
-        Generates README.md content based on complexity level.
-
-    .DESCRIPTION
-        Creates README.md documentation for PowerShell modules based on the specified
-        complexity level. The generated documentation varies in comprehensiveness:
-
-        - Basic: Title, Description, Installation, Usage
-        - Standard: + Features, Examples, Parameters, Contributing
-        - Advanced: + Badges, Architecture, Development Setup, Testing, CI/CD, Changelog
-
-    .PARAMETER ModuleName
-        The name of the module to generate documentation for.
-
-    .PARAMETER Description
-        Brief description of what the module does.
-
-    .PARAMETER Complexity
-        The complexity level: Basic, Standard, or Advanced.
-
-    .PARAMETER Author
-        Optional author name for the module.
-
-    .PARAMETER ProjectUri
-        Optional project URI (GitHub repository URL).
-
-    .PARAMETER Functions
-        Optional array of function names exported by the module.
-
-    .PARAMETER OutputPath
-        Optional path where the README file should be created.
-        If not specified, returns the content as a string.
-
-    .EXAMPLE
-        New-PstReadme -ModuleName "MyModule" -Description "A useful module" -Complexity Basic
-        Generates basic README content for MyModule.
-
-    .EXAMPLE
-        New-PstReadme -ModuleName "DataTools" -Complexity Advanced -OutputPath ".\docs\"
-        Creates an Advanced README file with full documentation structure.
-
-    .NOTES
-        Version:        1.0
-        Author:         numidia
-        Creation Date:  2025-12-05
-        Purpose:        Auto-generate README documentation based on complexity level
-    #>
-    [CmdletBinding(SupportsShouldProcess)]
-    [OutputType([string])]
-    param(
-        [Parameter(Mandatory = $true)]
-        [string]$ModuleName,
-
-        [Parameter(Mandatory = $false)]
-        [string]$Description = "A PowerShell module for automation and productivity.",
-
-        [Parameter(Mandatory = $true)]
-        [ValidateSet('Basic', 'Standard', 'Advanced')]
-        [string]$Complexity,
-
-        [Parameter(Mandatory = $false)]
-        [string]$Author = $env:USERNAME,
-
-        [Parameter(Mandatory = $false)]
-        [string]$ProjectUri,
-
-        [Parameter(Mandatory = $false)]
-        [string[]]$Functions = @(),
-
-        [Parameter(Mandatory = $false)]
-        [string]$OutputPath
-    )
-
-    begin {
-        Write-Debug "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
-    }
-
-    process {
-        try {
-            # Generate content based on complexity
-            $content = switch ($Complexity) {
-                'Basic' { Get-BasicReadmeContent -ModuleName $ModuleName -Description $Description }
-                'Standard' { Get-StandardReadmeContent -ModuleName $ModuleName -Description $Description -Author $Author -Functions $Functions }
-                'Advanced' { Get-AdvancedReadmeContent -ModuleName $ModuleName -Description $Description -Author $Author -ProjectUri $ProjectUri -Functions $Functions }
-            }
-
-            # Output to file if path specified
-            if ($OutputPath) {
-                $fileName = "README.md"
-                $fullPath = Join-Path $OutputPath $fileName
-
-                # Ensure directory exists
-                $directory = Split-Path $fullPath -Parent
-                if (-not (Test-Path $directory)) {
-                    if ($PSCmdlet.ShouldProcess($directory, "Create directory")) {
-                        New-Item -Path $directory -ItemType Directory -Force | Out-Null
-                    }
-                }
-
-                if ($PSCmdlet.ShouldProcess($fullPath, "Create README file")) {
-                    $content | Set-Content -Path $fullPath -Encoding UTF8
-                    Write-Verbose "Created README file: $fullPath"
-                }
-                return $fullPath
-            }
-
-            return $content
-        }
-        catch {
-            $PSCmdlet.ThrowTerminatingError($_)
-        }
-    }
-
-    end {
-        Write-Debug "End '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
-    }
-}
+# Helper functions must be defined before main function for cross-platform compatibility
+# These are called by New-PstReadme and need to be in scope when the script is dot-sourced
 
 function Get-BasicReadmeContent {
     <#
@@ -549,4 +432,125 @@ Made with ❤️ by $Author
 "@
 
     return $content
+}
+
+# Main function - defined after helper functions for cross-platform compatibility
+function New-PstReadme {
+    <#
+    .SYNOPSIS
+        Generates README.md content based on complexity level.
+
+    .DESCRIPTION
+        Creates README.md documentation for PowerShell modules based on the specified
+        complexity level. The generated documentation varies in comprehensiveness:
+
+        - Basic: Title, Description, Installation, Usage
+        - Standard: + Features, Examples, Parameters, Contributing
+        - Advanced: + Badges, Architecture, Development Setup, Testing, CI/CD, Changelog
+
+    .PARAMETER ModuleName
+        The name of the module to generate documentation for.
+
+    .PARAMETER Description
+        Brief description of what the module does.
+
+    .PARAMETER Complexity
+        The complexity level: Basic, Standard, or Advanced.
+
+    .PARAMETER Author
+        Optional author name for the module.
+
+    .PARAMETER ProjectUri
+        Optional project URI (GitHub repository URL).
+
+    .PARAMETER Functions
+        Optional array of function names exported by the module.
+
+    .PARAMETER OutputPath
+        Optional path where the README file should be created.
+        If not specified, returns the content as a string.
+
+    .EXAMPLE
+        New-PstReadme -ModuleName "MyModule" -Description "A useful module" -Complexity Basic
+        Generates basic README content for MyModule.
+
+    .EXAMPLE
+        New-PstReadme -ModuleName "DataTools" -Complexity Advanced -OutputPath ".\docs\"
+        Creates an Advanced README file with full documentation structure.
+
+    .NOTES
+        Version:        1.0
+        Author:         numidia
+        Creation Date:  2025-12-05
+        Purpose:        Auto-generate README documentation based on complexity level
+    #>
+    [CmdletBinding(SupportsShouldProcess)]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$ModuleName,
+
+        [Parameter(Mandatory = $false)]
+        [string]$Description = "A PowerShell module for automation and productivity.",
+
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('Basic', 'Standard', 'Advanced')]
+        [string]$Complexity,
+
+        [Parameter(Mandatory = $false)]
+        [string]$Author = $env:USERNAME,
+
+        [Parameter(Mandatory = $false)]
+        [string]$ProjectUri,
+
+        [Parameter(Mandatory = $false)]
+        [string[]]$Functions = @(),
+
+        [Parameter(Mandatory = $false)]
+        [string]$OutputPath
+    )
+
+    begin {
+        Write-Debug "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
+    }
+
+    process {
+        try {
+            # Generate content based on complexity
+            $content = switch ($Complexity) {
+                'Basic' { Get-BasicReadmeContent -ModuleName $ModuleName -Description $Description }
+                'Standard' { Get-StandardReadmeContent -ModuleName $ModuleName -Description $Description -Author $Author -Functions $Functions }
+                'Advanced' { Get-AdvancedReadmeContent -ModuleName $ModuleName -Description $Description -Author $Author -ProjectUri $ProjectUri -Functions $Functions }
+            }
+
+            # Output to file if path specified
+            if ($OutputPath) {
+                $fileName = "README.md"
+                $fullPath = Join-Path $OutputPath $fileName
+
+                # Ensure directory exists
+                $directory = Split-Path $fullPath -Parent
+                if (-not (Test-Path $directory)) {
+                    if ($PSCmdlet.ShouldProcess($directory, "Create directory")) {
+                        New-Item -Path $directory -ItemType Directory -Force | Out-Null
+                    }
+                }
+
+                if ($PSCmdlet.ShouldProcess($fullPath, "Create README file")) {
+                    $content | Set-Content -Path $fullPath -Encoding UTF8
+                    Write-Verbose "Created README file: $fullPath"
+                }
+                return $fullPath
+            }
+
+            return $content
+        }
+        catch {
+            $PSCmdlet.ThrowTerminatingError($_)
+        }
+    }
+
+    end {
+        Write-Debug "End '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
+    }
 }

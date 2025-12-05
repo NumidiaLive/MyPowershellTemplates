@@ -1,123 +1,5 @@
-function New-PstTestFile {
-    <#
-    .SYNOPSIS
-        Generates Pester 5.x test file content based on complexity level.
-
-    .DESCRIPTION
-        Creates Pester test file content for PowerShell functions, scripts, or modules.
-        The generated tests follow best practices and vary in comprehensiveness based
-        on the specified complexity level:
-
-        - Basic: Single Describe block with happy path and parameter validation tests
-        - Standard: Multiple Context blocks with pipeline, ShouldProcess, and error tests
-        - Advanced: Comprehensive tests with mocks, parameter sets, and performance tests
-
-    .PARAMETER Name
-        The name of the function, script, or module to generate tests for.
-
-    .PARAMETER Type
-        The type of artifact: Function, Script, or Module.
-
-    .PARAMETER Complexity
-        The complexity level: Basic, Standard, or Advanced.
-
-    .PARAMETER Parameters
-        Array of parameter hashtables for the function/script being tested.
-
-    .PARAMETER OutputPath
-        Optional path where the test file should be created.
-        If not specified, returns the content as a string.
-
-    .EXAMPLE
-        New-PstTestFile -Name "Get-UserData" -Type Function -Complexity Basic
-        Generates basic Pester tests for the Get-UserData function.
-
-    .EXAMPLE
-        New-PstTestFile -Name "DataProcessor" -Type Script -Complexity Standard -OutputPath ".\tests\Unit\"
-        Creates a Standard complexity test file for the DataProcessor script.
-
-    .NOTES
-        Version:        1.0
-        Author:         numidia
-        Creation Date:  2025-12-05
-        Purpose:        Auto-generate Pester tests based on complexity level
-    #>
-    [CmdletBinding(SupportsShouldProcess)]
-    [OutputType([string])]
-    param(
-        [Parameter(Mandatory = $true)]
-        [string]$Name,
-
-        [Parameter(Mandatory = $true)]
-        [ValidateSet('Function', 'Script', 'Module')]
-        [string]$Type,
-
-        [Parameter(Mandatory = $true)]
-        [ValidateSet('Basic', 'Standard', 'Advanced')]
-        [string]$Complexity,
-
-        [Parameter(Mandatory = $false)]
-        [hashtable[]]$Parameters = @(),
-
-        [Parameter(Mandatory = $false)]
-        [string]$OutputPath
-    )
-
-    begin {
-        Write-Debug "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
-    }
-
-    process {
-        try {
-            $sb = [System.Text.StringBuilder]::new()
-
-            # Generate BeforeAll block based on type
-            $beforeAllContent = Get-TestBeforeAllBlock -Name $Name -Type $Type
-
-            # Generate test content based on complexity
-            $testContent = switch ($Complexity) {
-                'Basic' { Get-BasicTestContent -Name $Name -Type $Type -Parameters $Parameters }
-                'Standard' { Get-StandardTestContent -Name $Name -Type $Type -Parameters $Parameters }
-                'Advanced' { Get-AdvancedTestContent -Name $Name -Type $Type -Parameters $Parameters }
-            }
-
-            [void]$sb.Append($beforeAllContent)
-            [void]$sb.AppendLine()
-            [void]$sb.Append($testContent)
-
-            $result = $sb.ToString()
-
-            # Output to file if path specified
-            if ($OutputPath) {
-                $fileName = "$Name.Tests.ps1"
-                $fullPath = Join-Path $OutputPath $fileName
-
-                # Ensure directory exists
-                $directory = Split-Path $fullPath -Parent
-                if (-not (Test-Path $directory)) {
-                    if ($PSCmdlet.ShouldProcess($directory, "Create directory")) {
-                        New-Item -Path $directory -ItemType Directory -Force | Out-Null
-                    }
-                }
-
-                if ($PSCmdlet.ShouldProcess($fullPath, "Create test file")) {
-                    $result | Set-Content -Path $fullPath -Encoding UTF8
-                    Write-Verbose "Created test file: $fullPath"
-                }
-                return $fullPath
-            }
-
-            return $result
-        }
-        catch {
-            $PSCmdlet.ThrowTerminatingError($_)
-        }
-    }
-
-    end {
-        Write-Debug "End '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
-    }
-}
+# Helper functions must be defined before main function for cross-platform compatibility
+# These are called by New-PstTestFile and need to be in scope when the script is dot-sourced
 
 function Get-TestBeforeAllBlock {
     <#
@@ -723,4 +605,126 @@ function Get-AdvancedTestContent {
     [void]$sb.AppendLine("}")
 
     return $sb.ToString()
+}
+
+# Main function - defined after helper functions for cross-platform compatibility
+function New-PstTestFile {
+    <#
+    .SYNOPSIS
+        Generates Pester 5.x test file content based on complexity level.
+
+    .DESCRIPTION
+        Creates Pester test file content for PowerShell functions, scripts, or modules.
+        The generated tests follow best practices and vary in comprehensiveness based
+        on the specified complexity level:
+
+        - Basic: Single Describe block with happy path and parameter validation tests
+        - Standard: Multiple Context blocks with pipeline, ShouldProcess, and error tests
+        - Advanced: Comprehensive tests with mocks, parameter sets, and performance tests
+
+    .PARAMETER Name
+        The name of the function, script, or module to generate tests for.
+
+    .PARAMETER Type
+        The type of artifact: Function, Script, or Module.
+
+    .PARAMETER Complexity
+        The complexity level: Basic, Standard, or Advanced.
+
+    .PARAMETER Parameters
+        Array of parameter hashtables for the function/script being tested.
+
+    .PARAMETER OutputPath
+        Optional path where the test file should be created.
+        If not specified, returns the content as a string.
+
+    .EXAMPLE
+        New-PstTestFile -Name "Get-UserData" -Type Function -Complexity Basic
+        Generates basic Pester tests for the Get-UserData function.
+
+    .EXAMPLE
+        New-PstTestFile -Name "DataProcessor" -Type Script -Complexity Standard -OutputPath ".\tests\Unit\"
+        Creates a Standard complexity test file for the DataProcessor script.
+
+    .NOTES
+        Version:        1.0
+        Author:         numidia
+        Creation Date:  2025-12-05
+        Purpose:        Auto-generate Pester tests based on complexity level
+    #>
+    [CmdletBinding(SupportsShouldProcess)]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Name,
+
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('Function', 'Script', 'Module')]
+        [string]$Type,
+
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('Basic', 'Standard', 'Advanced')]
+        [string]$Complexity,
+
+        [Parameter(Mandatory = $false)]
+        [hashtable[]]$Parameters = @(),
+
+        [Parameter(Mandatory = $false)]
+        [string]$OutputPath
+    )
+
+    begin {
+        Write-Debug "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
+    }
+
+    process {
+        try {
+            $sb = [System.Text.StringBuilder]::new()
+
+            # Generate BeforeAll block based on type
+            $beforeAllContent = Get-TestBeforeAllBlock -Name $Name -Type $Type
+
+            # Generate test content based on complexity
+            $testContent = switch ($Complexity) {
+                'Basic' { Get-BasicTestContent -Name $Name -Type $Type -Parameters $Parameters }
+                'Standard' { Get-StandardTestContent -Name $Name -Type $Type -Parameters $Parameters }
+                'Advanced' { Get-AdvancedTestContent -Name $Name -Type $Type -Parameters $Parameters }
+            }
+
+            [void]$sb.Append($beforeAllContent)
+            [void]$sb.AppendLine()
+            [void]$sb.Append($testContent)
+
+            $result = $sb.ToString()
+
+            # Output to file if path specified
+            if ($OutputPath) {
+                $fileName = "$Name.Tests.ps1"
+                $fullPath = Join-Path $OutputPath $fileName
+
+                # Ensure directory exists
+                $directory = Split-Path $fullPath -Parent
+                if (-not (Test-Path $directory)) {
+                    if ($PSCmdlet.ShouldProcess($directory, "Create directory")) {
+                        New-Item -Path $directory -ItemType Directory -Force | Out-Null
+                    }
+                }
+
+                if ($PSCmdlet.ShouldProcess($fullPath, "Create test file")) {
+                    $result | Set-Content -Path $fullPath -Encoding UTF8
+                    Write-Verbose "Created test file: $fullPath"
+                }
+                return $fullPath
+            }
+
+            return $result
+        }
+        catch {
+            $PSCmdlet.ThrowTerminatingError($_)
+        }
+    }
+
+    end {
+        Write-Debug "End '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
+    }
 }
