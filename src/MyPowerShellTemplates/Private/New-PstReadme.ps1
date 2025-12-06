@@ -16,34 +16,36 @@ function Get-BasicReadmeContent {
         [string]$Description
     )
 
-    $content = @"
-# $ModuleName
+    # Use single-quoted here-string and replace placeholders for cross-platform compatibility
+    $template = @'
+# {{ModuleName}}
 
 ## Description
 
-$Description
+{{Description}}
 
 ## Installation
 
 ```powershell
 # Clone the repository
-git clone https://github.com/username/$ModuleName.git
+git clone https://github.com/username/{{ModuleName}}.git
 
 # Import the module
-Import-Module .\$ModuleName
+Import-Module .\{{ModuleName}}
 ```
 
 ## Usage
 
 ```powershell
 # Import the module
-Import-Module $ModuleName
+Import-Module {{ModuleName}}
 
 # List available commands
-Get-Command -Module $ModuleName
+Get-Command -Module {{ModuleName}}
 ```
-"@
+'@
 
+    $content = $template -replace '\{\{ModuleName\}\}', $ModuleName -replace '\{\{Description\}\}', $Description
     return $content
 }
 
@@ -75,12 +77,13 @@ function Get-StandardReadmeContent {
         "- *Functions will be documented as they are added*"
     }
 
-    $content = @"
-# $ModuleName
+    # Use single-quoted here-string and replace placeholders for cross-platform compatibility
+    $template = @'
+# {{ModuleName}}
 
 ## Description
 
-$Description
+{{Description}}
 
 ## Features
 
@@ -94,16 +97,16 @@ $Description
 
 ```powershell
 # Clone the repository
-git clone https://github.com/username/$ModuleName.git
+git clone https://github.com/username/{{ModuleName}}.git
 
 # Import the module
-Import-Module .\src\$ModuleName
+Import-Module .\src\{{ModuleName}}
 ```
 
 ### From PowerShell Gallery (if published)
 
 ```powershell
-Install-Module -Name $ModuleName -Scope CurrentUser
+Install-Module -Name {{ModuleName}} -Scope CurrentUser
 ```
 
 ## Usage
@@ -112,10 +115,10 @@ Install-Module -Name $ModuleName -Scope CurrentUser
 
 ```powershell
 # Import the module
-Import-Module $ModuleName
+Import-Module {{ModuleName}}
 
 # List available commands
-Get-Command -Module $ModuleName
+Get-Command -Module {{ModuleName}}
 ```
 
 ### Examples
@@ -130,7 +133,7 @@ Get-Command -Module $ModuleName
 
 ## Available Commands
 
-$functionList
+{{FunctionList}}
 
 ## Parameters
 
@@ -152,13 +155,17 @@ Contributions are welcome! Please follow these steps:
 
 ## Author
 
-$Author
+{{Author}}
 
 ## License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
-"@
+'@
 
+    $content = $template -replace '\{\{ModuleName\}\}', $ModuleName `
+                         -replace '\{\{Description\}\}', $Description `
+                         -replace '\{\{FunctionList\}\}', $functionList `
+                         -replace '\{\{Author\}\}', $Author
     return $content
 }
 
@@ -196,18 +203,19 @@ function Get-AdvancedReadmeContent {
         "| *Commands* | *Will be documented as added* |"
     }
 
-    $content = @"
-# $ModuleName
+    # Use single-quoted here-string and replace placeholders for cross-platform compatibility
+    $template = @'
+# {{ModuleName}}
 
-[![Build Status](https://github.com/$badgeBase/workflows/CI/badge.svg)](https://github.com/$badgeBase/actions)
-[![PowerShell Gallery Version](https://img.shields.io/powershellgallery/v/$ModuleName)](https://www.powershellgallery.com/packages/$ModuleName)
-[![PowerShell Gallery Downloads](https://img.shields.io/powershellgallery/dt/$ModuleName)](https://www.powershellgallery.com/packages/$ModuleName)
-[![License](https://img.shields.io/github/license/$badgeBase)](LICENSE)
-[![codecov](https://codecov.io/gh/$badgeBase/branch/main/graph/badge.svg)](https://codecov.io/gh/$badgeBase)
+[![Build Status](https://github.com/{{BadgeBase}}/workflows/CI/badge.svg)](https://github.com/{{BadgeBase}}/actions)
+[![PowerShell Gallery Version](https://img.shields.io/powershellgallery/v/{{ModuleName}})](https://www.powershellgallery.com/packages/{{ModuleName}})
+[![PowerShell Gallery Downloads](https://img.shields.io/powershellgallery/dt/{{ModuleName}})](https://www.powershellgallery.com/packages/{{ModuleName}})
+[![License](https://img.shields.io/github/license/{{BadgeBase}})](LICENSE)
+[![codecov](https://codecov.io/gh/{{BadgeBase}}/branch/main/graph/badge.svg)](https://codecov.io/gh/{{BadgeBase}})
 
 ## Description
 
-$Description
+{{Description}}
 
 This module provides enterprise-grade PowerShell functionality with comprehensive testing, documentation, and CI/CD integration.
 
@@ -223,11 +231,11 @@ This module provides enterprise-grade PowerShell functionality with comprehensiv
 ## Architecture
 
 ```
-$ModuleName/
+{{ModuleName}}/
 ├── src/
-│   └── $ModuleName/
-│       ├── $ModuleName.psd1      # Module manifest
-│       ├── $ModuleName.psm1      # Root module
+│   └── {{ModuleName}}/
+│       ├── {{ModuleName}}.psd1      # Module manifest
+│       ├── {{ModuleName}}.psm1      # Root module
 │       ├── Public/                # Exported functions
 │       ├── Private/               # Internal functions
 │       └── Resources/             # Templates and assets
@@ -250,34 +258,34 @@ $ModuleName/
 ### From PowerShell Gallery (Recommended)
 
 ```powershell
-Install-Module -Name $ModuleName -Scope CurrentUser
+Install-Module -Name {{ModuleName}} -Scope CurrentUser
 ```
 
 ### From Source
 
 ```powershell
 # Clone the repository
-git clone https://github.com/$badgeBase.git
-cd $ModuleName
+git clone https://github.com/{{BadgeBase}}.git
+cd {{ModuleName}}
 
 # Import the module
-Import-Module .\src\$ModuleName
+Import-Module .\src\{{ModuleName}}
 ```
 
 ### Using git submodule
 
 ```powershell
-git submodule add https://github.com/$badgeBase.git modules/$ModuleName
+git submodule add https://github.com/{{BadgeBase}}.git modules/{{ModuleName}}
 ```
 
 ## Quick Start
 
 ```powershell
 # Import the module
-Import-Module $ModuleName
+Import-Module {{ModuleName}}
 
 # Get help on available commands
-Get-Command -Module $ModuleName | Get-Help
+Get-Command -Module {{ModuleName}} | Get-Help
 
 # Run your first command
 # TODO: Add quick start example
@@ -289,7 +297,7 @@ Get-Command -Module $ModuleName | Get-Help
 
 ```powershell
 # Import the module
-Import-Module $ModuleName
+Import-Module {{ModuleName}}
 
 # Basic usage
 # TODO: Add specific example with description
@@ -313,7 +321,7 @@ Import-Module $ModuleName
 
 | Command | Description |
 |---------|-------------|
-$functionList
+{{FunctionList}}
 
 ### Detailed Command Help
 
@@ -357,7 +365,7 @@ Install-Module -Name PSScriptAnalyzer -Force
 Invoke-Pester -Path .\tests\
 
 # Run with code coverage
-Invoke-Pester -Path .\tests\ -CodeCoverage .\src\$ModuleName\**\*.ps1
+Invoke-Pester -Path .\tests\ -CodeCoverage .\src\{{ModuleName}}\**\*.ps1
 ```
 
 ### Running Specific Tests
@@ -415,12 +423,12 @@ See [CHANGELOG.md](CHANGELOG.md) for a list of changes.
 ## Support
 
 - 📖 [Documentation](docs/README.md)
-- 🐛 [Issue Tracker](https://github.com/$badgeBase/issues)
-- 💬 [Discussions](https://github.com/$badgeBase/discussions)
+- 🐛 [Issue Tracker](https://github.com/{{BadgeBase}}/issues)
+- 💬 [Discussions](https://github.com/{{BadgeBase}}/discussions)
 
 ## Author
 
-**$Author**
+**{{Author}}**
 
 ## License
 
@@ -428,9 +436,14 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-Made with ❤️ by $Author
-"@
+Made with ❤️ by {{Author}}
+'@
 
+    $content = $template -replace '\{\{ModuleName\}\}', $ModuleName `
+                         -replace '\{\{Description\}\}', $Description `
+                         -replace '\{\{BadgeBase\}\}', $badgeBase `
+                         -replace '\{\{FunctionList\}\}', $functionList `
+                         -replace '\{\{Author\}\}', $Author
     return $content
 }
 
