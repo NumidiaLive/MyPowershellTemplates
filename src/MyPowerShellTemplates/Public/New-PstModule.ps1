@@ -24,6 +24,11 @@ function New-PstModule {
     (Optional) Switch to use the intelligent code generation system for the .psm1 file.
 .PARAMETER IncludeProjectLayout
     (Optional) Creates a complete project structure with src/, tests/, docs/ directories.
+.PARAMETER GenerateDocs
+    (Optional) Generates README.md documentation based on the complexity level.
+    Basic: Title, Description, Installation, Usage
+    Standard: + Features, Examples, Parameters, Contributing
+    Advanced: + Badges, Architecture, Development Setup, Testing, CI/CD
 .EXAMPLE
     New-PstModule -Path "C:\Modules\MyNewModule"
     Creates a new module using the template (legacy mode).
@@ -55,7 +60,11 @@ function New-PstModule {
         [switch]$UseGenerator,
 
         [Parameter(Mandatory = $false)]
-        [switch]$IncludeProjectLayout
+        [switch]$IncludeProjectLayout,
+
+        [Parameter(Mandatory = $false,
+            HelpMessage = "Generate README.md documentation based on complexity level.")]
+        [switch]$GenerateDocs
     )
     begin {
         Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
@@ -117,7 +126,13 @@ function New-PstModule {
                 }
 
                 # Create README.md in root
-                $readmeContent = @"
+                $readmePath = Join-Path $Path "README.md"
+                if ($PSCmdlet.ShouldProcess($readmePath, "Create README.md")) {
+                    if ($GenerateDocs) {
+                        # Use New-PstReadme for intelligent documentation generation
+                        $readmeContent = New-PstReadme -ModuleName $ModuleName -Complexity $Complexity -Description "PowerShell module for automation and productivity."
+                    } else {
+                        $readmeContent = @"
 # $ModuleName
 
 PowerShell module for [brief description].
@@ -145,8 +160,7 @@ Invoke-Pester -Path .\tests\
 
 [Specify license]
 "@
-                $readmePath = Join-Path $Path "README.md"
-                if ($PSCmdlet.ShouldProcess($readmePath, "Create README.md")) {
+                    }
                     $readmeContent | Set-Content -Path $readmePath
                     Write-Verbose "Created: $readmePath"
                 }
@@ -251,6 +265,9 @@ temp/
                 if ($UseGenerator) {
                     Write-Output "  - .psm1: Generated ($Complexity complexity)"
                 }
+                if ($GenerateDocs) {
+                    Write-Output "  - Documentation: Generated ($Complexity complexity)"
+                }
                 Write-Output "  - Tests: $(Join-Path $Path 'tests')"
                 Write-Output "  - Documentation: $(Join-Path $Path 'docs' 'README.md')"
             } else {
@@ -258,6 +275,16 @@ temp/
                     Write-Output "Module '$ModuleName' created at '$ModuleDestination' (Generated: $Complexity complexity)"
                 } else {
                     Write-Output $result
+                }
+
+                # Generate README.md if -GenerateDocs is specified (standalone mode)
+                if ($GenerateDocs) {
+                    $readmePath = Join-Path $ModuleDestination "README.md"
+                    if ($PSCmdlet.ShouldProcess($readmePath, "Generate README.md ($Complexity complexity)")) {
+                        $readmeContent = New-PstReadme -ModuleName $ModuleName -Complexity $Complexity -Description "PowerShell module for automation and productivity."
+                        $readmeContent | Set-Content -Path $readmePath
+                        Write-Output "Documentation generated: $readmePath ($Complexity complexity)"
+                    }
                 }
             }
         }

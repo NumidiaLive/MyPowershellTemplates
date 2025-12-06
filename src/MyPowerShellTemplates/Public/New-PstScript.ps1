@@ -37,6 +37,9 @@ function New-PstScript {
     (Optional) Forces creation even if file exists, useful in automation scenarios.
 .PARAMETER IncludeProjectLayout
     (Optional) Creates a complete project structure including src/, tests/, docs/ directories.
+.PARAMETER IncludeTests
+    (Optional) Generates a Pester test file for the script based on the complexity level.
+    The test file is placed in tests/Unit/ when using -IncludeProjectLayout, or in the same directory otherwise.
 .EXAMPLE
     New-PstScript -Name MyScript
     Creates a new script using the Moderate template (legacy mode).
@@ -85,7 +88,11 @@ function New-PstScript {
         [switch]$Force,
 
         [Parameter(Mandatory = $false)]
-        [switch]$IncludeProjectLayout
+        [switch]$IncludeProjectLayout,
+
+        [Parameter(Mandatory = $false,
+            HelpMessage = "Generate Pester test file for the script.")]
+        [switch]$IncludeTests
     )
     begin {
         Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
@@ -241,34 +248,23 @@ temp/
                     Write-Verbose "Created: $docsReadmePath"
                 }
 
-                # Create test file
-                $testContent = @"
-BeforeAll {
-    `$scriptPath = "`$PSScriptRoot\..\..\src\$Name.ps1"
-}
-
-Describe "$Name" {
-    Context "When executed with valid parameters" {
-        It "Should execute without errors" {
-            # Arrange
-
-            # Act
-
-            # Assert
-            `$true | Should -Be `$true
-        }
-    }
-
-    Context "When executed with invalid parameters" {
-        It "Should handle errors gracefully" {
-            # Arrange & Act & Assert
-            `$true | Should -Be `$true
-        }
-    }
-}
-"@
+                # Create test file using New-PstTestFile
                 $testFilePath = Join-Path $projectRoot "tests" "Unit" "$Name.Tests.ps1"
                 if ($isAutomationMode -or $PSCmdlet.ShouldProcess($testFilePath, "Create test file")) {
+                    # Convert parameters to hashtable format for New-PstTestFile
+                    $normalizedParams = @()
+                    if ($Parameters.Count -gt 0) {
+                        foreach ($param in $Parameters) {
+                            if ($param -is [hashtable]) {
+                                $normalizedParams += $param
+                            } else {
+                                $normalizedParams += @{ Name = $param.ToString(); Mandatory = $true }
+                            }
+                        }
+                    }
+
+                    $testComplexity = if ($UseGenerator) { $Complexity } else { 'Standard' }
+                    $testContent = New-PstTestFile -Name $Name -Type Script -Complexity $testComplexity -Parameters $normalizedParams
                     $testContent | Set-Content -Path $testFilePath
                     Write-Verbose "Created: $testFilePath"
                 }
@@ -338,6 +334,29 @@ Describe "$Name" {
                         Write-Output "New script file created: $newFilePath (Generated: $Complexity complexity)"
                     } else {
                         Write-Output "New script file created: $newFilePath"
+                    }
+
+                    # Generate test file if -IncludeTests is specified (standalone mode)
+                    if ($IncludeTests) {
+                        $testFilePath = "$Name.Tests.ps1"
+                        if ($isAutomationMode -or $PSCmdlet.ShouldProcess($testFilePath, "Create test file")) {
+                            # Convert parameters to hashtable format for New-PstTestFile
+                            $normalizedParams = @()
+                            if ($Parameters.Count -gt 0) {
+                                foreach ($param in $Parameters) {
+                                    if ($param -is [hashtable]) {
+                                        $normalizedParams += $param
+                                    } else {
+                                        $normalizedParams += @{ Name = $param.ToString(); Mandatory = $true }
+                                    }
+                                }
+                            }
+
+                            $testComplexity = if ($UseGenerator) { $Complexity } else { 'Standard' }
+                            $testContent = New-PstTestFile -Name $Name -Type Script -Complexity $testComplexity -Parameters $normalizedParams
+                            $testContent | Set-Content -Path $testFilePath
+                            Write-Output "Test file created: $testFilePath"
+                        }
                     }
                 }
             }
