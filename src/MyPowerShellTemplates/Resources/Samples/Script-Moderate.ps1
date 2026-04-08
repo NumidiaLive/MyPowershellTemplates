@@ -13,7 +13,7 @@
 .OUTPUTS
     Logs output by default to $env:temp, the users temp folder
     <Outputs if any, otherwise state None>
-    <example: Log file stored in C:\Windows\Temp\<name>.log>
+    <example: Log file stored in /tmp/<name>.log>
 .NOTES
     Version:        1.0
     Author:         <Name>

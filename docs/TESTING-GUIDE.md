@@ -6,7 +6,31 @@
 
 This guide outlines the testing strategy and standards for MyPowerShellTemplates, including Pester testing, PSScriptAnalyzer integration, and quality assurance processes.
 
+For Linux system-wide PowerShell installation and first-run setup, see [[LINUX-SETUP]].
+
 ## Testing Framework
+
+## VS Code Stability During Test Runs
+
+Large Pester output can make the VS Code terminal unresponsive on some systems.
+Use normal or minimal verbosity for day-to-day runs, and only enable detailed
+verbosity for troubleshooting.
+
+Recommended local commands:
+
+```powershell
+# Safe default (summary-level output)
+./build.ps1 -Task Test
+
+# Minimal console output, artifacts still written
+./build.ps1 -Task Test -TestOutputVerbosity None
+
+# Troubleshooting mode (more output)
+./build.ps1 -Task Test -TestOutputVerbosity Detailed
+```
+
+If VS Code becomes unresponsive, reopen the window and rerun with
+`-TestOutputVerbosity None`.
 
 ### Pester 5.x
 We use **Pester 5.x** as our primary testing framework for:
@@ -50,10 +74,11 @@ tests/
 ```powershell
 BeforeAll {
     # Import module under test
-    Import-Module "$PSScriptRoot\..\..\src\MyPowerShellTemplates" -Force
+    $modulePath = Join-Path (Join-Path (Join-Path $PSScriptRoot "..") "..") "src/MyPowerShellTemplates"
+    Import-Module $modulePath -Force
     
     # Import test utilities
-    . "$PSScriptRoot\..\TestHelpers\TestUtilities.ps1"
+    . (Join-Path (Join-Path $PSScriptRoot "..") "TestHelpers/TestUtilities.ps1")
 }
 
 Describe "New-PstFunction" {
@@ -156,7 +181,8 @@ AfterAll {
 Describe "Module Integration Tests" {
     Context "Module Import" {
         It "Should import without errors" {
-            { Import-Module "$PSScriptRoot\..\..\src\MyPowerShellTemplates" -Force } | Should -Not -Throw
+            $modulePath = Join-Path (Join-Path (Join-Path $PSScriptRoot "..") "..") "src/MyPowerShellTemplates"
+            { Import-Module $modulePath -Force } | Should -Not -Throw
         }
         
         It "Should export all expected functions" {

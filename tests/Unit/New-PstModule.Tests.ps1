@@ -1,6 +1,7 @@
 BeforeAll {
     # Import module under test
-    Import-Module "$PSScriptRoot\..\..\src\MyPowerShellTemplates" -Force -Verbose
+    $modulePath = Join-Path (Join-Path (Join-Path $PSScriptRoot "..") "..") "src/MyPowerShellTemplates"
+    Import-Module $modulePath -Force -Verbose
     
     # Ensure non-interactive mode for testing
     $global:ConfirmPreference = 'None'
@@ -12,7 +13,7 @@ BeforeAll {
     
     # Mock the $Samples hashtable that the function uses
     $script:MockSamples = @{
-        "Module.zip" = "C:\MockPath\Module.zip"
+        "Module.zip" = (Join-Path $script:TestDrive "Module.zip")
     }
     
     # Mock template zip content - simulate what would be in the Module.zip
@@ -39,10 +40,13 @@ Describe "New-PstModule" {
         Mock Expand-Archive -MockWith {
             param($Path, $DestinationPath)
             # Create mock files that would be extracted
-            New-Item -Path "$DestinationPath\Template.psm1" -ItemType File -Force | Out-Null
-            New-Item -Path "$DestinationPath\Template.psd1" -ItemType File -Force | Out-Null
-            Set-Content -Path "$DestinationPath\Template.psm1" -Value $script:MockModuleContent["Template.psm1"]
-            Set-Content -Path "$DestinationPath\Template.psd1" -Value $script:MockModuleContent["Template.psd1"]
+            $templatePsm1 = Join-Path $DestinationPath "Template.psm1"
+            $templatePsd1 = Join-Path $DestinationPath "Template.psd1"
+
+            New-Item -Path $templatePsm1 -ItemType File -Force | Out-Null
+            New-Item -Path $templatePsd1 -ItemType File -Force | Out-Null
+            Set-Content -Path $templatePsm1 -Value $script:MockModuleContent["Template.psm1"]
+            Set-Content -Path $templatePsd1 -Value $script:MockModuleContent["Template.psd1"]
         }
     }
 
@@ -57,28 +61,34 @@ Describe "New-PstModule" {
         It "Should create a new module in the specified path" {
             # Arrange
             $moduleName = Split-Path -Path $script:TestPath -Leaf
+            $modulePsm1 = Join-Path $script:TestPath "$moduleName.psm1"
+            $modulePsd1 = Join-Path $script:TestPath "$moduleName.psd1"
             
             # Act
             $result = New-PstModule -Path $script:TestPath -InformationAction SilentlyContinue
             
             # Assert
             $script:TestPath | Should -Exist
-            "$script:TestPath\$moduleName.psm1" | Should -Exist
-            "$script:TestPath\$moduleName.psd1" | Should -Exist
+            $modulePsm1 | Should -Exist
+            $modulePsd1 | Should -Exist
         }
 
         It "Should rename template files to match module name" {
             # Arrange
             $moduleName = Split-Path -Path $script:TestPath -Leaf
+            $modulePsm1 = Join-Path $script:TestPath "$moduleName.psm1"
+            $modulePsd1 = Join-Path $script:TestPath "$moduleName.psd1"
+            $templatePsm1 = Join-Path $script:TestPath "Template.psm1"
+            $templatePsd1 = Join-Path $script:TestPath "Template.psd1"
             
             # Act
             New-PstModule -Path $script:TestPath -InformationAction SilentlyContinue
             
             # Assert
-            "$script:TestPath\$moduleName.psm1" | Should -Exist
-            "$script:TestPath\$moduleName.psd1" | Should -Exist
-            "$script:TestPath\Template.psm1" | Should -Not -Exist
-            "$script:TestPath\Template.psd1" | Should -Not -Exist
+            $modulePsm1 | Should -Exist
+            $modulePsd1 | Should -Exist
+            $templatePsm1 | Should -Not -Exist
+            $templatePsd1 | Should -Not -Exist
         }
 
         It "Should create directory if it doesn't exist" {
@@ -102,10 +112,12 @@ Describe "New-PstModule" {
             try {
                 # Act
                 New-PstModule -InformationAction SilentlyContinue
+                $modulePsm1 = Join-Path $currentDir "CurrentDirTest.psm1"
+                $modulePsd1 = Join-Path $currentDir "CurrentDirTest.psd1"
                 
                 # Assert
-                "$currentDir\CurrentDirTest.psm1" | Should -Exist
-                "$currentDir\CurrentDirTest.psd1" | Should -Exist
+                $modulePsm1 | Should -Exist
+                $modulePsd1 | Should -Exist
             }
             finally {
                 Pop-Location
@@ -123,7 +135,8 @@ Describe "New-PstModule" {
         It "Should throw error when path contains existing files" {
             # Arrange
             New-Item -Path $script:TestPath -ItemType Directory -Force | Out-Null
-            New-Item -Path "$script:TestPath\existing.txt" -ItemType File -Force | Out-Null
+            $existingFilePath = Join-Path $script:TestPath "existing.txt"
+            New-Item -Path $existingFilePath -ItemType File -Force | Out-Null
             
             # Act & Assert
             { New-PstModule -Path $script:TestPath } | Should -Throw "*is not empty*"
@@ -153,10 +166,12 @@ Describe "New-PstModule" {
             # Arrange & Act
             New-PstModule -Path $script:TestPath -InformationAction SilentlyContinue
             $moduleName = Split-Path -Path $script:TestPath -Leaf
+            $modulePsm1 = Join-Path $script:TestPath "$moduleName.psm1"
+            $modulePsd1 = Join-Path $script:TestPath "$moduleName.psd1"
             
             # Assert - Verify the expected files are created
-            "$script:TestPath\$moduleName.psm1" | Should -Exist
-            "$script:TestPath\$moduleName.psd1" | Should -Exist
+            $modulePsm1 | Should -Exist
+            $modulePsd1 | Should -Exist
         }
 
         It "Should warn when no psd1 file found in template but continue processing" {
@@ -164,7 +179,8 @@ Describe "New-PstModule" {
             Mock Expand-Archive -MockWith {
                 param($Path, $DestinationPath)
                 # Create only psm1 file, no psd1
-                New-Item -Path "$DestinationPath\Template.psm1" -ItemType File -Force | Out-Null
+                $templatePsm1 = Join-Path $DestinationPath "Template.psm1"
+                New-Item -Path $templatePsm1 -ItemType File -Force | Out-Null
             }
             
             # Act & Assert - should not throw but should warn
@@ -184,8 +200,10 @@ Describe "New-PstModule" {
             
             # Assert - directory might be created but template files should not
             $moduleName = Split-Path -Path $script:TestPath -Leaf
-            "$script:TestPath\$moduleName.psm1" | Should -Not -Exist
-            "$script:TestPath\$moduleName.psd1" | Should -Not -Exist
+            $modulePsm1 = Join-Path $script:TestPath "$moduleName.psm1"
+            $modulePsd1 = Join-Path $script:TestPath "$moduleName.psd1"
+            $modulePsm1 | Should -Not -Exist
+            $modulePsd1 | Should -Not -Exist
         }
     }
 
@@ -208,7 +226,8 @@ Describe "New-PstModule" {
             # Act & Assert - Should work fine with proper mocks
             { New-PstModule -Path $script:TestPath -InformationAction SilentlyContinue } | Should -Not -Throw
             $moduleName = Split-Path -Path $script:TestPath -Leaf
-            "$script:TestPath\$moduleName.psm1" | Should -Exist
+            $modulePsm1 = Join-Path $script:TestPath "$moduleName.psm1"
+            $modulePsm1 | Should -Exist
         }
     }
 
@@ -233,7 +252,8 @@ Describe "New-PstModule" {
         It "Should properly detect directory with hidden files" {
             # Arrange
             New-Item -Path $script:TestPath -ItemType Directory -Force | Out-Null
-            $hiddenFile = New-Item -Path "$script:TestPath\.hidden" -ItemType File -Force
+            $hiddenFilePath = Join-Path $script:TestPath ".hidden"
+            $hiddenFile = New-Item -Path $hiddenFilePath -ItemType File -Force
             $hiddenFile.Attributes = [System.IO.FileAttributes]::Hidden
             
             # Act & Assert

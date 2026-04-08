@@ -187,7 +187,7 @@ Install-Module -Name Pester, PSScriptAnalyzer -Force -Scope CurrentUser
 **"Not in project root" error:**
 ```powershell
 # Ensure you're in the project root directory
-Set-Location "C:\path\to\MyPowerShellTemplates"
+Set-Location "/path/to/MyPowerShellTemplates"
 ```
 
 **PSScriptAnalyzer failures:**

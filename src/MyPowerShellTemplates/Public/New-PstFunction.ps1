@@ -189,7 +189,7 @@ PowerShell function for [brief description].
 ## Installation
 
 ``````powershell
-Import-Module .\src\$newFunctionName.ps1
+Import-Module ./src/$newFunctionName.ps1
 ``````
 
 ## Usage
@@ -201,7 +201,7 @@ $newFunctionName -Parameter Value
 ## Testing
 
 ``````powershell
-Invoke-Pester -Path .\tests\
+Invoke-Pester -Path ./tests/
 ``````
 
 ## License
