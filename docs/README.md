@@ -10,6 +10,7 @@ Welcome to the MyPowerShellTemplates documentation hub. This project provides a 
 - [[PROJECT-RESTRUCTURE-PLAN]] - Complete restructuring plan and roadmap
 - [[TESTING-GUIDE]] - Testing standards and Pester integration
 - [[RELEASE-GUIDE]] - Release process documentation
+- [[VERSION-CONTROL-FLOW]] - Branching, PR, and merge strategy
 
 ## 🎯 Quick Start
 
