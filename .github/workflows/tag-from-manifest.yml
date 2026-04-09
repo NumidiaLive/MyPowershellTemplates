@@ -1,0 +1,74 @@
+name: Tag Release From Manifest
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/MyPowerShellTemplates/MyPowerShellTemplates.psd1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  POWERSHELL_TELEMETRY_OPTOUT: 1
+
+jobs:
+  tag-from-manifest:
+    name: Create Version Tag
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Read manifest version
+      id: read-version
+      shell: pwsh
+      run: |
+        $manifest = Import-PowerShellDataFile -Path './src/MyPowerShellTemplates/MyPowerShellTemplates.psd1'
+        $version = $manifest.ModuleVersion.ToString()
+
+        if (-not ($version -match '^\d+\.\d+\.\d+(-[\w\d.-]+)?$')) {
+          throw "Invalid module version format in manifest: $version"
+        }
+
+        $tag = "v$version"
+
+        Write-Host "Manifest version: $version"
+        Write-Host "Tag candidate: $tag"
+
+        "version=$version" >> $env:GITHUB_OUTPUT
+        "tag=$tag" >> $env:GITHUB_OUTPUT
+
+    - name: Check if tag exists
+      id: check-tag
+      shell: bash
+      run: |
+        set -e
+        TAG="${{ steps.read-version.outputs.tag }}"
+
+        if git ls-remote --tags origin "refs/tags/${TAG}" | grep -q "${TAG}"; then
+          echo "exists=true" >> "$GITHUB_OUTPUT"
+          echo "Tag ${TAG} already exists. Skipping."
+        else
+          echo "exists=false" >> "$GITHUB_OUTPUT"
+          echo "Tag ${TAG} does not exist. Will create it."
+        fi
+
+    - name: Create and push tag
+      if: steps.check-tag.outputs.exists == 'false'
+      shell: bash
+      run: |
+        set -e
+        TAG="${{ steps.read-version.outputs.tag }}"
+
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+        git tag -a "$TAG" -m "Release $TAG"
+        git push origin "$TAG"
+
+        echo "Created and pushed tag $TAG"
