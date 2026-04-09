@@ -38,6 +38,6 @@ $data = @(
     @("Mike", 35, "Chicago")
 )
 
-# $workbook = Export-Excel -FilePath "C:\code\output.xlsx" -Data $data
+# $workbook = Export-Excel -FilePath "./output.xlsx" -Data $data
 
 # Now you can manipulate the workbook object in other functions

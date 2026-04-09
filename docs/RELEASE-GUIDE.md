@@ -55,7 +55,7 @@ Use the provided release script for a fully automated process:
 
 ```powershell
 # Navigate to repository root
-cd C:\path\to\MyPowershellTemplates
+cd /path/to/MyPowershellTemplates
 
 # Patch version bump (1.0.0 → 1.0.1)
 .\Scripts\New-Release.ps1 -BumpType Patch
@@ -217,17 +217,17 @@ Error: Resource not accessible by integration
 
 3. **Test Module Import**
    ```powershell
-   Import-Module .\src\MyPowerShellTemplates -Force
+   Import-Module ./src/MyPowerShellTemplates -Force
    Get-Module MyPowerShellTemplates
    ```
 
 4. **Manual Validation**
    ```powershell
    # PSScriptAnalyzer
-   Invoke-ScriptAnalyzer -Path .\src -Recurse
+   Invoke-ScriptAnalyzer -Path ./src -Recurse
    
    # Pester Tests
-   Invoke-Pester .\tests
+   Invoke-Pester ./tests
    ```
 
 ## 📚 Version Strategy

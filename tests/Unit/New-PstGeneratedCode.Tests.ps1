@@ -1,17 +1,18 @@
 BeforeAll {
     # Import all required functions
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\Get-PstComplexitySchema.ps1
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\Get-PstComplexityFeatures.ps1
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\ConvertTo-PstParameterDefinition.ps1
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\Get-PstApprovedVerb.ps1
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\New-PstCommentBasedHelp.ps1
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\New-PstParameterBlock.ps1
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\New-PstFunctionSignature.ps1
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\New-PstBeginBlock.ps1
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\New-PstProcessBlock.ps1
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\New-PstEndBlock.ps1
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\New-PstScriptContent.ps1
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\New-PstGeneratedCode.ps1
+    $privateRoot = Join-Path (Join-Path (Join-Path (Join-Path $PSScriptRoot "..") "..") "src/MyPowerShellTemplates") "Private"
+    . (Join-Path $privateRoot "Get-PstComplexitySchema.ps1")
+    . (Join-Path $privateRoot "Get-PstComplexityFeatures.ps1")
+    . (Join-Path $privateRoot "ConvertTo-PstParameterDefinition.ps1")
+    . (Join-Path $privateRoot "Get-PstApprovedVerb.ps1")
+    . (Join-Path $privateRoot "New-PstCommentBasedHelp.ps1")
+    . (Join-Path $privateRoot "New-PstParameterBlock.ps1")
+    . (Join-Path $privateRoot "New-PstFunctionSignature.ps1")
+    . (Join-Path $privateRoot "New-PstBeginBlock.ps1")
+    . (Join-Path $privateRoot "New-PstProcessBlock.ps1")
+    . (Join-Path $privateRoot "New-PstEndBlock.ps1")
+    . (Join-Path $privateRoot "New-PstScriptContent.ps1")
+    . (Join-Path $privateRoot "New-PstGeneratedCode.ps1")
 }
 
 Describe "New-PstGeneratedCode" {

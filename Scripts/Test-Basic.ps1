@@ -9,7 +9,7 @@ Write-Host "Current location: $(Get-Location)" -ForegroundColor White
 
 # Test 2: Check if manifest exists
 $rootPath = Split-Path -Parent $PSScriptRoot
-$manifestPath = Join-Path $rootPath "src\MyPowerShellTemplates\MyPowerShellTemplates.psd1"
+$manifestPath = Join-Path (Join-Path (Join-Path $rootPath "src") "MyPowerShellTemplates") "MyPowerShellTemplates.psd1"
 
 Write-Host "Manifest path: $manifestPath" -ForegroundColor White
 

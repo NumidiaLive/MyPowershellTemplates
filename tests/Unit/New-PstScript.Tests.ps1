@@ -1,6 +1,11 @@
 BeforeAll {
     # Import module under test
-    Import-Module "$PSScriptRoot\..\..\src\MyPowerShellTemplates" -Force
+    $modulePath = Join-Path (Join-Path (Join-Path $PSScriptRoot "..") "..") "src/MyPowerShellTemplates"
+    Import-Module $modulePath -Force
+
+    # Isolate any file output to TestDrive to avoid touching repository files.
+    $script:OriginalLocation = Get-Location
+    Push-Location $TestDrive
     
     # Enable automation mode for testing to avoid prompts (if function exists)
     try {
@@ -21,6 +26,8 @@ BeforeAll {
 }
 
 AfterAll {
+    Pop-Location
+
     # Restore original preferences and disable automation mode
     $global:ConfirmPreference = $script:OriginalConfirmPreference
     $global:ErrorActionPreference = $script:OriginalErrorActionPreference
@@ -37,7 +44,8 @@ AfterAll {
 Describe "New-PstScript" {
     BeforeEach {
         # Clean up any test files
-        Get-ChildItem -Path "Test*.ps1", "*Script.ps1" -ErrorAction SilentlyContinue | Remove-Item -Force
+        Get-ChildItem -Path $TestDrive -Filter "Test*.ps1" -Recurse -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+        Get-ChildItem -Path $TestDrive -Filter "*Script.ps1" -Recurse -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
     }
     
     Context "When testing parameter validation using reflection" {

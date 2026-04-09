@@ -2,7 +2,8 @@
 # This script shows how to query and use the complexity level schemas
 
 # Import the function
-. "$PSScriptRoot\..\src\MyPowerShellTemplates\Private\Get-PstComplexitySchema.ps1"
+$privateRoot = Join-Path (Join-Path (Join-Path $PSScriptRoot "..") "src/MyPowerShellTemplates") "Private"
+. (Join-Path $privateRoot "Get-PstComplexitySchema.ps1")
 
 Write-Host "=== PowerShell Complexity Level Schema Demonstration ===" -ForegroundColor Cyan
 Write-Host ""

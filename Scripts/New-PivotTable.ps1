@@ -36,9 +36,9 @@ function New-PivotTable {
     # Return the pivot table object
     return $pivotTable
 }
-. .\Scripts\Export-Excel.ps1
+. (Join-Path $PSScriptRoot "Export-Excel.ps1")
 # Example usage
-$workbook = Export-Excel -FilePath "C:\code\output1.xlsx" -Data $data
+$workbook = Export-Excel -FilePath "./output1.xlsx" -Data $data
 $pivotTable = New-PivotTable -Workbook $workbook -SourceSheetName "Sheet1" -PivotTableName "MyPivotTable"
 
 # Now you can manipulate the pivot table object in other functions

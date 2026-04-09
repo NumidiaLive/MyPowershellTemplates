@@ -35,11 +35,11 @@
     Purpose/Change: Initial complex script development
 
 .EXAMPLE
-    .\ScriptName.ps1 -Path "C:\Data" -Action "Process"
+    ./ScriptName.ps1 -Path "/tmp/data" -Action "Process"
     Processes files in the specified directory.
 
 .EXAMPLE
-    Get-ChildItem "C:\Data" | .\ScriptName.ps1 -Action "Validate" -Verbose
+    Get-ChildItem "/tmp/data" | ./ScriptName.ps1 -Action "Validate" -Verbose
     Processes piped objects with verbose output.
 
 .LINK

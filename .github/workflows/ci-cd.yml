@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
-        psversion: ['5.1', '7.2', '7.3']
+        psversion: ['5.1', '7.x']
         exclude:
           # PowerShell 5.1 only runs on Windows
           - os: ubuntu-latest
@@ -85,7 +85,24 @@ jobs:
       if: matrix.psversion == '5.1'
       shell: powershell
       run: |
-        $analysisResults = Invoke-ScriptAnalyzer -Path './src' -Recurse -Settings './PSScriptAnalyzerSettings.psd1'
+        $maxAttempts = 3
+        $analysisResults = $null
+
+        for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+          try {
+            $analysisResults = Invoke-ScriptAnalyzer -Path './src' -Recurse -Settings './PSScriptAnalyzerSettings.psd1' -ErrorAction Stop
+            break
+          }
+          catch {
+            $isTransientNullRef = $_.Exception.Message -like '*Object reference not set to an instance of an object*'
+            if ($isTransientNullRef -and $attempt -lt $maxAttempts) {
+              Write-Warning "PSScriptAnalyzer transient null reference on attempt $attempt/$maxAttempts. Retrying..."
+              Start-Sleep -Seconds 2
+              continue
+            }
+            throw
+          }
+        }
         
         if ($analysisResults) {
           $analysisResults | Format-Table -AutoSize
@@ -105,7 +122,24 @@ jobs:
       if: matrix.psversion != '5.1'
       shell: pwsh
       run: |
-        $analysisResults = Invoke-ScriptAnalyzer -Path './src' -Recurse -Settings './PSScriptAnalyzerSettings.psd1'
+        $maxAttempts = 3
+        $analysisResults = $null
+
+        for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+          try {
+            $analysisResults = Invoke-ScriptAnalyzer -Path './src' -Recurse -Settings './PSScriptAnalyzerSettings.psd1' -ErrorAction Stop
+            break
+          }
+          catch {
+            $isTransientNullRef = $_.Exception.Message -like '*Object reference not set to an instance of an object*'
+            if ($isTransientNullRef -and $attempt -lt $maxAttempts) {
+              Write-Warning "PSScriptAnalyzer transient null reference on attempt $attempt/$maxAttempts. Retrying..."
+              Start-Sleep -Seconds 2
+              continue
+            }
+            throw
+          }
+        }
         
         if ($analysisResults) {
           $analysisResults | Format-Table -AutoSize

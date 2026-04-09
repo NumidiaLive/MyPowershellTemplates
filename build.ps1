@@ -22,6 +22,10 @@
 .PARAMETER SkipAnalysis
     Skip PSScriptAnalyzer code analysis.
 
+.PARAMETER TestOutputVerbosity
+    Controls Pester console output verbosity. Use 'Normal' for local runs to avoid
+    overwhelming terminal output; use 'Detailed' or 'Diagnostic' only when troubleshooting.
+
 .EXAMPLE
     .\build.ps1
     Runs the default build task with Debug configuration
@@ -33,6 +37,10 @@
 .EXAMPLE
     .\build.ps1 -Task Test
     Runs only the test suite
+
+.EXAMPLE
+    .\build.ps1 -Task Test -TestOutputVerbosity None
+    Runs tests with minimal console output while still writing test result artifacts
 
 .NOTES
     Version:        1.0
@@ -59,6 +67,10 @@ param(
     
     [Parameter()]
     [switch]$SkipAnalysis,
+
+    [Parameter()]
+    [ValidateSet('None', 'Normal', 'Detailed', 'Diagnostic')]
+    [string]$TestOutputVerbosity = 'Normal',
     
     [Parameter()]
     [switch]$Force
@@ -210,7 +222,7 @@ function Invoke-BuildTest {
         $pesterConfig.TestResult.Enabled = $true
         $pesterConfig.TestResult.OutputPath = './TestResults.xml'
         $pesterConfig.TestResult.OutputFormat = 'NUnitXml'
-        $pesterConfig.Output.Verbosity = 'Detailed'
+        $pesterConfig.Output.Verbosity = $TestOutputVerbosity
         
         # Run tests
         $testResults = Invoke-Pester -Configuration $pesterConfig

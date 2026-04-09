@@ -11,7 +11,7 @@ function New-PstModuleManifest {
 .PARAMETER RootModule
     The name of the root module file.
 .EXAMPLE
-    New-PstModuleManifest -PublicFolderPath "C:\MyModule\Public" -ManifestPath "C:\MyModule\MyModule.psd1" -RootModule "MyModule.psm1"
+    New-PstModuleManifest -PublicFolderPath "./MyModule/Public" -ManifestPath "./MyModule" -RootModule "MyModule.psm1"
 #>
     [CmdletBinding(SupportsShouldProcess)]
     param (

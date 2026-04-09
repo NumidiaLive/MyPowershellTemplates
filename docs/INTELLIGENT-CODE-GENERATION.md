@@ -76,10 +76,10 @@ New-PstScript -Name "Migrate-Database" -UseGenerator -Complexity Advanced `
 
 ```powershell
 # Standard module with generated .psm1
-New-PstModule -Path "C:\Modules\MyModule" -UseGenerator -Complexity Standard
+New-PstModule -Path "./modules/MyModule" -UseGenerator -Complexity Standard
 
 # Advanced module with full features
-New-PstModule -Path "C:\Modules\EnterpriseModule" -UseGenerator -Complexity Advanced `
+New-PstModule -Path "./modules/EnterpriseModule" -UseGenerator -Complexity Advanced `
     -IncludeProjectLayout
 ```
 
@@ -258,10 +258,10 @@ The intelligent code generation system includes comprehensive Pester tests:
 
 ```powershell
 # Run all generator tests
-Invoke-Pester -Path .\tests\Unit\*Pst*.Tests.ps1
+Invoke-Pester -Path ./tests/Unit/*Pst*.Tests.ps1
 
 # Run specific component tests
-Invoke-Pester -Path .\tests\Unit\New-PstGeneratedCode.Tests.ps1
+Invoke-Pester -Path ./tests/Unit/New-PstGeneratedCode.Tests.ps1
 ```
 
 Current test coverage: **193 tests** for generator components, **273 total** module tests.

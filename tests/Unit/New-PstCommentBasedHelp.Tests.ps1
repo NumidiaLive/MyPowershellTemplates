@@ -1,9 +1,10 @@
 BeforeAll {
     # Import required functions
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\Get-PstComplexitySchema.ps1
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\Get-PstComplexityFeatures.ps1
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\ConvertTo-PstParameterDefinition.ps1
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\New-PstCommentBasedHelp.ps1
+    $privateRoot = Join-Path (Join-Path (Join-Path (Join-Path $PSScriptRoot "..") "..") "src/MyPowerShellTemplates") "Private"
+    . (Join-Path $privateRoot "Get-PstComplexitySchema.ps1")
+    . (Join-Path $privateRoot "Get-PstComplexityFeatures.ps1")
+    . (Join-Path $privateRoot "ConvertTo-PstParameterDefinition.ps1")
+    . (Join-Path $privateRoot "New-PstCommentBasedHelp.ps1")
 }
 
 Describe "New-PstCommentBasedHelp" {

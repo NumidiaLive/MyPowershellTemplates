@@ -1,6 +1,7 @@
 BeforeAll {
     # Import the function
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\New-PstScriptContent.ps1
+    $privateRoot = Join-Path (Join-Path (Join-Path (Join-Path $PSScriptRoot "..") "..") "src/MyPowerShellTemplates") "Private"
+    . (Join-Path $privateRoot "New-PstScriptContent.ps1")
 }
 
 Describe "New-PstScriptContent" {

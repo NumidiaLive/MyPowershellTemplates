@@ -36,4 +36,4 @@ function Test-FileChange {
 }
 
 
-Test-FileChange -Source 'C:\New folder\Source\MyFolder' -Destination 'C:\New folder\Destination\MyFolder'
+Test-FileChange -Source '/tmp/source/MyFolder' -Destination '/tmp/destination/MyFolder'

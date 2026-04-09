@@ -63,7 +63,7 @@ function Get-SystemInfo {
 ```powershell
 # Moderate script - structured with logging and error handling
 param(
-    [string]$LogPath = "C:\Logs\script.log"
+    [string]$LogPath = "/tmp/script.log"
 )
 
 try {
