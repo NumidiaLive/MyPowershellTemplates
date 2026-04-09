@@ -80,6 +80,25 @@ The script will:
 4. ✅ Create and push git tag
 5. ✅ Trigger automated release pipeline
 
+### Automated Tag Stopgap (When Publish Does Not Start)
+
+If the version tag is created by automation but the publish workflow does not start, run the release workflow manually as a stopgap.
+
+Use this after confirming:
+1. The tag exists on origin (example: `v1.4.1`)
+2. CI checks on `main` are green
+3. `PSGALLERY_API_KEY` is present in repository secrets
+
+Run from repository root:
+
+```bash
+gh workflow run "Release to PowerShell Gallery" \
+   -f version=1.4.1 \
+   -f prerelease=false
+```
+
+Then monitor the run in GitHub Actions until `publish` and `github-release` both succeed.
+
 ### Option 2: Manual Tag Release
 
 If you prefer manual control:
@@ -201,6 +220,14 @@ Error: Resource not accessible by integration
 - Check GitHub token permissions
 - Verify environment protection settings
 - Ensure GITHUB_TOKEN has required scopes
+
+**❌ Tag exists but PowerShell Gallery publish did not run**
+```
+Symptom: vX.Y.Z tag exists, but no new "Release to PowerShell Gallery" run appears
+```
+- This can happen when a tag is pushed by automation and downstream workflow triggers are not fired.
+- Use the manual stopgap workflow dispatch documented above.
+- Confirm release completion in Actions and then verify package version on PowerShell Gallery.
 
 ### Debug Steps
 
