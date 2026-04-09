@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-04-09
+
+### Added
+- Linux setup guide in `docs/LINUX-SETUP.md`
+- Version control flow guide in `docs/VERSION-CONTROL-FLOW.md`
+- Root `README.md` restored for standard GitHub project layout
+
+### Changed
+- Converted documentation wiki-style links to GitHub-compatible Markdown links
+- Normalized CI test matrix labels to match PowerShell runtime coverage (`7.x`)
+- Improved CI analyzer stability with retry logic for transient ScriptAnalyzer null-reference failures
+
+### Fixed
+- Cross-platform path consistency across tests and documentation examples
+- Test cleanup safety guidance and patterns to avoid repository-root artifact deletion
+
+### Removed
+- Obsolete `Get-TestClean.ps1` from repository root
+
 ## [1.4.0] - 2025-12-03
 
 ### Added

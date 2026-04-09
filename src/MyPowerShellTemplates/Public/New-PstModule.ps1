@@ -30,13 +30,13 @@ function New-PstModule {
     Standard: + Features, Examples, Parameters, Contributing
     Advanced: + Badges, Architecture, Development Setup, Testing, CI/CD
 .EXAMPLE
-    New-PstModule -Path "C:\Modules\MyNewModule"
+    New-PstModule -Path "./modules/MyNewModule"
     Creates a new module using the template (legacy mode).
 .EXAMPLE
-    New-PstModule -Path "C:\Modules\MyModule" -UseGenerator -Complexity Standard
+    New-PstModule -Path "./modules/MyModule" -UseGenerator -Complexity Standard
     Creates a module with a generated .psm1 file using Standard complexity.
 .EXAMPLE
-    New-PstModule -Path "C:\Modules\MyAwesomeModule" -IncludeProjectLayout
+    New-PstModule -Path "./modules/MyAwesomeModule" -IncludeProjectLayout
     Creates a complete project structure with the module in src/.
 .NOTES
     Template mode uses Module.zip from Resources/Samples.
@@ -140,20 +140,20 @@ PowerShell module for [brief description].
 ## Installation
 
 ``````powershell
-Import-Module .\src\$ModuleName
+Import-Module ./src/$ModuleName
 ``````
 
 ## Usage
 
 ``````powershell
-Import-Module .\src\$ModuleName
+Import-Module ./src/$ModuleName
 Get-Command -Module $ModuleName
 ``````
 
 ## Testing
 
 ``````powershell
-Invoke-Pester -Path .\tests\
+Invoke-Pester -Path ./tests/
 ``````
 
 ## License

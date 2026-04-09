@@ -100,7 +100,7 @@ function Get-StandardReadmeContent {
 git clone https://github.com/username/{{ModuleName}}.git
 
 # Import the module
-Import-Module .\src\{{ModuleName}}
+Import-Module ./src/{{ModuleName}}
 ```
 
 ### From PowerShell Gallery (if published)
@@ -269,7 +269,7 @@ git clone https://github.com/{{BadgeBase}}.git
 cd {{ModuleName}}
 
 # Import the module
-Import-Module .\src\{{ModuleName}}
+Import-Module ./src/{{ModuleName}}
 ```
 
 ### Using git submodule
@@ -362,30 +362,30 @@ Install-Module -Name PSScriptAnalyzer -Force
 
 ```powershell
 # Run all tests
-Invoke-Pester -Path .\tests\
+Invoke-Pester -Path ./tests/
 
 # Run with code coverage
-Invoke-Pester -Path .\tests\ -CodeCoverage .\src\{{ModuleName}}\**\*.ps1
+Invoke-Pester -Path ./tests/ -CodeCoverage ./src/{{ModuleName}}/**/*.ps1
 ```
 
 ### Running Specific Tests
 
 ```powershell
 # Run unit tests only
-Invoke-Pester -Path .\tests\Unit\
+Invoke-Pester -Path ./tests/Unit/
 
 # Run integration tests only
-Invoke-Pester -Path .\tests\Integration\
+Invoke-Pester -Path ./tests/Integration/
 
 # Run tests with specific tags
-Invoke-Pester -Path .\tests\ -Tag 'Unit'
+Invoke-Pester -Path ./tests/ -Tag 'Unit'
 ```
 
 ### Code Analysis
 
 ```powershell
 # Run PSScriptAnalyzer
-Invoke-ScriptAnalyzer -Path .\src\ -Recurse -Settings .\PSScriptAnalyzerSettings.psd1
+Invoke-ScriptAnalyzer -Path ./src/ -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
 ```
 
 ## Contributing

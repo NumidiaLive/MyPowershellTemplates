@@ -9,7 +9,7 @@
     # Script module or binary module file associated with this manifest.
     RootModule        = 'MyPowerShellTemplates.psm1'
     # Version number of this module.
-    ModuleVersion     = '1.4.0'
+    ModuleVersion     = '1.4.1'
     # Supported PSEditions
     # CompatiblePSEditions = @()
     # ID used to uniquely identify this module
@@ -74,6 +74,11 @@
             IconUri     = 'https://raw.githubusercontent.com/NumidiaLive/MyPowershellTemplates/main/docs/icon.png'
             # ReleaseNotes of this module
             ReleaseNotes = @'
+## v1.4.1 (2026-04-09)
+- Cross-platform hardening across tests, docs, and templates
+- Added Linux setup and version-control flow documentation
+- CI improvements for analyzer resilience and matrix labeling
+
 ## v1.1.0 (2025-11-09)
 - **NEW FEATURE**: Added complexity levels for function and script templates
 - **ENHANCEMENT**: New-PstFunction now supports -ComplexityLevel parameter (Basic, Moderate, Complex)

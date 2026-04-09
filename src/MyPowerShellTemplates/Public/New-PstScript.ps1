@@ -176,19 +176,19 @@ PowerShell script for [brief description].
 ## Installation
 
 ``````powershell
-.\src\$Name.ps1
+./src/$Name.ps1
 ``````
 
 ## Usage
 
 ``````powershell
-.\src\$Name.ps1 -Parameter Value
+./src/$Name.ps1 -Parameter Value
 ``````
 
 ## Testing
 
 ``````powershell
-Invoke-Pester -Path .\tests\
+Invoke-Pester -Path ./tests/
 ``````
 
 ## License

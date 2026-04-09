@@ -1,7 +1,8 @@
 BeforeAll {
     # Import required functions
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\Get-PstComplexitySchema.ps1
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\Get-PstComplexityFeatures.ps1
+    $privateRoot = Join-Path (Join-Path (Join-Path (Join-Path $PSScriptRoot "..") "..") "src/MyPowerShellTemplates") "Private"
+    . (Join-Path $privateRoot "Get-PstComplexitySchema.ps1")
+    . (Join-Path $privateRoot "Get-PstComplexityFeatures.ps1")
 }
 
 Describe "Get-PstComplexityFeatures" {

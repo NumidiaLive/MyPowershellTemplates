@@ -1,6 +1,7 @@
 BeforeAll {
     # Import the function
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\ConvertTo-PstParameterDefinition.ps1
+    $privateRoot = Join-Path (Join-Path (Join-Path (Join-Path $PSScriptRoot "..") "..") "src/MyPowerShellTemplates") "Private"
+    . (Join-Path $privateRoot "ConvertTo-PstParameterDefinition.ps1")
 }
 
 Describe "ConvertTo-PstParameterDefinition" {

@@ -1,6 +1,7 @@
 BeforeAll {
     # Import the function
-    . $PSScriptRoot\..\..\src\MyPowerShellTemplates\Private\Get-PstApprovedVerb.ps1
+    $privateRoot = Join-Path (Join-Path (Join-Path (Join-Path $PSScriptRoot "..") "..") "src/MyPowerShellTemplates") "Private"
+    . (Join-Path $privateRoot "Get-PstApprovedVerb.ps1")
 }
 
 Describe "Get-PstApprovedVerb" {

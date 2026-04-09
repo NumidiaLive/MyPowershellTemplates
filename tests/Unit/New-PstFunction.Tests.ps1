@@ -1,15 +1,20 @@
 BeforeAll {
     # Import module under test
-    Import-Module "$PSScriptRoot\..\..\src\MyPowerShellTemplates" -Force -Verbose
+    $modulePath = Join-Path (Join-Path (Join-Path $PSScriptRoot "..") "..") "src/MyPowerShellTemplates"
+    Import-Module $modulePath -Force -Verbose
+
+    $script:MockTemplateRoot = Join-Path $TestDrive "MockPath"
     
     # Override the Samples variable after module import
-    InModuleScope MyPowerShellTemplates {
+    InModuleScope MyPowerShellTemplates -Parameters @{ MockTemplateRoot = $script:MockTemplateRoot } {
+        param($MockTemplateRoot)
+
         $script:Samples = @{
-            "Function-Basic.ps1" = "C:\MockPath\Function-Basic.ps1"
-            "Function-Moderate.ps1" = "C:\MockPath\Function-Moderate.ps1"
-            "Function-Complex.ps1" = "C:\MockPath\Function-Complex.ps1"
+            "Function-Basic.ps1" = (Join-Path $MockTemplateRoot "Function-Basic.ps1")
+            "Function-Moderate.ps1" = (Join-Path $MockTemplateRoot "Function-Moderate.ps1")
+            "Function-Complex.ps1" = (Join-Path $MockTemplateRoot "Function-Complex.ps1")
             # Legacy support for old tests
-            "Function.ps1" = "C:\MockPath\Function-Complex.ps1"
+            "Function.ps1" = (Join-Path $MockTemplateRoot "Function-Complex.ps1")
         }
     }
     
@@ -19,11 +24,11 @@ BeforeAll {
     
     # Create mock Samples hashtable for different complexity levels
     $script:MockSamples = @{
-        "Function-Basic.ps1" = "C:\MockPath\Function-Basic.ps1"
-        "Function-Moderate.ps1" = "C:\MockPath\Function-Moderate.ps1"
-        "Function-Complex.ps1" = "C:\MockPath\Function-Complex.ps1"
+        "Function-Basic.ps1" = (Join-Path $script:MockTemplateRoot "Function-Basic.ps1")
+        "Function-Moderate.ps1" = (Join-Path $script:MockTemplateRoot "Function-Moderate.ps1")
+        "Function-Complex.ps1" = (Join-Path $script:MockTemplateRoot "Function-Complex.ps1")
         # Legacy support for old tests
-        "Function.ps1" = "C:\MockPath\Function-Complex.ps1"
+        "Function.ps1" = (Join-Path $script:MockTemplateRoot "Function-Complex.ps1")
     }
     
     # Create mock template content for different complexity levels
@@ -91,7 +96,7 @@ Function Verb-Noun {
     
     # Define the real template paths that the module uses - make it dynamic for cross-platform support
     $moduleRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-    $realTemplatePath = Join-Path $moduleRoot "src\MyPowerShellTemplates\Resources\Samples\Function-Complex.ps1"
+    $realTemplatePath = Join-Path (Join-Path (Join-Path (Join-Path $moduleRoot "src") "MyPowerShellTemplates") "Resources") "Samples/Function-Complex.ps1"
     
     # Mock the global $Samples variable by setting it directly in the module scope
     BeforeEach {
@@ -201,18 +206,6 @@ Function Verb-Noun {
                 }
                 "*Function.ps1" {
                     Write-Host "Returning Complex template (legacy)" -ForegroundColor Green
-                    return $localMockComplexContent
-                }
-                "C:\MockPath\Function-Basic.ps1" {
-                    Write-Host "Direct path match - Returning Basic template" -ForegroundColor Magenta
-                    return $localMockBasicContent
-                }
-                "C:\MockPath\Function-Moderate.ps1" {
-                    Write-Host "Direct path match - Returning Moderate template" -ForegroundColor Magenta
-                    return $localMockModerateContent
-                }
-                "C:\MockPath\Function-Complex.ps1" {
-                    Write-Host "Direct path match - Returning Complex template" -ForegroundColor Magenta
                     return $localMockComplexContent
                 }
                 default {
@@ -539,9 +532,11 @@ Function Verb-Noun {
 }
 
 AfterAll {
-    # Final cleanup of any test artifacts
-    Get-ChildItem -Path "." -Filter "*-Test*.ps1" | Remove-Item -Force -ErrorAction SilentlyContinue
-    Get-ChildItem -Path "." -Filter "Get-*.ps1" | Remove-Item -Force -ErrorAction SilentlyContinue
-    Get-ChildItem -Path "." -Filter "Set-*.ps1" | Remove-Item -Force -ErrorAction SilentlyContinue
-    Get-ChildItem -Path "." -Filter "Test-*.ps1" | Remove-Item -Force -ErrorAction SilentlyContinue
+    # Final cleanup of any test artifacts created in TestDrive only.
+    if (Test-Path $TestDrive) {
+        Get-ChildItem -Path $TestDrive -Filter "*-Test*.ps1" -Recurse -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+        Get-ChildItem -Path $TestDrive -Filter "Get-*.ps1" -Recurse -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+        Get-ChildItem -Path $TestDrive -Filter "Set-*.ps1" -Recurse -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+        Get-ChildItem -Path $TestDrive -Filter "Test-*.ps1" -Recurse -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+    }
 }

@@ -159,7 +159,7 @@ After removal:
 1. Run ``Invoke-Pester`` to ensure all tests still pass
 2. Run ``Invoke-ScriptAnalyzer`` to ensure no new issues
 3. Execute ``build.ps1`` to verify the build process still works
-4. Manually verify the module loads correctly: ``Import-Module .\src\MyPowerShellTemplates``
+4. Manually verify the module loads correctly: ``Import-Module ./src/MyPowerShellTemplates``
 
 ## Future Considerations
 
