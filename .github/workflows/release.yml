@@ -82,6 +82,32 @@ jobs:
         } else {
           Write-Host "PSScriptAnalyzer found no issues" -ForegroundColor Green
         }
+
+        Write-Host "Running secret pattern scan..."
+        $secretPatterns = @(
+          '(?i)(password|pwd|secret|key|token|api[_-]?key)\s*[:=]\s*[''\"][^''\"]{8,}[''\"]',
+          '(?i)BEGIN\s+(RSA\s+)?PRIVATE\s+KEY',
+          '(?i)[a-z0-9]{32,}',
+          '(?i)(sk|pk)_[a-z0-9]{20,}'
+        )
+
+        $secretFindings = @()
+        Get-ChildItem -Path './src' -Recurse -File -Include '*.ps1', '*.psm1', '*.psd1' | ForEach-Object {
+          $content = Get-Content $_.FullName -Raw
+          foreach ($pattern in $secretPatterns) {
+            if ($content -match $pattern) {
+              $secretFindings += "Potential secret in $($_.Name): Pattern match"
+            }
+          }
+        }
+
+        if ($secretFindings.Count -gt 0) {
+          Write-Host "Potential secrets found:" -ForegroundColor Red
+          $secretFindings | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }
+          throw "Security issues detected: $($secretFindings.Count)"
+        }
+
+        Write-Host "No potential secrets found" -ForegroundColor Green
         
         Write-Host "Running tests..."
         $pesterConfig = New-PesterConfiguration

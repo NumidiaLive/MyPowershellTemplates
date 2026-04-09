@@ -2,7 +2,7 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, dev ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -272,7 +272,7 @@ jobs:
   security-scan:
     name: Security Scan
     runs-on: windows-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.base_ref == 'main')
     
     steps:
     - name: Checkout repository
@@ -334,57 +334,6 @@ jobs:
         
         Write-Host "Total security issues: $totalIssues" -ForegroundColor $(if ($totalIssues -gt 0) { 'Yellow' } else { 'Green' })
         
-        # Don't fail build for now, just report
-        # if ($totalIssues -gt 0) {
-        #   throw "Security issues detected: $totalIssues"
-        # }
-
-  release:
-    name: Create Release
-    runs-on: windows-latest
-    needs: [test, build, security-scan]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release]')
-    
-    steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-      
-    - name: Download build artifacts
-      uses: actions/download-artifact@v4
-      with:
-        name: module-build
-        path: build/
-        
-    - name: Get module version
-      shell: pwsh
-      id: version
-      run: |
-        $manifest = Import-PowerShellDataFile './src/MyPowerShellTemplates/MyPowerShellTemplates.psd1'
-        $version = $manifest.ModuleVersion
-        Write-Host "Module version: $version"
-        echo "version=$version" >> $env:GITHUB_OUTPUT
-        
-    - name: Create release archive
-      shell: pwsh
-      run: |
-        $version = '${{ steps.version.outputs.version }}'
-        Compress-Archive -Path './build/*' -DestinationPath "MyPowerShellTemplates-$version.zip"
-        
-    - name: Create GitHub release
-      uses: softprops/action-gh-release@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: v${{ steps.version.outputs.version }}
-        name: MyPowerShellTemplates v${{ steps.version.outputs.version }}
-        body: |
-          Release version ${{ steps.version.outputs.version }}
-          
-          ## Changes
-          See [CHANGELOG.md](CHANGELOG.md) for detailed changes.
-          
-          ## Installation
-          Download the attached zip file and extract to your PowerShell modules directory.
-        draft: false
-        prerelease: false
-        files: MyPowerShellTemplates-${{ steps.version.outputs.version }}.zip
+        if ($totalIssues -gt 0) {
+          throw "Security issues detected: $totalIssues"
+        }
