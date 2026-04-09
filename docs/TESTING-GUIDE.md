@@ -70,15 +70,43 @@ tests/
 
 ## Unit Testing Standards
 
+### Cross-Platform Path Handling
+All test imports must use `Join-Path` for compatibility across Windows, Linux, and macOS. Never use hardcoded backslashes (`\`) or forward slashes in paths.
+
+```powershell
+# ✓ CORRECT: Cross-platform path composition
+$modulePath = Join-Path (Join-Path (Join-Path $PSScriptRoot "..") "..") "src/MyPowerShellTemplates"
+
+# ✗ WRONG: Fails on Linux/macOS
+$modulePath = "$PSScriptRoot\..\..\src\MyPowerShellTemplates"
+```
+
+### Test Cleanup Safety
+All test cleanup **must be scoped to `$TestDrive`** to prevent accidental deletion of repository files. Use `Push-Location` and `Pop-Location` to manage working directory in file-intensive tests:
+
+```powershell
+BeforeAll {
+    Push-Location $TestDrive  # Isolate file operations
+}
+
+AfterAll {
+    Pop-Location              # Restore directory
+    # Cleanup happens automatically within TestDrive
+}
+```
+
 ### Test Template
 ```powershell
 BeforeAll {
-    # Import module under test
+    # Import module under test - use cross-platform path composition
     $modulePath = Join-Path (Join-Path (Join-Path $PSScriptRoot "..") "..") "src/MyPowerShellTemplates"
     Import-Module $modulePath -Force
     
-    # Import test utilities
-    . (Join-Path (Join-Path $PSScriptRoot "..") "TestHelpers/TestUtilities.ps1")
+    # Push to TestDrive to isolate file operations
+    Push-Location $TestDrive
+    
+    # Import test utilities if needed
+    # . (Join-Path (Join-Path $PSScriptRoot "..") "TestHelpers/TestUtilities.ps1")
 }
 
 Describe "New-PstFunction" {
@@ -146,8 +174,9 @@ Describe "New-PstFunction" {
 }
 
 AfterAll {
-    # Cleanup any test artifacts
-    Remove-Item "*.ps1" -ErrorAction SilentlyContinue
+    # Return to original directory
+    Pop-Location
+    # Note: All files in $TestDrive are automatically cleaned up by Pester
 }
 ```
 
@@ -293,14 +322,16 @@ Invoke-ScriptAnalyzer -Path "src\" -Recurse | Export-Csv "analysis-results.csv"
 
 ### Test Fixtures
 ```powershell
-# TestData.ps1
+# TestData.ps1 - Cross-platform path handling
+$fixtureRoot = Join-Path $PSScriptRoot "Fixtures"
+
 $script:TestTemplates = @{
     'Function' = @{
-        Path = "$PSScriptRoot\Fixtures\function-template.ps1"
+        Path = Join-Path $fixtureRoot "function-template.ps1"
         ExpectedOutput = 'function Test-Function { }'
     }
     'Module' = @{
-        Path = "$PSScriptRoot\Fixtures\module-template.zip"
+        Path = Join-Path $fixtureRoot "module-template.zip"
         ExpectedFiles = @('ModuleName.psd1', 'ModuleName.psm1')
     }
 }
@@ -319,31 +350,74 @@ Mock Get-Content { return "Template Content" } -ParameterFilter { $Path -eq "tem
 Mock Set-Content { } -ParameterFilter { $Path -match "\.ps1$" }
 ```
 
+## Cross-Platform Testing
+
+### Testing on Linux and macOS
+Thank to cross-platform path handling and Pester's platform-agnostic features, the full test suite runs identically on Windows, Linux, and macOS. See [[LINUX-SETUP]] for system installation instructions.
+
+Key platform considerations:
+- **File paths**: All paths use `Join-Path` (automatically handles `/` vs `\`)
+- **Line endings**: PowerShell handles CRLF/LF transparently
+- **Module import**: Same `Import-Module` syntax on all platforms
+- **Pester**: Works identically across all platforms (5.1+ and 7.x)
+
+### Local Cross-Platform Testing
+```powershell
+# Run full test suite with appropriate output verbosity
+./build.ps1 -Task Test -TestOutputVerbosity Normal
+
+# On Linux/macOS, may need to add to PATH or use full path:
+pwsh -NoLogo -NoProfile -Command "./build.ps1 -Task Test"
+
+# Run specific test file
+Invoke-Pester -Path "./tests/Unit/New-PstFunction.Tests.ps1"
+```
+
 ## Continuous Integration
 
 ### GitHub Actions Integration
 ```yaml
-# .github/workflows/test.yml
-name: Test
-on: [push, pull_request]
+# .github/workflows/ci-cd.yml
+name: CI/CD
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   test:
-    runs-on: windows-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
+        os: [windows-2022, ubuntu-22.04, macos-12]
         psversion: ['5.1', '7.2', '7.3']
+        exclude:
+          # PowerShell 5.1 only on Windows
+          - os: ubuntu-22.04
+            psversion: '5.1'
+          - os: macos-12
+            psversion: '5.1'
     
     steps:
     - uses: actions/checkout@v3
     
-    - name: Install Pester
+    - name: Install PowerShell
+      shell: bash
+      run: |
+        # Platform-specific PowerShell installation
+        if [[ "${{ matrix.os }}" == ubuntu* ]]; then
+          sudo apt-get update && sudo apt-get install -y powershell
+        elif [[ "${{ matrix.os }}" == macos* ]]; then
+          brew install powershell
+        fi
+    
+    - name: Install Pester and PSScriptAnalyzer
       shell: pwsh
-      run: Install-Module -Name Pester -Force -Scope CurrentUser
-      
-    - name: Install PSScriptAnalyzer  
-      shell: pwsh
-      run: Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
+      run: |
+        Install-Module -Name Pester -Force -Scope CurrentUser -MinimumVersion 5.0
+        Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
       
     - name: Run Pester Tests
       shell: pwsh
@@ -353,34 +427,65 @@ jobs:
         $config.CodeCoverage.Enabled = $true
         $config.TestResult.Enabled = $true
         $config.TestResult.OutputPath = './TestResults.xml'
+        $config.Output.Verbosity = 'Normal'
         Invoke-Pester -Configuration $config
         
     - name: Run PSScriptAnalyzer
       shell: pwsh
       run: |
-        $results = Invoke-ScriptAnalyzer -Path './src' -Recurse
+        $results = Invoke-ScriptAnalyzer -Path './src' -Recurse -Settings './PSScriptAnalyzerSettings.psd1'
         if ($results) {
           $results | Format-Table
           throw "PSScriptAnalyzer found issues"
         }
+    
+    - name: Upload Test Results
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: test-results-${{ matrix.os }}-ps${{ matrix.psversion }}
+        path: TestResults.xml
 ```
 
 ## Test Execution
 
 ### Local Testing
 ```powershell
-# Run all tests
-Invoke-Pester -Path "tests\"
+# Run all tests with build script (cross-platform safe)
+./build.ps1 -Task Test
+
+# Run all tests directly
+Invoke-Pester -Path "./tests"
 
 # Run specific test file
-Invoke-Pester -Path "tests\Unit\New-PstFunction.Tests.ps1"
+Invoke-Pester -Path "./tests/Unit/New-PstFunction.Tests.ps1"
 
 # Run with code coverage
-Invoke-Pester -Path "tests\" -CodeCoverage "src\**\*.ps1"
+$coverageFiles = Get-ChildItem -Path "./src" -Include "*.ps1" -Recurse
+Invoke-Pester -Path "./tests" -CodeCoverage $coverageFiles
 
-# Run in CI mode
-Invoke-Pester -Path "tests\" -CI
+# Run in CI mode (non-interactive)
+Invoke-Pester -Path "./tests" -CI
 ```
+
+### Controlling Output Verbosity
+Use the `-TestOutputVerbosity` parameter with `./build.ps1` to control Pester output verbosity:
+
+```powershell
+# None: Minimal output (fastest, useful in tight loops)
+./build.ps1 -Task Test -TestOutputVerbosity None
+
+# Normal: Summary-level output (recommended for daily development)
+./build.ps1 -Task Test -TestOutputVerbosity Normal
+
+# Detailed: Per-test output (useful for debugging)
+./build.ps1 -Task Test -TestOutputVerbosity Detailed
+
+# Diagnostic: Full diagnostic output (troubleshooting only)
+./build.ps1 -Task Test -TestOutputVerbosity Diagnostic
+```
+
+**Tip**: If VS Code terminal becomes unresponsive during large test runs, use `-TestOutputVerbosity None` and reopen the terminal.
 
 ### Performance Testing
 ```powershell
@@ -418,8 +523,35 @@ Describe "Performance Tests" {
 - Run individual test cases during development
 - Use `-Show All` parameter for detailed output
 
+## Troubleshooting
+
+### Test Import Failures
+**Problem**: "Cannot find module" errors on Linux/macOS
+**Solution**: Ensure all test file imports use `Join-Path` for cross-platform compatibility
+
+```powershell
+# ✓ Works on all platforms
+$modulePath = Join-Path (Join-Path (Join-Path $PSScriptRoot "..") "..") "src/MyPowerShellTemplates"
+
+# ✗ Fails on Linux/macOS  
+$modulePath = "$PSScriptRoot\..\..\src\MyPowerShellTemplates"
+```
+
+### Test Cleanup Issues
+**Problem**: Repository files deleted after test runs
+**Solution**: Always scope cleanup to `$TestDrive` using `Push-Location`/`Pop-Location`
+
+### VS Code Terminal Unresponsiveness
+**Problem**: Terminal hangs during large Pester output
+**Solution**: Use `-TestOutputVerbosity None` (minimal output) or reopen terminal
+
+### GitHub Actions Not Triggering
+**Problem**: Feature branch push doesn't trigger CI
+**Solution**: Create pull request to main/develop, or use GitHub Actions `workflow_dispatch` tab for manual trigger
+
 ## Links
 
+- [[LINUX-SETUP]] - System-wide PowerShell installation for Linux
 - [[PSScriptAnalyzer Configuration]]
 - [[Pester Best Practices]]
 - [[Code Coverage Analysis]]
