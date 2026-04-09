@@ -6,7 +6,7 @@
 
 This guide outlines the testing strategy and standards for MyPowerShellTemplates, including Pester testing, PSScriptAnalyzer integration, and quality assurance processes.
 
-For Linux system-wide PowerShell installation and first-run setup, see [[LINUX-SETUP]].
+For Linux system-wide PowerShell installation and first-run setup, see [LINUX-SETUP](LINUX-SETUP.md).
 
 ## Testing Framework
 
@@ -353,7 +353,7 @@ Mock Set-Content { } -ParameterFilter { $Path -match "\.ps1$" }
 ## Cross-Platform Testing
 
 ### Testing on Linux and macOS
-Thank to cross-platform path handling and Pester's platform-agnostic features, the full test suite runs identically on Windows, Linux, and macOS. See [[LINUX-SETUP]] for system installation instructions.
+Thanks to cross-platform path handling and Pester's platform-agnostic features, the full test suite runs identically on Windows, Linux, and macOS. See [LINUX-SETUP](LINUX-SETUP.md) for system installation instructions.
 
 Key platform considerations:
 - **File paths**: All paths use `Join-Path` (automatically handles `/` vs `\`)
@@ -381,7 +381,7 @@ Invoke-Pester -Path "./tests/Unit/New-PstFunction.Tests.ps1"
 name: CI/CD
 on:
   push:
-    branches: [ main, develop ]
+        branches: [ main, dev ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -392,7 +392,7 @@ jobs:
     strategy:
       matrix:
         os: [windows-2022, ubuntu-22.04, macos-12]
-        psversion: ['5.1', '7.2', '7.3']
+                psversion: ['5.1', '7.x']
         exclude:
           # PowerShell 5.1 only on Windows
           - os: ubuntu-22.04
@@ -551,8 +551,8 @@ $modulePath = "$PSScriptRoot\..\..\src\MyPowerShellTemplates"
 
 ## Links
 
-- [[LINUX-SETUP]] - System-wide PowerShell installation for Linux
-- [[PSScriptAnalyzer Configuration]]
-- [[Pester Best Practices]]
-- [[Code Coverage Analysis]]
-- [[CI/CD Integration]]
+- [LINUX-SETUP](LINUX-SETUP.md) - System-wide PowerShell installation for Linux
+- PSScriptAnalyzer configuration (documented in this guide)
+- Pester best practices (documented in this guide)
+- Code coverage analysis (documented in this guide)
+- CI/CD integration (documented in this guide)

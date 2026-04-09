@@ -297,6 +297,6 @@ Planned features for future releases:
 
 ## Related Documentation
 
-- [[POWERSHELL-COMPLEXITY-LEVELS]] - Detailed complexity level explanations
-- [[TESTING-GUIDE]] - Testing standards and practices
-- [[RELEASE-GUIDE]] - Release process documentation
+- [POWERSHELL-COMPLEXITY-LEVELS](POWERSHELL-COMPLEXITY-LEVELS.md) - Detailed complexity level explanations
+- [TESTING-GUIDE](TESTING-GUIDE.md) - Testing standards and practices
+- [RELEASE-GUIDE](RELEASE-GUIDE.md) - Release process documentation

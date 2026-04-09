@@ -4,13 +4,14 @@ Welcome to the MyPowerShellTemplates documentation hub. This project provides a 
 
 ## 📋 Table of Contents
 
-- [[INTELLIGENT-CODE-GENERATION]] - **NEW!** Intelligent code generation system
-- [[LINUX-SETUP]] - Linux system install and first-run test prep
-- [[POWERSHELL-COMPLEXITY-LEVELS]] - Complexity levels and patterns
-- [[PROJECT-RESTRUCTURE-PLAN]] - Complete restructuring plan and roadmap
-- [[TESTING-GUIDE]] - Testing standards and Pester integration
-- [[RELEASE-GUIDE]] - Release process documentation
-- [[VERSION-CONTROL-FLOW]] - Branching, PR, and merge strategy
+- [INTELLIGENT-CODE-GENERATION](INTELLIGENT-CODE-GENERATION.md) - **NEW!** Intelligent code generation system
+- [LINUX-SETUP](LINUX-SETUP.md) - Linux system install and first-run test prep
+- [POWERSHELL-COMPLEXITY-LEVELS](POWERSHELL-COMPLEXITY-LEVELS.md) - Complexity levels and patterns
+- [PROJECT-RESTRUCTURE-PLAN](PROJECT-RESTRUCTURE-PLAN.md) - Complete restructuring plan and roadmap
+- [TESTING-GUIDE](TESTING-GUIDE.md) - Testing standards and Pester integration
+- [RELEASE-GUIDE](RELEASE-GUIDE.md) - Release process documentation
+- [RELEASE-STATUS](RELEASE-STATUS.md) - Current release readiness snapshot
+- [VERSION-CONTROL-FLOW](VERSION-CONTROL-FLOW.md) - Branching, PR, and merge strategy
 
 ## 🎯 Quick Start
 
@@ -67,28 +68,19 @@ MyPowerShellTemplates/
 
 ### Development
 - #powershell #development #templates
-- [[PowerShell Best Practices]]
-- [[Module Development Standards]]
-- [[Code Quality Guidelines]]
+- See [../CONTRIBUTING.md](../CONTRIBUTING.md) for standards and workflow.
 
 ### Testing
 - #testing #pester #quality-assurance
-- [[Pester Testing Framework]]
-- [[PSScriptAnalyzer Integration]]
-- [[Test Coverage Requirements]]
+- See [TESTING-GUIDE.md](TESTING-GUIDE.md) for test practices and analyzer usage.
 
 ### Templates
 - #templates #scaffolding #automation
-- [[Function Templates]]
-- [[Module Templates]]
-- [[Script Templates]]
-- [[XAML Templates]]
+- See [INTELLIGENT-CODE-GENERATION.md](INTELLIGENT-CODE-GENERATION.md) for template and generator behavior.
 
 ### Documentation
 - #documentation #obsidian #help
-- [[Help Documentation Standards]]
-- [[Comment-Based Help]]
-- [[Example Documentation]]
+- See [RELEASE-GUIDE.md](RELEASE-GUIDE.md) and [TESTING-GUIDE.md](TESTING-GUIDE.md).
 
 ## 🔄 Recent Updates
 
@@ -102,15 +94,14 @@ MyPowerShellTemplates/
 
 ## 🤝 Contributing
 
-See [[CONTRIBUTING]] for detailed contribution guidelines.
+See [../CONTRIBUTING.md](../CONTRIBUTING.md) for detailed contribution guidelines.
 
 ## 📞 Support
 
 For questions and support:
 - Create an issue in the GitHub repository
-- Check the [[FAQ]] section
-- Review [[Troubleshooting]] guides
+- Review troubleshooting guidance in [TESTING-GUIDE.md](TESTING-GUIDE.md)
 
 ---
 
-*This documentation is maintained using Obsidian. Use the graph view to explore relationships between topics.*
+*Documentation uses standard Markdown links for GitHub compatibility.*
