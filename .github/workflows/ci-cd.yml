@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
-        psversion: ['5.1', '7.2', '7.3']
+        psversion: ['5.1', '7.x']
         exclude:
           # PowerShell 5.1 only runs on Windows
           - os: ubuntu-latest
