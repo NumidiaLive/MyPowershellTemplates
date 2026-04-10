@@ -48,7 +48,7 @@
     # NestedModules = @()
     # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
     FunctionsToExport = 'New-PstFunction', 'New-PstModule', 'New-PstModuleManifest',
-    'New-PstScript', 'Open-PstGuiFunctionSelector', 'Set-PstAutomationMode', 'Get-PstAutomationMode'
+    'New-PstScript', 'Open-PstTuiFunctionSelector', 'Set-PstAutomationMode', 'Get-PstAutomationMode'
     # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.
     CmdletsToExport   = @()
     # Variables to export from this module
@@ -104,7 +104,7 @@
 - Comprehensive test coverage with Pester 5.x
 - PSScriptAnalyzer compliance
 - Template-based code generation for functions, modules, and scripts
-- GUI function selector with XAML interface
+- TUI function selector (cross-platform console menu, replaces WPF/XAML)
 - Automation mode detection for CI/CD environments
 
 ## Features
@@ -112,7 +112,7 @@
 - New-PstModule: Scaffold complete PowerShell modules
 - New-PstScript: Create PowerShell scripts with complexity levels
 - New-PstModuleManifest: Generate module manifests
-- Open-PstGuiFunctionSelector: Interactive template selection GUI
+- Open-PstTuiFunctionSelector: Interactive template selection TUI (console, cross-platform)
 - Get/Set-PstAutomationMode: Automation environment detection
 
 ## Requirements
