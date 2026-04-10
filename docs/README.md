@@ -28,8 +28,8 @@ New-PstFunction -Verb Get -Noun UserData
 # Create a new module from template
 New-PstModule -Path "./modules/MyNewModule"
 
-# Open the GUI selector
-Open-PstGuiFunctionSelector
+# Open the TUI selector (cross-platform console menu)
+Open-PstTuiFunctionSelector
 ```
 
 ### Intelligent Code Generation (New!)

@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [Unreleased]
+
+### Added
+- `Open-PstTuiFunctionSelector` — cross-platform interactive console TUI for selecting and running template functions (replaces incomplete `Open-PstGuiFunctionSelector`)
+- `tests/Unit/Open-PstTuiFunctionSelector.Tests.ps1` — 15 Pester unit tests covering automation-mode guard, empty function list, quit handling, invalid input, valid selection, and mandatory-param validation
+
+### Changed
+- `Open-PstGuiFunctionSelector` renamed to `Open-PstTuiFunctionSelector`; WPF/XAML dependency removed entirely — works on Windows, Linux, and macOS with no GUI stack
+- `Get-PstPublicFunction` fully rewritten: now scans the Public directory, reads comment-based help synopsis, and returns sorted `PSCustomObject[]` (was a non-functional stub)
+- Module manifest `FunctionsToExport` updated from `Open-PstGuiFunctionSelector` → `Open-PstTuiFunctionSelector`
+- `docs/LINUX-SETUP.md`: replaced WPF limitation note with confirmation that TUI works in any interactive terminal on Linux
+- `docs/README.md`, `docs/TESTING-GUIDE.md`: updated function references from GUI to TUI
+
 
 ## [1.4.1] - 2026-04-09
 
