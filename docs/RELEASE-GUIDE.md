@@ -1,310 +1,189 @@
-# 🚀 PowerShell Gallery Release Guide
+# PowerShell Gallery Release Guide
 
-This guide explains how to release MyPowerShellTemplates to the PowerShell Gallery using our automated CI/CD pipeline.
+This guide explains how to release MyPowerShellTemplates to the PowerShell Gallery.
 
-## 📋 Prerequisites
+## Branch Protection Overview
 
-Before creating a release, ensure you have:
+`main` and `dev` are protected branches. Direct pushes to `main` are blocked — all changes
+must arrive via a reviewed PR. This has two important consequences for releasing:
 
-1. **PowerShell Gallery API Key**: Required for publishing
-2. **Repository Write Access**: To push tags and create releases
-3. **All Tests Passing**: CI/CD pipeline must be green
-4. **Clean Working Directory**: No uncommitted changes
+1. `New-Release.ps1` and manual `git push origin main` **cannot be used** as documented
+   in older versions of this guide.
+2. Tags created by automation (the `github-actions[bot]`) do **not** trigger downstream
+   workflows due to a GitHub security restriction. The publish workflow **always** requires
+   a manual dispatch after merge.
 
-## 🔧 Setup Requirements
+## Prerequisites
 
-### 1. PowerShell Gallery API Key
+- Repository write access
+- PowerShell Gallery API key stored as `PSGALLERY_API_KEY` in repository secrets
+- All CI checks passing
 
-To publish to PowerShell Gallery, you need an API key:
+### Setting Up the API Key (first-time only)
 
-1. **Create PowerShell Gallery Account**
-   - Visit [PowerShell Gallery](https://www.powershellgallery.com/)
-   - Sign in with Microsoft account
-   - Go to "Manage My Packages"
-
-2. **Generate API Key**
-   - Click "Create New API Key"
-   - Name: `MyPowerShellTemplates-CI`
-   - Glob Pattern: `MyPowerShellTemplates`
-   - Select permissions: `Push new packages and package versions`
-   - Copy the generated key
-
-3. **Add to GitHub Secrets**
-   - Go to repository Settings → Secrets and variables → Actions
-   - Click "New repository secret"
+1. Go to [PowerShell Gallery](https://www.powershellgallery.com/) and sign in
+2. Create an API key: glob pattern `MyPowerShellTemplates`, permission `Push new packages and package versions`
+3. In the repository: Settings → Secrets and variables → Actions → New repository secret
    - Name: `PSGALLERY_API_KEY`
-   - Value: Your API key from step 2
-   - Click "Add secret"
-
-### 2. Environment Protection (Optional)
-
-For additional security, set up environment protection:
-
-1. Go to Settings → Environments
-2. Create environment named `production`
-3. Add protection rules:
-   - Required reviewers
-   - Wait timer
-   - Deployment branches
-
-## 🚀 Release Process
-
-### Option 1: Automated Release (Recommended)
-
-Use the provided release script for a fully automated process:
-
-```powershell
-# Navigate to repository root
-cd /path/to/MyPowershellTemplates
-
-# Patch version bump (1.0.0 → 1.0.1)
-.\Scripts\New-Release.ps1 -BumpType Patch
-
-# Minor version bump (1.0.0 → 1.1.0)
-.\Scripts\New-Release.ps1 -BumpType Minor  
-
-# Major version bump (1.0.0 → 2.0.0)
-.\Scripts\New-Release.ps1 -BumpType Major
-
-# Specific version
-.\Scripts\New-Release.ps1 -Version "1.5.0"
-
-# Pre-release
-.\Scripts\New-Release.ps1 -Version "2.0.0-beta1"
-```
-
-The script will:
-1. ✅ Update module version
-2. ✅ Run all tests and validations
-3. ✅ Update module manifest
-4. ✅ Create and push git tag
-5. ✅ Trigger automated release pipeline
-
-### Automated Tag Stopgap (When Publish Does Not Start)
-
-If the version tag is created by automation but the publish workflow does not start, run the release workflow manually as a stopgap.
-
-Use this after confirming:
-1. The tag exists on origin (example: `v1.4.1`)
-2. CI checks on `main` are green
-3. `PSGALLERY_API_KEY` is present in repository secrets
-
-Run from repository root:
-
-```bash
-gh workflow run "Release to PowerShell Gallery" \
-   -f version=1.4.1 \
-   -f prerelease=false
-```
-
-Then monitor the run in GitHub Actions until `publish` and `github-release` both succeed.
-
-### Option 2: Manual Tag Release
-
-If you prefer manual control:
-
-```bash
-# Update version in manifest manually
-# Commit changes
-git add src/MyPowerShellTemplates/MyPowerShellTemplates.psd1
-git commit -m "chore: bump version to 1.2.3"
-
-# Create and push tag
-git tag v1.2.3
-git push origin main
-git push origin v1.2.3
-```
-
-### Option 3: GitHub Web Interface
-
-1. Go to repository → Releases
-2. Click "Create a new release"
-3. Choose "Create new tag" 
-4. Tag: `v1.2.3` (must start with 'v')
-5. Target: `main` branch
-6. Release title: `MyPowerShellTemplates 1.2.3`
-7. Auto-generate release notes or write custom
-8. Click "Publish release"
-
-## 📊 Release Pipeline Stages
-
-The automated pipeline consists of several stages:
-
-### 1. **Validation Stage**
-- ✅ Version format validation
-- ✅ PSScriptAnalyzer compliance
-- ✅ All tests must pass
-- ✅ Cross-platform compatibility
-
-### 2. **Build Stage**  
-- 📦 Update module version
-- 📦 Create build artifacts
-- 📦 Test module import
-- 📦 Generate release package
-
-### 3. **Publish Stage**
-- 🚀 Publish to PowerShell Gallery
-- 🚀 Verify publication success
-- 🚀 Update package metadata
-
-### 4. **GitHub Release Stage**
-- 📋 Create GitHub release
-- 📋 Upload release artifacts  
-- 📋 Generate release notes
-- 📋 Tag repository
-
-### 5. **Notification Stage**
-- 📧 Success/failure notifications
-- 📧 Package URLs and instructions
-
-## 🔍 Monitoring Releases
-
-### GitHub Actions
-Monitor pipeline progress:
-- Go to Actions tab in repository
-- Look for "Release to PowerShell Gallery" workflow
-- Check each stage for success/failure
-
-### PowerShell Gallery
-Verify publication:
-- Visit: `https://www.powershellgallery.com/packages/MyPowerShellTemplates`
-- Check version number and publish date
-- Test installation: `Install-Module MyPowerShellTemplates`
-
-### GitHub Releases
-Confirm release creation:
-- Go to repository → Releases
-- Verify release notes and artifacts
-- Check download links
-
-## 🐛 Troubleshooting
-
-### Common Issues
-
-**❌ API Key Invalid**
-```
-Error: Failed to publish to PowerShell Gallery: The specified API key is invalid
-```
-- Verify `PSGALLERY_API_KEY` secret is set correctly
-- Check API key hasn't expired
-- Ensure key has correct permissions
-
-**❌ Version Already Exists**
-```
-Error: Package version already exists
-```
-- PowerShell Gallery doesn't allow overwriting versions
-- Increment version number and retry
-- Use `-BumpType Patch` to auto-increment
-
-**❌ Tests Failing**
-```
-Error: Tests failed: 2 failed out of 26 total tests
-```
-- Fix failing tests before release
-- Run locally: `Invoke-Pester ./tests`
-- Check PSScriptAnalyzer: `Invoke-ScriptAnalyzer ./src`
-
-**❌ Invalid Version Format**
-```
-Error: Invalid version format
-```
-- Use semantic versioning: `X.Y.Z`
-- Pre-releases: `X.Y.Z-alpha`, `X.Y.Z-beta1`
-- Tags must start with 'v': `v1.2.3`
-
-**❌ Missing Permissions**
-```
-Error: Resource not accessible by integration
-```
-- Check GitHub token permissions
-- Verify environment protection settings
-- Ensure GITHUB_TOKEN has required scopes
-
-**❌ Tag exists but PowerShell Gallery publish did not run**
-```
-Symptom: vX.Y.Z tag exists, but no new "Release to PowerShell Gallery" run appears
-```
-- This can happen when a tag is pushed by automation and downstream workflow triggers are not fired.
-- Use the manual stopgap workflow dispatch documented above.
-- Confirm release completion in Actions and then verify package version on PowerShell Gallery.
-
-### Debug Steps
-
-1. **Check Workflow Logs**
-   ```
-   Actions → Release to PowerShell Gallery → View logs
-   ```
-
-2. **Validate Locally**
-   ```powershell
-   # Run same validations as pipeline
-   .\Scripts\New-Release.ps1 -WhatIf -Version "1.0.0"
-   ```
-
-3. **Test Module Import**
-   ```powershell
-   Import-Module ./src/MyPowerShellTemplates -Force
-   Get-Module MyPowerShellTemplates
-   ```
-
-4. **Manual Validation**
-   ```powershell
-   # PSScriptAnalyzer
-   Invoke-ScriptAnalyzer -Path ./src -Recurse
-   
-   # Pester Tests
-   Invoke-Pester ./tests
-   ```
-
-## 📚 Version Strategy
-
-We follow [Semantic Versioning](https://semver.org/):
-
-- **MAJOR** version: Breaking changes
-- **MINOR** version: New features (backwards compatible)
-- **PATCH** version: Bug fixes (backwards compatible)
-
-### Examples:
-- `1.0.0` → `1.0.1` (patch: bug fix)
-- `1.0.0` → `1.1.0` (minor: new feature)  
-- `1.0.0` → `2.0.0` (major: breaking change)
-- `1.0.0-beta1` (pre-release)
-
-## 🎯 Best Practices
-
-1. **Test Thoroughly**: Always run full test suite before release
-2. **Update Documentation**: Keep README and help files current
-3. **Semantic Versioning**: Follow semver guidelines strictly
-4. **Release Notes**: Write clear, helpful release notes
-5. **Monitor Pipeline**: Watch for failures and act quickly
-6. **Test Installation**: Verify `Install-Module` works after release
-7. **Environment Protection**: Use GitHub environments for production
-8. **API Key Security**: Rotate keys regularly, use minimal permissions
-
-## 📞 Support
-
-If you encounter issues with releases:
-
-1. Check this documentation first
-2. Review GitHub Actions workflow logs  
-3. Test locally with provided scripts
-4. Check PowerShell Gallery package status
-5. Create GitHub issue with full error details
+   - Value: the key from step 2
 
 ---
 
-## 🏁 Quick Start Checklist
+## Release Process (current working flow)
 
-- [ ] PowerShell Gallery account created
-- [ ] API key generated and added to GitHub secrets
-- [ ] All tests passing locally
-- [ ] Working directory clean
-- [ ] Ready to release!
+### Step 1 — Bump version on `dev`
 
-**Simple release command:**
-```powershell
-.\Scripts\New-Release.ps1 -BumpType Patch
+Edit `src/MyPowerShellTemplates/MyPowerShellTemplates.psd1` and increment `ModuleVersion`
+following [Semantic Versioning](https://semver.org/):
+
+- Bug fixes only → bump **patch** (e.g. `1.5.0` → `1.5.1`)
+- New features, backwards-compatible → bump **minor** (e.g. `1.4.1` → `1.5.0`)
+- Breaking changes → bump **major** (e.g. `1.x.x` → `2.0.0`)
+
+```bash
+# After editing the manifest
+git add src/MyPowerShellTemplates/MyPowerShellTemplates.psd1
+git commit -m "chore: bump version to 1.5.0"
+git push origin dev
 ```
 
-That's it! The automation handles the rest. 🚀
+### Step 2 — Open and merge a PR: `dev` → `main`
+
+```bash
+gh pr create --base main --head dev \
+  --title "release: vX.Y.Z - short description" \
+  --body "Release notes summary"
+```
+
+Wait for all CI checks to go green, then merge.
+
+### Step 3 — Bot tag is created automatically
+
+After merge, the `Tag Release From Manifest` workflow (`tag-from-manifest.yml`) runs on
+`main`, reads the version from the manifest, and pushes a tag `vX.Y.Z`.
+
+> **Note:** This tag is pushed by `github-actions[bot]`. GitHub does not allow bot-pushed
+> tags to trigger downstream `on: push: tags:` workflows, so the publish workflow will
+> **not** start automatically.
+
+### Step 4 — Manually dispatch the publish workflow (always required)
+
+Confirm the bot tag exists first:
+
+```bash
+git fetch --tags
+git tag --list "v*" | sort -V | tail -3
+```
+
+Then dispatch:
+
+```bash
+gh workflow run "Release to PowerShell Gallery" \
+  -f version=1.5.0 \
+  -f prerelease=false
+```
+
+Monitor until all five stages complete:
+
+```bash
+gh run list --workflow=release.yml --limit 5
+gh run view <run-id> --log
+```
+
+### Step 5 — Verify publication
+
+```bash
+# PowerShell Gallery
+pwsh -Command "Find-Module MyPowerShellTemplates | Select-Object Name, Version, PublishedDate"
+
+# Install and smoke-test
+pwsh -Command "Install-Module MyPowerShellTemplates -Force -Scope CurrentUser; Import-Module MyPowerShellTemplates; Get-Command -Module MyPowerShellTemplates"
+```
+
+Also check the GitHub Release was created: https://github.com/NumidiaLive/MyPowershellTemplates/releases
+
+---
+
+## Pre-release Versions
+
+```bash
+# Pre-release flag tells the workflow not to mark it as Latest on PSGallery/GitHub
+gh workflow run "Release to PowerShell Gallery" \
+  -f version=2.0.0-beta1 \
+  -f prerelease=true
+```
+
+---
+
+## Release Pipeline Stages
+
+The `release.yml` workflow runs five sequential jobs:
+
+| Stage | Job | What it does |
+|---|---|---|
+| 1 | `validate` | Version format, PSScriptAnalyzer, all tests, secret-pattern scan |
+| 2 | `build` | Updates manifest version, creates build artifact |
+| 3 | `publish` | Publishes to PowerShell Gallery via `Publish-Module` |
+| 4 | `github-release` | Creates GitHub Release with release notes and artifact |
+| 5 | `notifications` | Prints success summary with package URLs |
+
+---
+
+## Troubleshooting
+
+**Tag exists but publish workflow did not run**
+Expected behaviour — bot-pushed tags never trigger `on: push: tags:`. Always use manual
+dispatch (Step 4).
+
+**`Resource not accessible by integration` on merge**
+The `github-actions[bot]` token cannot push tags when branch protection requires a human
+push. This is handled automatically by `tag-from-manifest.yml` which runs as a workflow
+(not a hook) and uses its own `contents: write` permission.
+
+**`Package version already exists` on PSGallery**
+PowerShell Gallery does not allow overwriting versions. Bump the version and run from
+Step 1 again.
+
+**`The specified API key is invalid`**
+- Verify `PSGALLERY_API_KEY` is set in repository secrets
+- Check the key has not expired
+- Confirm glob pattern matches `MyPowerShellTemplates`
+
+**Tests failing in CI**
+Fix tests on `dev` before opening the release PR. Run locally:
+```powershell
+./build.ps1 -Task Test
+Invoke-ScriptAnalyzer -Path ./src -Recurse -Settings PSScriptAnalyzerSettings.psd1
+```
+
+---
+
+## Version Strategy
+
+| Change type | Bump | Example |
+|---|---|---|
+| Bug fixes | Patch | `1.5.0` → `1.5.1` |
+| New features | Minor | `1.4.1` → `1.5.0` |
+| Breaking changes | Major | `1.5.x` → `2.0.0` |
+| Pre-releases | Suffix | `1.5.0-beta1` |
+
+---
+
+## Quick Reference
+
+```bash
+# 1. Bump version in psd1, then:
+git add src/MyPowerShellTemplates/MyPowerShellTemplates.psd1
+git commit -m "chore: bump version to X.Y.Z"
+git push origin dev
+
+# 2. PR + merge
+gh pr create --base main --head dev --title "release: vX.Y.Z"
+# (merge when CI is green)
+
+# 3. Wait ~1 min for bot tag, then dispatch publish
+gh workflow run "Release to PowerShell Gallery" -f version=X.Y.Z -f prerelease=false
+
+# 4. Watch the run
+gh run list --workflow=release.yml --limit 3
+```
