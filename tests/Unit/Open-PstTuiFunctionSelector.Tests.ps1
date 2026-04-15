@@ -117,10 +117,16 @@ Describe 'Open-PstTuiFunctionSelector' {
         Context 'When no public functions are returned' {
             BeforeEach {
                 Mock -CommandName Get-PstPublicFunction -ModuleName MyPowerShellTemplates -MockWith { return @() }
+                Mock -CommandName Write-Warning -ModuleName MyPowerShellTemplates -MockWith {}
             }
 
-            It 'Should write an error but not throw' {
+            It 'Should write a warning and exit cleanly without throwing' {
                 { Open-PstTuiFunctionSelector } | Should -Not -Throw
+            }
+
+            It 'Should invoke Write-Warning exactly once' {
+                Open-PstTuiFunctionSelector
+                Should -Invoke -CommandName Write-Warning -Exactly 1 -ModuleName MyPowerShellTemplates
             }
         }
 

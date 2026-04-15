@@ -44,7 +44,7 @@ function Open-PstTuiFunctionSelector {
             )
         }
 
-        $availableFunctions = Get-PstPublicFunction
+        $availableFunctions = @(Get-PstPublicFunction)
 
         # Inline parameter map - defines prompts and mandatory flags per function
         $parameterMap = @{
@@ -74,7 +74,7 @@ function Open-PstTuiFunctionSelector {
 
     process {
         if (-not $availableFunctions) {
-            Write-Error 'No public template functions found. Ensure the module is imported correctly.'
+            Write-Warning 'No public template functions found. Ensure the module is imported correctly.'
             return
         }
 
