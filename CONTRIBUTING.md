@@ -14,7 +14,7 @@ MyPowerShellTemplates/
 │       ├── MyPowerShellTemplates.psm1  # Root module
 │       ├── Public/                     # Exported functions
 │       ├── Private/                    # Internal helper functions
-│       └── Resources/                  # Templates, XAML, assets
+│       └── Resources/                  # Samples and other assets
 │
 ├── build/                            # 🔨 BUILD OUTPUT - Auto-generated (ignored by git)
 │   └── MyPowerShellTemplates/        # Build artifacts from src/

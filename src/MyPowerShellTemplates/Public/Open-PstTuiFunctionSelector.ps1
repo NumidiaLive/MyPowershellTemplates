@@ -8,6 +8,11 @@ function Open-PstTuiFunctionSelector {
         The user selects a function, is prompted for its parameters, and the function is
         executed immediately. The menu loops until the user quits.
 
+        For New-PstFunction, New-PstScript, and New-PstModule, a Complexity value of
+        Basic, Standard, or Advanced runs that command with -UseGenerator and
+        -Complexity. Press Enter at the Complexity prompt to keep template mode.
+        An invalid Complexity value is rejected and the prompt is shown again.
+
         Runs on all platforms (Windows, Linux, macOS) without any GUI dependency.
         Cannot be used in automation/CI mode - use individual functions directly instead.
 
@@ -20,7 +25,7 @@ function Open-PstTuiFunctionSelector {
         Version:        1.0
         Author:         numidia
         Creation Date:  2026-04-10
-        Purpose/Change: Replaced WPF/XAML GUI with cross-platform console TUI
+        Purpose/Change: Cross-platform console TUI. Complexity uses the generator.
 
     .LINK
         https://github.com/NumidiaLive/MyPowershellTemplates
@@ -51,12 +56,25 @@ function Open-PstTuiFunctionSelector {
             'New-PstFunction'        = @(
                 [PSCustomObject]@{ Name = 'Verb';        Prompt = 'Verb (e.g. Get, Set, New)';                    Mandatory = $true  }
                 [PSCustomObject]@{ Name = 'Noun';        Prompt = 'Noun (e.g. UserData)';                         Mandatory = $true  }
-                [PSCustomObject]@{ Name = 'Complexity';  Prompt = 'Complexity [Basic|Standard|Advanced] (Enter to skip)'; Mandatory = $false }
+                [PSCustomObject]@{
+                    Name        = 'Complexity'
+                    Prompt      = 'Complexity [Basic|Standard|Advanced] (Enter to skip; uses generator)'
+                    Mandatory   = $false
+                    ValidateSet = @('Basic', 'Standard', 'Advanced')
+                    PassSwitch  = 'UseGenerator'
+                }
                 [PSCustomObject]@{ Name = 'OutputPath';  Prompt = 'OutputPath (Enter to skip)';                   Mandatory = $false }
             )
             'New-PstModule'          = @(
                 [PSCustomObject]@{ Name = 'Path';        Prompt = 'Module output path (required)';               Mandatory = $true  }
                 [PSCustomObject]@{ Name = 'Description'; Prompt = 'Module description (Enter to skip)';          Mandatory = $false }
+                [PSCustomObject]@{
+                    Name        = 'Complexity'
+                    Prompt      = 'Complexity [Basic|Standard|Advanced] (Enter to skip; uses generator)'
+                    Mandatory   = $false
+                    ValidateSet = @('Basic', 'Standard', 'Advanced')
+                    PassSwitch  = 'UseGenerator'
+                }
             )
             'New-PstModuleManifest'  = @(
                 [PSCustomObject]@{ Name = 'ModuleName';  Prompt = 'Module name (required)';                       Mandatory = $true  }
@@ -67,7 +85,13 @@ function Open-PstTuiFunctionSelector {
             'New-PstScript'          = @(
                 [PSCustomObject]@{ Name = 'Name';        Prompt = 'Script name (required)';                       Mandatory = $true  }
                 [PSCustomObject]@{ Name = 'OutputPath';  Prompt = 'OutputPath (Enter to skip)';                   Mandatory = $false }
-                [PSCustomObject]@{ Name = 'Complexity';  Prompt = 'Complexity [Basic|Standard|Advanced] (Enter to skip)'; Mandatory = $false }
+                [PSCustomObject]@{
+                    Name        = 'Complexity'
+                    Prompt      = 'Complexity [Basic|Standard|Advanced] (Enter to skip; uses generator)'
+                    Mandatory   = $false
+                    ValidateSet = @('Basic', 'Standard', 'Advanced')
+                    PassSwitch  = 'UseGenerator'
+                }
             )
         }
     }
@@ -128,7 +152,31 @@ function Open-PstTuiFunctionSelector {
                 if ($paramDefs) {
                     $validInput = $true
                     foreach ($paramDef in $paramDefs) {
-                        $value = Read-Host "  $($paramDef.Prompt)"
+                        $value = $null
+                        do {
+                            $value = Read-Host "  $($paramDef.Prompt)"
+                            $needsRetry = $false
+
+                            # StrictMode: only read optional metadata when the property exists.
+                            $validateSet = $null
+                            if ($paramDef.PSObject.Properties.Name -contains 'ValidateSet' -and $paramDef.ValidateSet) {
+                                $validateSet = @($paramDef.ValidateSet)
+                            }
+
+                            if ($validateSet -and -not [string]::IsNullOrWhiteSpace($value)) {
+                                $trimmed = $value.Trim()
+                                $canonical = $validateSet | Where-Object { $_ -eq $trimmed } | Select-Object -First 1
+                                if (-not $canonical) {
+                                    $allowedList = $validateSet -join ', '
+                                    Write-Warning ("'{0}' is not a valid {1}. Enter one of: {2}. Press Enter to skip." -f $trimmed, $paramDef.Name, $allowedList)
+                                    $needsRetry = $true
+                                }
+                                else {
+                                    $value = $canonical
+                                }
+                            }
+                        } while ($needsRetry)
+
                         if ($paramDef.Mandatory -and [string]::IsNullOrWhiteSpace($value)) {
                             Write-Host "  '$($paramDef.Name)' is required." -ForegroundColor Red
                             $validInput = $false
@@ -136,6 +184,9 @@ function Open-PstTuiFunctionSelector {
                         }
                         if (-not [string]::IsNullOrWhiteSpace($value)) {
                             $params[$paramDef.Name] = $value.Trim()
+                            if ($paramDef.PSObject.Properties.Name -contains 'PassSwitch' -and $paramDef.PassSwitch) {
+                                $params[[string]$paramDef.PassSwitch] = $true
+                            }
                         }
                     }
 

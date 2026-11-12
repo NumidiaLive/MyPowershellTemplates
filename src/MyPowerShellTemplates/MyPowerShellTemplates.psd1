@@ -54,7 +54,7 @@
     # Variables to export from this module
     # VariablesToExport = @()
     # Aliases to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no aliases to export.
-    AliasesToExport   = @()
+    AliasesToExport   = @('Open-PstGuiFunctionSelector')
     # DSC resources to export from this module
     # DscResourcesToExport = @()
     # List of all modules packaged with this module
@@ -74,6 +74,14 @@
             IconUri     = 'https://raw.githubusercontent.com/NumidiaLive/MyPowershellTemplates/main/docs/icon.png'
             # ReleaseNotes of this module
             ReleaseNotes = @'
+## v1.5.0 (2026-11-12)
+- Cross-platform console TUI (`Open-PstTuiFunctionSelector`) replaces the WPF/XAML function selector on Windows, Linux, and macOS
+- Compatibility alias `Open-PstGuiFunctionSelector` launches the TUI
+- `Get-PstPublicFunction` lists template functions and their synopses for the menu
+- TUI Complexity (`Basic`, `Standard`, `Advanced`) on New-PstFunction, New-PstScript, and New-PstModule uses the generator (`-UseGenerator -Complexity`). Press Enter to keep template mode. Invalid values are rejected and re-prompted.
+- Removed the orphaned WPF selector layout
+- Documentation updated for the TUI, including Linux terminal use
+
 ## v1.4.1 (2026-04-09)
 - Cross-platform hardening across tests, docs, and templates
 - Added Linux setup and version-control flow documentation

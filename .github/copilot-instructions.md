@@ -7,7 +7,7 @@ MyPowerShellTemplates is a PowerShell module development toolkit focused on temp
 - **PowerShell 5.1+** (primary language)
 - **Pester 5.x** (testing framework)
 - **PSScriptAnalyzer** (static code analysis)
-- **WPF/XAML** (GUI components)
+- **Console TUI** (cross-platform function selector)
 - **GitHub Actions** (CI/CD)
 - **Obsidian** (documentation)
 
@@ -93,9 +93,8 @@ src/MyPowerShellTemplates/
 ├── Public/                        # Exported functions
 │   ├── New-*.ps1
 │   └── Invoke-*.ps1
-└── Resources/                     # Templates and assets
-    ├── Templates/
-    └── XAML/
+└── Resources/                     # Samples and other assets
+    └── Samples/
 ```
 
 ## Testing Guidelines
@@ -227,29 +226,14 @@ $processedContent = $templateContent -replace '\{\{(\w+)\}\}', {
 }
 ```
 
-## GUI Development (WPF/XAML)
+## Function Selector (console TUI)
 
-### XAML Standards
-- Store XAML files in `src/MyPowerShellTemplates/Resources/XAML/`
-- Use descriptive element names
-- Implement proper data binding
-- Follow accessibility guidelines
-- Support theming and customization
+The interactive selector is `Open-PstTuiFunctionSelector`. It is a console menu with no
+WPF/XAML dependency and runs on Windows, Linux, and macOS.
 
-### PowerShell-XAML Integration
-```powershell
-# Load XAML properly
-Add-Type -AssemblyName PresentationFramework
-$xamlPath = Join-Path $PSScriptRoot "Resources\XAML\MainWindow.xaml"
-$xaml = Get-Content -Path $xamlPath -Raw
-$window = [Windows.Markup.XamlReader]::Parse($xaml)
-
-# Event handling pattern
-$window.FindName("ButtonName").Add_Click({
-    param($sender, $e)
-    # Event handler logic
-})
-```
+- `Open-PstGuiFunctionSelector` is a compatibility alias for the TUI. Do not add a new GUI.
+- Keep both names out of the menu in `Get-PstPublicFunction`.
+- There is no `Resources/XAML` folder. Sample templates live in `Resources/Samples/`.
 
 ## Documentation Standards
 
@@ -377,16 +361,17 @@ function Get-ProcessedData {
 - `New-PstFunction` - Creates PowerShell functions from templates
 - `New-PstModule` - Scaffolds new PowerShell modules
 - `New-PstScript` - Generates PowerShell scripts
-- `Open-PstGuiFunctionSelector` - GUI for template selection
+- `Open-PstTuiFunctionSelector` - Console TUI for template selection
+- `Open-PstGuiFunctionSelector` - Compatibility alias for the TUI
 
 ### Template System
 - Function templates with parameter substitution
 - Module scaffolding with best practices
 - Script templates for common scenarios
-- XAML templates for GUI development
+- Sample templates in `Resources/Samples/`
 
 ### Integration Points
-- GUI application for template selection
+- Console TUI for template selection
 - File system operations for template management
 - Git integration for version control
 - PowerShell Gallery publishing support
