@@ -55,7 +55,9 @@ try {
             Write-Verbose "dot sourcing '$($_.FullName )'"
             . $_.FullName
         }
-        Export-ModuleMember -Function (Get-ChildItem -Path "$($Script:PublicPath)\*.ps1").BaseName
+        # Retired WPF selector name. Calls the console TUI.
+        Set-Alias -Name 'Open-PstGuiFunctionSelector' -Value 'Open-PstTuiFunctionSelector'
+        Export-ModuleMember -Function (Get-ChildItem -Path "$($Script:PublicPath)\*.ps1").BaseName -Alias 'Open-PstGuiFunctionSelector'
     } else {
         Write-Warning "'$($Script:PublicPath)' does not contain any .ps1 files."
     }

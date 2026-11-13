@@ -217,6 +217,163 @@ Describe 'Open-PstTuiFunctionSelector' {
                 Open-PstTuiFunctionSelector
                 Should -Invoke -CommandName New-PstFunction -Exactly 1 -ModuleName MyPowerShellTemplates
             }
+
+            It 'Should not pass UseGenerator when Complexity is skipped' {
+                Open-PstTuiFunctionSelector
+                Should -Invoke -CommandName New-PstFunction -Exactly 1 -ModuleName MyPowerShellTemplates -ParameterFilter {
+                    $Verb -eq 'Get' -and
+                    $Noun -eq 'TestNoun' -and
+                    $UseGenerator -ne $true -and
+                    [string]::IsNullOrEmpty($Complexity)
+                }
+            }
+        }
+
+        # --------------------------------------------------------------------
+        # Complexity entered → generator path
+        # Read-Host sequence:
+        #   [0] main prompt → '1'
+        #   [1] Verb        → 'Get'
+        #   [2] Noun        → 'TestNoun'
+        #   [3] Complexity  → 'standard' (canonicalised to Standard)
+        #   [4] OutputPath  → ''
+        #   [5] after exec  → 'Q'
+        # --------------------------------------------------------------------
+        Context 'When user enters a Complexity value for New-PstFunction' {
+            BeforeEach {
+                Mock -CommandName Get-PstPublicFunction -ModuleName MyPowerShellTemplates -MockWith {
+                    return @([PSCustomObject]@{ Name = 'New-PstFunction'; Synopsis = 'Create a function' })
+                }
+                Mock -CommandName New-PstFunction -ModuleName MyPowerShellTemplates -MockWith {}
+
+                $script:prompts   = @('1', 'Get', 'TestNoun', 'standard', '', 'Q')
+                $script:promptIdx = 0
+                Mock -CommandName Read-Host -ModuleName MyPowerShellTemplates -MockWith {
+                    $val = $script:prompts[$script:promptIdx]
+                    $script:promptIdx++
+                    return $val
+                }
+            }
+
+            It 'Should invoke New-PstFunction with UseGenerator and the given Complexity' {
+                Open-PstTuiFunctionSelector
+                Should -Invoke -CommandName New-PstFunction -Exactly 1 -ModuleName MyPowerShellTemplates -ParameterFilter {
+                    $UseGenerator -eq $true -and
+                    $Complexity -eq 'Standard' -and
+                    $Verb -eq 'Get' -and
+                    $Noun -eq 'TestNoun'
+                }
+            }
+        }
+
+        # --------------------------------------------------------------------
+        # New-PstScript Complexity
+        #   [0] select '1'
+        #   [1] Name
+        #   [2] OutputPath skip
+        #   [3] Complexity Basic
+        #   [4] quit
+        # --------------------------------------------------------------------
+        Context 'When user enters a Complexity value for New-PstScript' {
+            BeforeEach {
+                Mock -CommandName Get-PstPublicFunction -ModuleName MyPowerShellTemplates -MockWith {
+                    return @([PSCustomObject]@{ Name = 'New-PstScript'; Synopsis = 'Create a script' })
+                }
+                Mock -CommandName New-PstScript -ModuleName MyPowerShellTemplates -MockWith {}
+
+                $script:prompts   = @('1', 'DataProcessor', '', 'Basic', 'Q')
+                $script:promptIdx = 0
+                Mock -CommandName Read-Host -ModuleName MyPowerShellTemplates -MockWith {
+                    $val = $script:prompts[$script:promptIdx]
+                    $script:promptIdx++
+                    return $val
+                }
+            }
+
+            It 'Should invoke New-PstScript with UseGenerator and the given Complexity' {
+                Open-PstTuiFunctionSelector
+                Should -Invoke -CommandName New-PstScript -Exactly 1 -ModuleName MyPowerShellTemplates -ParameterFilter {
+                    $UseGenerator -eq $true -and
+                    $Complexity -eq 'Basic' -and
+                    $Name -eq 'DataProcessor'
+                }
+            }
+        }
+
+        # --------------------------------------------------------------------
+        # New-PstModule Complexity
+        #   [0] select '1'
+        #   [1] Path
+        #   [2] Description skip
+        #   [3] Complexity Advanced
+        #   [4] quit
+        # --------------------------------------------------------------------
+        Context 'When user enters a Complexity value for New-PstModule' {
+            BeforeEach {
+                Mock -CommandName Get-PstPublicFunction -ModuleName MyPowerShellTemplates -MockWith {
+                    return @([PSCustomObject]@{ Name = 'New-PstModule'; Synopsis = 'Create a module' })
+                }
+                Mock -CommandName New-PstModule -ModuleName MyPowerShellTemplates -MockWith {}
+
+                $script:prompts   = @('1', './out/DemoModule', '', 'Advanced', 'Q')
+                $script:promptIdx = 0
+                Mock -CommandName Read-Host -ModuleName MyPowerShellTemplates -MockWith {
+                    $val = $script:prompts[$script:promptIdx]
+                    $script:promptIdx++
+                    return $val
+                }
+            }
+
+            It 'Should invoke New-PstModule with UseGenerator and the given Complexity' {
+                Open-PstTuiFunctionSelector
+                Should -Invoke -CommandName New-PstModule -Exactly 1 -ModuleName MyPowerShellTemplates -ParameterFilter {
+                    $UseGenerator -eq $true -and
+                    $Complexity -eq 'Advanced' -and
+                    $Path -eq './out/DemoModule'
+                }
+            }
+        }
+
+        # --------------------------------------------------------------------
+        # Invalid Complexity is warned and not passed through.
+        #   [0] select '1'
+        #   [1] Verb
+        #   [2] Noun
+        #   [3] Complexity 'Complex' (legacy ComplexityLevel — not valid here)
+        #   [4] Complexity 'Advanced' (accepted)
+        #   [5] OutputPath skip
+        #   [6] quit
+        # --------------------------------------------------------------------
+        Context 'When user enters an invalid Complexity value' {
+            BeforeEach {
+                Mock -CommandName Get-PstPublicFunction -ModuleName MyPowerShellTemplates -MockWith {
+                    return @([PSCustomObject]@{ Name = 'New-PstFunction'; Synopsis = 'Create a function' })
+                }
+                Mock -CommandName New-PstFunction -ModuleName MyPowerShellTemplates -MockWith {}
+                Mock -CommandName Write-Warning -ModuleName MyPowerShellTemplates -MockWith {}
+
+                $script:prompts   = @('1', 'Get', 'TestNoun', 'Complex', 'Advanced', '', 'Q')
+                $script:promptIdx = 0
+                Mock -CommandName Read-Host -ModuleName MyPowerShellTemplates -MockWith {
+                    $val = $script:prompts[$script:promptIdx]
+                    $script:promptIdx++
+                    return $val
+                }
+            }
+
+            It 'Should warn and not pass the invalid Complexity to New-PstFunction' {
+                Open-PstTuiFunctionSelector
+                Should -Invoke -CommandName Write-Warning -ModuleName MyPowerShellTemplates -Times 1 -ParameterFilter {
+                    $Message -like '*Complex*'
+                }
+                Should -Invoke -CommandName New-PstFunction -Exactly 0 -ModuleName MyPowerShellTemplates -ParameterFilter {
+                    $Complexity -eq 'Complex'
+                }
+                Should -Invoke -CommandName New-PstFunction -Exactly 1 -ModuleName MyPowerShellTemplates -ParameterFilter {
+                    $UseGenerator -eq $true -and
+                    $Complexity -eq 'Advanced'
+                }
+            }
         }
 
         # --------------------------------------------------------------------
@@ -251,6 +408,30 @@ Describe 'Open-PstTuiFunctionSelector' {
                 Open-PstTuiFunctionSelector
                 Should -Invoke -CommandName New-PstFunction -Exactly 0 -ModuleName MyPowerShellTemplates
             }
+        }
+    }
+}
+
+# ---------------------------------------------------------------------------
+# Open-PstGuiFunctionSelector — compatibility alias for the removed WPF selector
+# ---------------------------------------------------------------------------
+Describe 'Open-PstGuiFunctionSelector compatibility alias' {
+    It 'Should be an exported alias for Open-PstTuiFunctionSelector' {
+        $command = Get-Command -Name 'Open-PstGuiFunctionSelector' -ErrorAction Stop
+        $command.CommandType | Should -Be 'Alias'
+        $command.Definition | Should -Be 'Open-PstTuiFunctionSelector'
+    }
+
+    Context 'When the alias is called in automation mode' {
+        BeforeEach {
+            $Global:PstAutomationMode = $true
+        }
+        AfterEach {
+            $Global:PstAutomationMode = $false
+        }
+
+        It 'Should call through to the TUI' {
+            { Open-PstGuiFunctionSelector } | Should -Throw -ExpectedMessage '*Open-PstTuiFunctionSelector cannot run in automation/CI mode*'
         }
     }
 }

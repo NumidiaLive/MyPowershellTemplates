@@ -57,6 +57,11 @@ gh pr create --base main --head dev \
 
 Wait for all CI checks to go green, then merge.
 
+Pushes to `main` and `dev`, and pull requests into either branch, run the full CI
+matrix: Windows (PowerShell 5.1 and 7.x), Ubuntu, and macOS, plus the module build
+and PSScriptAnalyzer. The security scan runs only for pushes to `main` and for pull
+requests whose base is `main`.
+
 ### Step 3 — Bot tag is created automatically
 
 After merge, the `Tag Release From Manifest` workflow (`tag-from-manifest.yml`) runs on
@@ -68,11 +73,17 @@ After merge, the `Tag Release From Manifest` workflow (`tag-from-manifest.yml`) 
 
 ### Step 4 — Manually dispatch the publish workflow (always required)
 
-Confirm the bot tag exists first:
+A tag created by automation does not start the Gallery publish workflow. Dispatch it
+manually after confirming:
+
+1. The tag exists on origin (example: `v1.5.0`)
+2. CI checks on `main` are green
+3. `PSGALLERY_API_KEY` is present in repository secrets
 
 ```bash
 git fetch --tags
 git tag --list "v*" | sort -V | tail -3
+gh run list --branch main --limit 5
 ```
 
 Then dispatch:
@@ -83,7 +94,8 @@ gh workflow run "Release to PowerShell Gallery" \
   -f prerelease=false
 ```
 
-Monitor until all five stages complete:
+Monitor the run until `publish` and `github-release` both succeed. The workflow has five
+stages; all of them should complete:
 
 ```bash
 gh run list --workflow=release.yml --limit 5
@@ -132,8 +144,10 @@ The `release.yml` workflow runs five sequential jobs:
 ## Troubleshooting
 
 **Tag exists but publish workflow did not run**
-Expected behaviour — bot-pushed tags never trigger `on: push: tags:`. Always use manual
-dispatch (Step 4).
+Symptom: a `vX.Y.Z` tag exists, but no new "Release to PowerShell Gallery" run appears.
+Expected behaviour — a tag pushed by automation does not fire downstream `on: push: tags:`
+workflows. Dispatch the workflow manually (Step 4), confirm the run finished, then verify
+the package version on the PowerShell Gallery.
 
 **`Resource not accessible by integration` on merge**
 The `github-actions[bot]` token cannot push tags when branch protection requires a human
