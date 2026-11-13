@@ -39,6 +39,7 @@ InModuleScope 'MyPowerShellTemplates' {
                 $names | Should -Not -Contain 'Open-PstGuiFunctionSelector'
                 $names | Should -Not -Contain 'Get-PstAutomationMode'
                 $names | Should -Not -Contain 'Set-PstAutomationMode'
+                $names | Should -Not -Contain 'New-PstModuleManifest'
             }
 
             It 'Should include the core template functions' {
@@ -56,6 +57,27 @@ InModuleScope 'MyPowerShellTemplates' {
                     $result[$i].Name | Should -Be $sorted[$i].Name
                 }
             }
+        }
+    }
+
+    Describe 'TUI parameter prompts' -Tag 'Unit' {
+        It 'Should prompt only for parameters the real command defines' {
+            $map = Get-PstTuiParameterMap
+            $map.Keys.Count | Should -BeGreaterThan 0
+
+            foreach ($functionName in @($map.Keys)) {
+                $command = Get-Command -Name $functionName -ErrorAction Stop
+                foreach ($paramDef in @($map[$functionName])) {
+                    $command.Parameters.ContainsKey($paramDef.Name) | Should -BeTrue
+                }
+            }
+        }
+
+        It 'Should not offer New-PstModuleManifest in the menu' {
+            $names = @(Get-PstPublicFunction).Name
+            $names | Should -Not -Contain 'New-PstModuleManifest'
+            $map = Get-PstTuiParameterMap
+            @($map.Keys) | Should -Not -Contain 'New-PstModuleManifest'
         }
     }
 
@@ -190,7 +212,7 @@ Describe 'Open-PstTuiFunctionSelector' {
         #   [1] Verb        → 'Get'      (mandatory)
         #   [2] Noun        → 'TestNoun' (mandatory)
         #   [3] Complexity  → ''         (optional, skip)
-        #   [4] OutputPath  → ''         (optional, skip)
+        #   [4] Synopsis    → ''         (optional, skip)
         #   [5] after exec  → 'Q'        (quit)
         # --------------------------------------------------------------------
         Context 'When user selects a function and supplies required params' {
@@ -236,7 +258,7 @@ Describe 'Open-PstTuiFunctionSelector' {
         #   [1] Verb        → 'Get'
         #   [2] Noun        → 'TestNoun'
         #   [3] Complexity  → 'standard' (canonicalised to Standard)
-        #   [4] OutputPath  → ''
+        #   [4] Synopsis    → ''
         #   [5] after exec  → 'Q'
         # --------------------------------------------------------------------
         Context 'When user enters a Complexity value for New-PstFunction' {
@@ -270,8 +292,8 @@ Describe 'Open-PstTuiFunctionSelector' {
         # New-PstScript Complexity
         #   [0] select '1'
         #   [1] Name
-        #   [2] OutputPath skip
-        #   [3] Complexity Basic
+        #   [2] Complexity Basic
+        #   [3] Synopsis skip
         #   [4] quit
         # --------------------------------------------------------------------
         Context 'When user enters a Complexity value for New-PstScript' {
@@ -281,7 +303,7 @@ Describe 'Open-PstTuiFunctionSelector' {
                 }
                 Mock -CommandName New-PstScript -ModuleName MyPowerShellTemplates -MockWith {}
 
-                $script:prompts   = @('1', 'DataProcessor', '', 'Basic', 'Q')
+                $script:prompts   = @('1', 'DataProcessor', 'Basic', '', 'Q')
                 $script:promptIdx = 0
                 Mock -CommandName Read-Host -ModuleName MyPowerShellTemplates -MockWith {
                     $val = $script:prompts[$script:promptIdx]
@@ -304,9 +326,8 @@ Describe 'Open-PstTuiFunctionSelector' {
         # New-PstModule Complexity
         #   [0] select '1'
         #   [1] Path
-        #   [2] Description skip
-        #   [3] Complexity Advanced
-        #   [4] quit
+        #   [2] Complexity Advanced
+        #   [3] quit
         # --------------------------------------------------------------------
         Context 'When user enters a Complexity value for New-PstModule' {
             BeforeEach {
@@ -315,7 +336,7 @@ Describe 'Open-PstTuiFunctionSelector' {
                 }
                 Mock -CommandName New-PstModule -ModuleName MyPowerShellTemplates -MockWith {}
 
-                $script:prompts   = @('1', './out/DemoModule', '', 'Advanced', 'Q')
+                $script:prompts   = @('1', './out/DemoModule', 'Advanced', 'Q')
                 $script:promptIdx = 0
                 Mock -CommandName Read-Host -ModuleName MyPowerShellTemplates -MockWith {
                     $val = $script:prompts[$script:promptIdx]
@@ -341,7 +362,7 @@ Describe 'Open-PstTuiFunctionSelector' {
         #   [2] Noun
         #   [3] Complexity 'Complex' (legacy ComplexityLevel — not valid here)
         #   [4] Complexity 'Advanced' (accepted)
-        #   [5] OutputPath skip
+        #   [5] Synopsis skip
         #   [6] quit
         # --------------------------------------------------------------------
         Context 'When user enters an invalid Complexity value' {
