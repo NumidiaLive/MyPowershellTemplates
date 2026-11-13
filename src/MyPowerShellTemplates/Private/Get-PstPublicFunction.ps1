@@ -34,12 +34,14 @@ function Get-PstPublicFunction {
     begin {
         Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
 
-        # Functions excluded from the TUI menu (selector itself and mode helpers)
+        # Selector, mode helpers, and New-PstModuleManifest. The manifest command's
+        # defaults rewrite this module's own .psm1 and .psd1, so it is not a menu item.
         $excludedFunctions = @(
             'Open-PstTuiFunctionSelector',
             'Open-PstGuiFunctionSelector',
             'Get-PstAutomationMode',
-            'Set-PstAutomationMode'
+            'Set-PstAutomationMode',
+            'New-PstModuleManifest'
         )
     }
 

@@ -86,10 +86,13 @@ git tag --list "v*" | sort -V | tail -3
 gh run list --branch main --limit 5
 ```
 
-Then dispatch:
+Then dispatch from `main`. The `version` input must exactly match `ModuleVersion`
+in `src/MyPowerShellTemplates/MyPowerShellTemplates.psd1`. A tag release is rejected
+unless the tagged commit is contained in `main`. A `workflow_dispatch` run is
+rejected unless its ref is `refs/heads/main`.
 
 ```bash
-gh workflow run "Release to PowerShell Gallery" \
+gh workflow run "Release to PowerShell Gallery" --ref main \
   -f version=1.5.0 \
   -f prerelease=false
 ```
@@ -119,9 +122,9 @@ Also check the GitHub Release was created: https://github.com/NumidiaLive/MyPowe
 ## Pre-release Versions
 
 ```bash
-# Pre-release flag tells the workflow not to mark it as Latest on PSGallery/GitHub
-gh workflow run "Release to PowerShell Gallery" \
-  -f version=2.0.0-beta1 \
+# version must equal manifest ModuleVersion. prerelease marks the GitHub Release.
+gh workflow run "Release to PowerShell Gallery" --ref main \
+  -f version=1.5.0 \
   -f prerelease=true
 ```
 
@@ -195,8 +198,9 @@ git push origin dev
 gh pr create --base main --head dev --title "release: vX.Y.Z"
 # (merge when CI is green)
 
-# 3. Wait ~1 min for bot tag, then dispatch publish
-gh workflow run "Release to PowerShell Gallery" -f version=X.Y.Z -f prerelease=false
+# 3. Wait ~1 min for bot tag, then dispatch publish from main.
+#    version must equal manifest ModuleVersion.
+gh workflow run "Release to PowerShell Gallery" --ref main -f version=X.Y.Z -f prerelease=false
 
 # 4. Watch the run
 gh run list --workflow=release.yml --limit 3

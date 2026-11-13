@@ -12,6 +12,8 @@ function Open-PstTuiFunctionSelector {
         Basic, Standard, or Advanced runs that command with -UseGenerator and
         -Complexity. Press Enter at the Complexity prompt to keep template mode.
         An invalid Complexity value is rejected and the prompt is shown again.
+        Prompts are limited to parameters those commands actually define.
+        New-PstModuleManifest is not offered; its defaults rewrite the module's own files.
 
         Runs on all platforms (Windows, Linux, macOS) without any GUI dependency.
         Cannot be used in automation/CI mode - use individual functions directly instead.
@@ -51,49 +53,8 @@ function Open-PstTuiFunctionSelector {
 
         $availableFunctions = @(Get-PstPublicFunction)
 
-        # Inline parameter map - defines prompts and mandatory flags per function
-        $parameterMap = @{
-            'New-PstFunction'        = @(
-                [PSCustomObject]@{ Name = 'Verb';        Prompt = 'Verb (e.g. Get, Set, New)';                    Mandatory = $true  }
-                [PSCustomObject]@{ Name = 'Noun';        Prompt = 'Noun (e.g. UserData)';                         Mandatory = $true  }
-                [PSCustomObject]@{
-                    Name        = 'Complexity'
-                    Prompt      = 'Complexity [Basic|Standard|Advanced] (Enter to skip; uses generator)'
-                    Mandatory   = $false
-                    ValidateSet = @('Basic', 'Standard', 'Advanced')
-                    PassSwitch  = 'UseGenerator'
-                }
-                [PSCustomObject]@{ Name = 'OutputPath';  Prompt = 'OutputPath (Enter to skip)';                   Mandatory = $false }
-            )
-            'New-PstModule'          = @(
-                [PSCustomObject]@{ Name = 'Path';        Prompt = 'Module output path (required)';               Mandatory = $true  }
-                [PSCustomObject]@{ Name = 'Description'; Prompt = 'Module description (Enter to skip)';          Mandatory = $false }
-                [PSCustomObject]@{
-                    Name        = 'Complexity'
-                    Prompt      = 'Complexity [Basic|Standard|Advanced] (Enter to skip; uses generator)'
-                    Mandatory   = $false
-                    ValidateSet = @('Basic', 'Standard', 'Advanced')
-                    PassSwitch  = 'UseGenerator'
-                }
-            )
-            'New-PstModuleManifest'  = @(
-                [PSCustomObject]@{ Name = 'ModuleName';  Prompt = 'Module name (required)';                       Mandatory = $true  }
-                [PSCustomObject]@{ Name = 'Author';      Prompt = 'Author (Enter to skip)';                       Mandatory = $false }
-                [PSCustomObject]@{ Name = 'Description'; Prompt = 'Description (Enter to skip)';                  Mandatory = $false }
-                [PSCustomObject]@{ Name = 'OutputPath';  Prompt = 'OutputPath (Enter to skip)';                   Mandatory = $false }
-            )
-            'New-PstScript'          = @(
-                [PSCustomObject]@{ Name = 'Name';        Prompt = 'Script name (required)';                       Mandatory = $true  }
-                [PSCustomObject]@{ Name = 'OutputPath';  Prompt = 'OutputPath (Enter to skip)';                   Mandatory = $false }
-                [PSCustomObject]@{
-                    Name        = 'Complexity'
-                    Prompt      = 'Complexity [Basic|Standard|Advanced] (Enter to skip; uses generator)'
-                    Mandatory   = $false
-                    ValidateSet = @('Basic', 'Standard', 'Advanced')
-                    PassSwitch  = 'UseGenerator'
-                }
-            )
-        }
+        # Prompts are real parameters of each command. See Get-PstTuiParameterMap.
+        $parameterMap = Get-PstTuiParameterMap
     }
 
     process {
