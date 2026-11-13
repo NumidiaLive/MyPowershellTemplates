@@ -57,6 +57,11 @@ gh pr create --base main --head dev \
 
 Wait for all CI checks to go green, then merge.
 
+Pushes to `main` and `dev`, and pull requests into either branch, run the full CI
+matrix: Windows (PowerShell 5.1 and 7.x), Ubuntu, and macOS, plus the module build
+and PSScriptAnalyzer. The security scan runs only for pushes to `main` and for pull
+requests whose base is `main`.
+
 ### Step 3 — Bot tag is created automatically
 
 After merge, the `Tag Release From Manifest` workflow (`tag-from-manifest.yml`) runs on

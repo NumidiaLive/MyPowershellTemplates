@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/LINUX-SETUP.md`: replaced WPF limitation note with confirmation that TUI works in any interactive terminal on Linux
 - `docs/README.md`, `docs/TESTING-GUIDE.md`: updated function references from GUI to TUI
 - TUI Complexity prompts on `New-PstFunction`, `New-PstScript`, and `New-PstModule` accept `Basic`, `Standard`, or `Advanced`. A value is applied with `-UseGenerator` and `-Complexity`. Pressing Enter keeps template mode.
+- CI runs the full test matrix on pull requests into `dev` as well as `main` (Windows PowerShell 5.1 and 7.x, Ubuntu, and macOS). The security scan stays limited to `main`.
 
 ### Fixed
 - TUI Complexity choices are applied. Template mode ignores `-Complexity` and uses `-ComplexityLevel`, so the selector now switches to the generator when a Complexity value is entered.
