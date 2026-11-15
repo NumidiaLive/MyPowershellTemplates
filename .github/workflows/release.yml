@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to release (e.g., 1.0.0)'
+        description: 'Version to release; must match manifest ModuleVersion (e.g. 1.5.0)'
         required: true
         type: string
       prerelease:
@@ -16,6 +16,9 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+
 env:
   POWERSHELL_TELEMETRY_OPTOUT: 1
 
@@ -23,29 +26,49 @@ jobs:
   validate:
     name: Validate Release Requirements
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
       version: ${{ steps.get-version.outputs.version }}
       tag: ${{ steps.get-version.outputs.tag }}
       is-prerelease: ${{ steps.get-version.outputs.is-prerelease }}
-    
+
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
-      
+      with:
+        fetch-depth: 0
+
     - name: Get version from tag or input
       id: get-version
       shell: pwsh
+      env:
+        INPUT_VERSION: ${{ github.event.inputs.version }}
+        INPUT_PRERELEASE: ${{ github.event.inputs.prerelease }}
       run: |
-        if ("${{ github.event_name }}" -eq "push") {
-          # Extract version from tag (remove 'v' prefix)
-          $version = "${{ github.ref_name }}" -replace '^v', ''
-          $tag = "${{ github.ref_name }}"
-          $isPrerelease = $version -match '-'
-        } else {
-          # Use manual input
-          $version = "${{ github.event.inputs.version }}"
+        if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+          if ($env:GITHUB_REF -ne 'refs/heads/main') {
+            throw "workflow_dispatch releases must run from refs/heads/main. Current ref is '$($env:GITHUB_REF)'."
+          }
+          $version = $env:INPUT_VERSION
           $tag = "v$version"
-          $isPrerelease = "${{ github.event.inputs.prerelease }}" -eq "true"
+          $isPrerelease = "$($env:INPUT_PRERELEASE)" -eq 'true'
+        }
+        elseif ($env:GITHUB_EVENT_NAME -eq 'push') {
+          $version = $env:GITHUB_REF_NAME -replace '^v', ''
+          $tag = $env:GITHUB_REF_NAME
+          $isPrerelease = $version -match '-'
+          git fetch origin main
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to fetch origin/main."
+          }
+          git merge-base --is-ancestor $env:GITHUB_SHA origin/main
+          if ($LASTEXITCODE -ne 0) {
+            throw "Tag '$tag' ($($env:GITHUB_SHA)) is not contained in main."
+          }
+        }
+        else {
+          throw "Unsupported event: $($env:GITHUB_EVENT_NAME)"
         }
         
         # Validate version format
@@ -53,6 +76,12 @@ jobs:
           throw "Invalid version format: $version. Expected format: X.Y.Z or X.Y.Z-prerelease"
         }
         
+        $manifestPath = './src/MyPowerShellTemplates/MyPowerShellTemplates.psd1'
+        $manifest = Import-PowerShellDataFile -Path $manifestPath
+        if ([string]$manifest.ModuleVersion -ne [string]$version) {
+          throw "Release version '$version' does not match manifest ModuleVersion '$($manifest.ModuleVersion)'."
+        }
+
         Write-Output "version=$version" >> $env:GITHUB_OUTPUT
         Write-Output "tag=$tag" >> $env:GITHUB_OUTPUT
         Write-Output "is-prerelease=$($isPrerelease.ToString().ToLower())" >> $env:GITHUB_OUTPUT
@@ -126,39 +155,35 @@ jobs:
     name: Build Release Package
     needs: validate
     runs-on: ubuntu-latest
-    
+    permissions:
+      contents: read
+      actions: write
+
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
-      
-    - name: Update module version
+
+    - name: Keep authored release notes
       shell: pwsh
+      env:
+        RELEASE_VERSION: ${{ needs.validate.outputs.version }}
       run: |
-        $version = "${{ needs.validate.outputs.version }}"
+        $version = $env:RELEASE_VERSION
         $manifestPath = './src/MyPowerShellTemplates/MyPowerShellTemplates.psd1'
-        
-        Write-Host "Updating module version to: $version"
-        
-        # Read the manifest
-        $manifestContent = Get-Content -Path $manifestPath -Raw
-        
-        # Update the ModuleVersion
-        $manifestContent = $manifestContent -replace "ModuleVersion\s*=\s*'[^']*'", "ModuleVersion     = '$version'"
-        
-        # Update ReleaseNotes with current date
-        $releaseDate = (Get-Date).ToString('yyyy-MM-dd')
-        $versionHeader = "## v$version ($releaseDate)"
-        
-        if ($manifestContent -match "ReleaseNotes = @'([^'@]*).*?'@") {
-          $currentNotes = $Matches[1].Trim()
-          $newNotes = $versionHeader + "`n- Release via GitHub Actions`n`n" + $currentNotes
-          $manifestContent = $manifestContent -replace "(ReleaseNotes = @')([^'@]*)(.*?'@)", "`$1`n$newNotes`n`$3"
+        $manifest = Import-PowerShellDataFile -Path $manifestPath
+
+        if ([string]$manifest.ModuleVersion -ne [string]$version) {
+          throw "Manifest ModuleVersion '$($manifest.ModuleVersion)' does not match release version '$version'."
         }
-        
-        # Write back the updated manifest
-        Set-Content -Path $manifestPath -Value $manifestContent -Encoding UTF8
-        
-        Write-Host "✅ Module version updated successfully"
+
+        $notes = [string]$manifest.PrivateData.PSData.ReleaseNotes
+        $versionPattern = [regex]::Escape($version)
+        if ($notes -match "(?m)^##\s+v?$versionPattern\b") {
+          Write-Host "Manifest ReleaseNotes already document $version. Leaving the authored notes unchanged."
+        }
+        else {
+          Write-Host "Manifest ReleaseNotes have no $version section. Leaving the authored notes unchanged."
+        }
 
     - name: Create build directory
       shell: pwsh
@@ -202,6 +227,9 @@ jobs:
     needs: [validate, build]
     runs-on: ubuntu-latest
     environment: production  # Requires environment approval
+    permissions:
+      contents: read
+      actions: read
     
     steps:
     - name: Download build artifact
@@ -214,18 +242,19 @@ jobs:
       shell: pwsh
       env:
         PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
+        RELEASE_VERSION: ${{ needs.validate.outputs.version }}
       run: |
         if (-not $env:PSGALLERY_API_KEY) {
           throw "PSGALLERY_API_KEY secret is not set. Please configure it in repository settings."
         }
         
         try {
-          Write-Host "Publishing MyPowerShellTemplates v${{ needs.validate.outputs.version }} to PowerShell Gallery..."
+          Write-Host "Publishing MyPowerShellTemplates v$($env:RELEASE_VERSION) to PowerShell Gallery..."
           
           Publish-Module -Path './MyPowerShellTemplates' -NuGetApiKey $env:PSGALLERY_API_KEY -Verbose
           
           Write-Host "✅ Successfully published to PowerShell Gallery!"
-          Write-Host "Module URL: https://www.powershellgallery.com/packages/MyPowerShellTemplates/${{ needs.validate.outputs.version }}"
+          Write-Host "Module URL: https://www.powershellgallery.com/packages/MyPowerShellTemplates/$($env:RELEASE_VERSION)"
         } catch {
           Write-Error "Failed to publish to PowerShell Gallery: $_"
           throw
@@ -237,6 +266,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     
     steps:
     - name: Checkout repository
@@ -250,39 +280,60 @@ jobs:
 
     - name: Create release archive
       shell: pwsh
+      env:
+        RELEASE_VERSION: ${{ needs.validate.outputs.version }}
       run: |
-        Compress-Archive -Path './release-files/*' -DestinationPath "./MyPowerShellTemplates-${{ needs.validate.outputs.version }}.zip"
+        Compress-Archive -Path './release-files/*' -DestinationPath "./MyPowerShellTemplates-$($env:RELEASE_VERSION).zip"
         Write-Host "✅ Release archive created"
 
     - name: Extract release notes
       id: release-notes
       shell: pwsh
+      env:
+        RELEASE_VERSION: ${{ needs.validate.outputs.version }}
       run: |
-        $manifestPath = './release-files/MyPowerShellTemplates.psd1'
-        $manifest = Import-PowerShellDataFile -Path $manifestPath
-        $releaseNotes = $manifest.PrivateData.PSData.ReleaseNotes
-        
-        # Extract only the current version's notes (first section)
-        if ($releaseNotes -match '(?s)^(.*?)(?=\n## |\n$|$)') {
-          $currentNotes = $Matches[1].Trim()
-        } else {
-          $currentNotes = $releaseNotes
+        $version = $env:RELEASE_VERSION
+        $versionPattern = [regex]::Escape($version)
+        $notes = $null
+
+        $changelogPath = './CHANGELOG.md'
+        if (Test-Path -Path $changelogPath) {
+          $changelog = Get-Content -Path $changelogPath -Raw
+          $changelogPattern = "(?ms)^## \[$versionPattern\][^\r\n]*\r?\n(.*?)(?=^## \[|\z)"
+          if ($changelog -match $changelogPattern) {
+            $body = $Matches[1].Trim()
+            $notes = "## [$version]`r`n`r`n$body"
+          }
         }
-        
-        # Write to output file for GitHub Actions
-        $notesFile = "./release-notes.md"
-        Set-Content -Path $notesFile -Value $currentNotes
-        
-        Write-Host "Release notes extracted to: $notesFile"
+
+        if ([string]::IsNullOrWhiteSpace($notes)) {
+          $manifest = Import-PowerShellDataFile -Path './release-files/MyPowerShellTemplates.psd1'
+          $releaseNotes = [string]$manifest.PrivateData.PSData.ReleaseNotes
+          $manifestPattern = "(?ms)^##\s+v?$versionPattern\b[^\r\n]*\r?\n(.*?)(?=^##\s|\z)"
+          if ($releaseNotes -match $manifestPattern) {
+            $notes = $Matches[0].Trim()
+          }
+        }
+
+        if ([string]::IsNullOrWhiteSpace($notes)) {
+          throw "No authored release notes for $version in CHANGELOG.md or the module manifest."
+        }
+
+        Set-Content -Path './release-notes.md' -Value $notes -Encoding utf8
+        Write-Host "Authored release notes:"
+        Write-Host $notes
 
     - name: Create GitHub Release with Asset
       shell: pwsh
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+        RELEASE_TAG: ${{ needs.validate.outputs.tag }}
+        RELEASE_IS_PRERELEASE: ${{ needs.validate.outputs.is-prerelease }}
       run: |
-        $version = "${{ needs.validate.outputs.version }}"
-        $tag = "${{ needs.validate.outputs.tag }}"
-        $isPrerelease = "${{ needs.validate.outputs.is-prerelease }}" -eq "true"
+        $version = $env:RELEASE_VERSION
+        $tag = $env:RELEASE_TAG
+        $isPrerelease = $env:RELEASE_IS_PRERELEASE -eq 'true'
         
         Write-Host "Creating GitHub release for $tag..."
         
@@ -313,24 +364,29 @@ jobs:
     name: Post-Release Notifications
     needs: [validate, build, publish, github-release]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     if: always()
     
     steps:
     - name: Notify success
       if: needs.publish.result == 'success' && needs.github-release.result == 'success'
       shell: pwsh
+      env:
+        RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+        RELEASE_TAG: ${{ needs.validate.outputs.tag }}
       run: |
         Write-Host "🎉 RELEASE SUCCESSFUL! 🎉"
         Write-Host ""
-        Write-Host "MyPowerShellTemplates v${{ needs.validate.outputs.version }} has been successfully:"
+        Write-Host "MyPowerShellTemplates v$($env:RELEASE_VERSION) has been successfully:"
         Write-Host "✅ Published to PowerShell Gallery"
         Write-Host "✅ Released on GitHub"
         Write-Host ""
         Write-Host "Users can now install with:"
         Write-Host "  Install-Module -Name MyPowerShellTemplates"
         Write-Host ""
-        Write-Host "PowerShell Gallery: https://www.powershellgallery.com/packages/MyPowerShellTemplates/${{ needs.validate.outputs.version }}"
-        Write-Host "GitHub Release: https://github.com/NumidiaLive/MyPowershellTemplates/releases/tag/${{ needs.validate.outputs.tag }}"
+        Write-Host "PowerShell Gallery: https://www.powershellgallery.com/packages/MyPowerShellTemplates/$($env:RELEASE_VERSION)"
+        Write-Host "GitHub Release: https://github.com/NumidiaLive/MyPowershellTemplates/releases/tag/$($env:RELEASE_TAG)"
 
     - name: Notify failure
       if: failure()

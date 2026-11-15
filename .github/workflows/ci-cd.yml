@@ -4,8 +4,11 @@ on:
   push:
     branches: [ main, dev ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, dev ]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 env:
   POWERSHELL_TELEMETRY_OPTOUT: 1
@@ -16,7 +19,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
-      issues: read
+      actions: write
       checks: write
       pull-requests: write
     strategy:
@@ -240,7 +243,7 @@ jobs:
         retention-days: 30
         
     - name: Publish test results
-      uses: dorny/test-reporter@v1
+      uses: dorny/test-reporter@3eeb9fc888e82e8be2fb356bbeec2750231672bc # v1
       if: always() && (github.event_name == 'push' || github.event_name == 'pull_request')
       with:
         name: Test Results (${{ matrix.os }} - PS${{ matrix.psversion }})
@@ -252,6 +255,9 @@ jobs:
     name: Build Module
     runs-on: windows-latest
     needs: test
+    permissions:
+      contents: read
+      actions: write
     
     steps:
     - name: Checkout repository
@@ -272,6 +278,8 @@ jobs:
   security-scan:
     name: Security Scan
     runs-on: windows-latest
+    permissions:
+      contents: read
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.base_ref == 'main')
     
     steps:

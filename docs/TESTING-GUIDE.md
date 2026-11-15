@@ -222,7 +222,7 @@ Describe "Module Integration Tests" {
                 'New-PstFunction',
                 'New-PstModule', 
                 'New-PstScript',
-                'Open-PstGuiFunctionSelector'
+                'Open-PstTuiFunctionSelector'
             )
             
             foreach ($function in $expectedFunctions) {

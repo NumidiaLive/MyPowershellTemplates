@@ -9,7 +9,7 @@
     # Script module or binary module file associated with this manifest.
     RootModule        = 'MyPowerShellTemplates.psm1'
     # Version number of this module.
-    ModuleVersion     = '1.4.1'
+    ModuleVersion     = '1.5.0'
     # Supported PSEditions
     # CompatiblePSEditions = @()
     # ID used to uniquely identify this module
@@ -48,13 +48,13 @@
     # NestedModules = @()
     # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
     FunctionsToExport = 'New-PstFunction', 'New-PstModule', 'New-PstModuleManifest',
-    'New-PstScript', 'Open-PstGuiFunctionSelector', 'Set-PstAutomationMode', 'Get-PstAutomationMode'
+    'New-PstScript', 'Open-PstTuiFunctionSelector', 'Set-PstAutomationMode', 'Get-PstAutomationMode'
     # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.
     CmdletsToExport   = @()
     # Variables to export from this module
     # VariablesToExport = @()
     # Aliases to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no aliases to export.
-    AliasesToExport   = @()
+    AliasesToExport   = @('Open-PstGuiFunctionSelector')
     # DSC resources to export from this module
     # DscResourcesToExport = @()
     # List of all modules packaged with this module
@@ -74,6 +74,14 @@
             IconUri     = 'https://raw.githubusercontent.com/NumidiaLive/MyPowershellTemplates/main/docs/icon.png'
             # ReleaseNotes of this module
             ReleaseNotes = @'
+## v1.5.0 (2026-11-12)
+- Cross-platform console TUI (`Open-PstTuiFunctionSelector`) replaces the WPF/XAML function selector on Windows, Linux, and macOS
+- Compatibility alias `Open-PstGuiFunctionSelector` launches the TUI
+- `Get-PstPublicFunction` lists template functions and their synopses for the menu
+- TUI Complexity (`Basic`, `Standard`, `Advanced`) on New-PstFunction, New-PstScript, and New-PstModule uses the generator (`-UseGenerator -Complexity`). Press Enter to keep template mode. Invalid values are rejected and re-prompted.
+- Removed the orphaned WPF selector layout
+- Documentation updated for the TUI, including Linux terminal use
+
 ## v1.4.1 (2026-04-09)
 - Cross-platform hardening across tests, docs, and templates
 - Added Linux setup and version-control flow documentation
@@ -104,7 +112,7 @@
 - Comprehensive test coverage with Pester 5.x
 - PSScriptAnalyzer compliance
 - Template-based code generation for functions, modules, and scripts
-- GUI function selector with XAML interface
+- TUI function selector (cross-platform console menu, replaces WPF/XAML)
 - Automation mode detection for CI/CD environments
 
 ## Features
@@ -112,7 +120,7 @@
 - New-PstModule: Scaffold complete PowerShell modules
 - New-PstScript: Create PowerShell scripts with complexity levels
 - New-PstModuleManifest: Generate module manifests
-- Open-PstGuiFunctionSelector: Interactive template selection GUI
+- Open-PstTuiFunctionSelector: Interactive template selection TUI (console, cross-platform)
 - Get/Set-PstAutomationMode: Automation environment detection
 
 ## Requirements

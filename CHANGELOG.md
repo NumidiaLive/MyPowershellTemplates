@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-11-12
+
+### Added
+- `Open-PstTuiFunctionSelector` — cross-platform interactive console TUI for selecting and running template functions (replaces incomplete `Open-PstGuiFunctionSelector`)
+- Compatibility alias `Open-PstGuiFunctionSelector` is exported through `AliasesToExport` and invokes `Open-PstTuiFunctionSelector`
+- `tests/Unit/Open-PstTuiFunctionSelector.Tests.ps1` — Pester unit tests covering the automation-mode guard, empty function list, quit handling, invalid input, valid selection, mandatory-param validation, Complexity/generator behaviour, and the compatibility alias
+
+### Changed
+- `Open-PstGuiFunctionSelector` renamed to `Open-PstTuiFunctionSelector`; WPF/XAML dependency removed entirely — works on Windows, Linux, and macOS with no GUI stack
+- `Get-PstPublicFunction` fully rewritten: now scans the Public directory, reads comment-based help synopsis, and returns sorted `PSCustomObject[]` (was a non-functional stub)
+- Module manifest `FunctionsToExport` updated from `Open-PstGuiFunctionSelector` → `Open-PstTuiFunctionSelector`
+- `docs/LINUX-SETUP.md`: replaced WPF limitation note with confirmation that TUI works in any interactive terminal on Linux
+- `docs/README.md`, `docs/TESTING-GUIDE.md`: updated function references from GUI to TUI
+- TUI Complexity prompts on `New-PstFunction`, `New-PstScript`, and `New-PstModule` accept `Basic`, `Standard`, or `Advanced`. A value is applied with `-UseGenerator` and `-Complexity`. Pressing Enter keeps template mode.
+- CI runs the full test matrix on pull requests into `dev` as well as `main` (Windows PowerShell 5.1 and 7.x, Ubuntu, and macOS). The security scan stays limited to `main`.
+- TUI prompts only for parameters the selected command defines (`Synopsis` on functions and scripts; `OutputPath` and `Description` prompts removed). `New-PstModuleManifest` is excluded from the menu so a default run cannot rewrite this module's own files.
+- Release workflow keeps authored release notes, requires the tag or dispatched version to match manifest `ModuleVersion`, and runs only from `main`. Workflow token permissions are limited to what each job needs.
+
+### Fixed
+- TUI Complexity choices are applied. Template mode ignores `-Complexity` and uses `-ComplexityLevel`, so the selector now switches to the generator when a Complexity value is entered.
+- Invalid Complexity input is rejected with a warning and the prompt is shown again, instead of being passed through to the cmdlet.
+
+### Removed
+- Orphaned WPF layout `src/MyPowerShellTemplates/Resources/XAML/PstFunctionSelector.xaml` (the selector no longer loads XAML)
+
 ## [1.4.1] - 2026-04-09
 
 ### Added

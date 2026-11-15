@@ -33,8 +33,15 @@ Describe "New-PstModule" {
             return @{ Value = $script:MockSamples }
         }
         
-        # Mock Test-Path for the zip file
+        # Mock Test-Path for the zip file. Pester 6 throws when a filtered mock does not
+        # match and no default mock exists; Pester 5 called the real command. Keep every
+        # other path (destination existence checks) on the real filesystem.
         Mock Test-Path -ParameterFilter { $Path -eq $script:MockSamples["Module.zip"] } -MockWith { $true }
+        Mock Test-Path -MockWith {
+            # Invoke the cmdlet by CommandInfo so this default mock does not call itself.
+            $command = Get-Command -Name Test-Path -CommandType Cmdlet
+            & $command @PesterBoundParameters
+        }
         
         # Mock Expand-Archive
         Mock Expand-Archive -MockWith {

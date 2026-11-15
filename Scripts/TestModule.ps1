@@ -83,7 +83,7 @@ process {
 
         # New-PstModule "D:\Dev\MyPowerShellModulle"
 
-        Open-PstGuiFunctionSelector
+        Open-PstTuiFunctionSelector
 
         Write-Output "Success $($MyInvocation.MyCommand.Name) at '$(Get-Date)'"
     } catch {
