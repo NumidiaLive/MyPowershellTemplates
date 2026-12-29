@@ -138,6 +138,22 @@ Describe 'How to scaffold a TUI script with New-PstTuiScript' -Tag 'E2E' {
 
             & $spinner -Index 0 | Should -Not -BeNullOrEmpty
             & $spinner -Index 1 | Should -Not -BeNullOrEmpty
+
+            $spinLine = Get-Command -Name ("Format-{0}SpinnerLine" -f $prefix) -ErrorAction Stop
+            $formatted = & $spinLine -Index 0 -Label 'Working...'
+            $formatted | Should -Match 'Working\.\.\.'
+            $formatted | Should -Not -Match '[\r\n]'
+        }
+
+        It 'Should animate the spinner in place instead of writing a new line each frame' {
+            New-PstTuiScript -Name $ScriptName -Path $TestDrive -Template $Template -PSVersion $PSVersion -Force
+            $path = Join-Path $TestDrive ($ScriptName + '.ps1')
+            $source = Get-Content -Path $path -Raw
+            $source | Should -Match 'Format-.*SpinnerLine'
+            $source | Should -Match 'Write-Host \("`r"'
+            $source | Should -Match '-NoNewline'
+            $source | Should -Not -Match 'Write-Host \(''{0} \{1\}'' -f \$spin, \$bar\)'
+            $source | Should -Not -Match '\$spin = Get-.*SpinnerFrame'
         }
 
         It 'Should print a clear message when the generated script is started without a console' -Skip:($PSVersion -eq '7' -and $PSVersionTable.PSVersion.Major -lt 7) {

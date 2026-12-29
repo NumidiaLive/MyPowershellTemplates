@@ -78,6 +78,21 @@ InModuleScope 'MyPowerShellTemplates' {
             Get-PstTuiSpinnerFrame -Index 1 -Style Circle | Should -Be ([string][char]0x25D3)
             Get-PstTuiSpinnerFrame -Index 0 -Style Braille | Should -Be ([string][char]0x280B)
         }
+
+        It 'Should format a spinner line as a single line with cycling frames' {
+            $first = Format-PstTuiSpinnerLine -Index 0 -Style Classic -Label 'Working...'
+            $second = Format-PstTuiSpinnerLine -Index 1 -Style Classic -Label 'Working...'
+            $wrap = Format-PstTuiSpinnerLine -Index 4 -Style Classic -Label 'Working...'
+            $first | Should -Be '|  Working...'
+            $second | Should -Be '/  Working...'
+            $wrap | Should -Be '|  Working...'
+            $first | Should -Not -Match '[\r\n]'
+            $second | Should -Not -Match '[\r\n]'
+
+            $done = Format-PstTuiSpinnerLine -Index 0 -Style Classic -Label 'Working...' -Done
+            $done | Should -Be '[OK]  Working...'
+            $done | Should -Not -Match '[\r\n]'
+        }
     }
 
     Describe 'TUI ASCII box fallback' -Tag 'Unit' {

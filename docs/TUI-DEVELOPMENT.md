@@ -38,6 +38,10 @@ Inside the gallery:
 
 Each demo is one widget: menu, sub-menu, checkbox, radio, progress, spinner, table, input, confirm, message, status bar, or theme.
 
+The **Spinner** demo animates Classic, Circle, and Braille glyphs in place on one line until you press a key. It is an indeterminate busy indicator, not a progress bar. Progress stays in the Progress demo and shows a determinate percentage.
+
+The **Theme** demo is a live preview. Use Left/Right or Tab to switch Classic and Modern. Modern falls back to Classic when virtual terminal support is missing. The preview shows colour swatches, a box border, selected and unselected rows, a sample progress bar, an in-place spinner, and a VT/truecolour capability line. Press `C` on Theme to copy a snippet that creates and uses a theme in another module.
+
 ## Generate a script
 
 `New-PstTuiScript` writes a script that does **not** import MyPowerShellTemplates at runtime.
@@ -106,7 +110,7 @@ Interactive widget loops are skipped when the host is not a real console.
 | `#Requires` | 5.1 | 7.2 |
 | Colour | `[Console]::ForegroundColor` / `ConsoleColor` | `$PSStyle` and ANSI when VT works |
 | Progress | `[#####-----]  50%` | Block glyphs, with ASCII fallback |
-| Spinner | `\| / - \` | Circle `◐◓◑◒` (module helpers also offer braille) |
+| Spinner | `\| / - \` rewritten in place with `` `r `` | Circle `◐◓◑◒` and braille, rewritten in place |
 | Screen | Clear and redraw | Alternate screen buffer when VT works |
 | Syntax in shared module code | No `??`, `?.`, or ternary | Those features stay behind runtime checks |
 

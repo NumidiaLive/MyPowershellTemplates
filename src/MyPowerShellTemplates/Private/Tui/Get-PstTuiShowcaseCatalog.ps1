@@ -35,7 +35,7 @@ function Get-PstTuiShowcaseCatalog {
         }
         [PSCustomObject]@{
             Name        = 'Spinner'
-            Description = 'Busy spinner using ASCII or Unicode frames'
+            Description = 'In-place spinner styles that animate on one line'
             Widget      = 'Spinner'
         }
         [PSCustomObject]@{
@@ -65,7 +65,7 @@ function Get-PstTuiShowcaseCatalog {
         }
         [PSCustomObject]@{
             Name        = 'Theme'
-            Description = 'Classic ConsoleColor and Modern ANSI themes'
+            Description = 'Live Classic/Modern theme preview with colour swatches'
             Widget      = 'Theme'
         }
     )
@@ -147,12 +147,23 @@ function Get-PstTuiShowcaseSnippet {
             if ($spinnerStyle -eq 'Circle') {
                 return @"
 `$frames = @([char]0x25D0, [char]0x25D3, [char]0x25D1, [char]0x25D2)
-`$frames[`$tick % `$frames.Count]
+`$braille = @([char]0x280B, [char]0x2819, [char]0x2839, [char]0x2838)
+for (`$tick = 0; `$tick -lt 20; `$tick++) {
+    `$glyph = `$frames[`$tick % `$frames.Count]
+    Write-Host ("`r{0}  Working..." -f `$glyph) -NoNewline
+    Start-Sleep -Milliseconds 80
+}
+Write-Host ("`r{0}  Working..." -f [char]0x2713)
 "@
             }
             return @"
 `$frames = @('|', '/', '-', '\')
-`$frames[`$tick % `$frames.Count]
+for (`$tick = 0; `$tick -lt 20; `$tick++) {
+    `$glyph = `$frames[`$tick % `$frames.Count]
+    Write-Host ("`r{0}  Working..." -f `$glyph) -NoNewline
+    Start-Sleep -Milliseconds 80
+}
+Write-Host "`r[OK]  Working..."
 "@
         }
         'Table' {
@@ -189,14 +200,26 @@ Write-Host 'Operation complete.'
         'Theme' {
             if ($Style -eq 'Modern') {
                 return @"
-# PowerShell 7 with VT:
-`$PSStyle.Foreground.Cyan
-# Fall back to [Console]::ForegroundColor when SupportsVirtualTerminal is `$false
+# Create a Modern theme in another module (PowerShell 7 + VT):
+`$theme = @{
+    TextAnsi   = `$PSStyle.Foreground.Cyan
+    AccentAnsi = `$PSStyle.Foreground.Yellow
+    ResetAnsi  = `$PSStyle.Reset
+}
+[Console]::Write("`$([char]27)[2;3H`$(`$theme.TextAnsi)Ready`$(`$theme.ResetAnsi)")
+# Fall back to ConsoleColor when SupportsVirtualTerminal is `$false
 "@
             }
             return @"
-[Console]::ForegroundColor = [ConsoleColor]::Cyan
-[Console]::BackgroundColor = [ConsoleColor]::DarkBlue
+# Create a Classic theme in another module:
+`$theme = @{
+    TextForeground   = [ConsoleColor]::White
+    AccentForeground = [ConsoleColor]::Yellow
+    Background       = [ConsoleColor]::DarkBlue
+}
+[Console]::ForegroundColor = `$theme.AccentForeground
+[Console]::BackgroundColor = `$theme.Background
+Write-Host 'Ready'
 # Always restore colours in finally
 "@
         }

@@ -199,8 +199,8 @@ function Show-PstTuiBusy {
         [Parameter(Mandatory = $true)]
         [string]$Message,
 
-        [Parameter(Mandatory = $true)]
-        [int]$Percent,
+        [Parameter(Mandatory = $false)]
+        [int]$Percent = -1,
 
         [Parameter(Mandatory = $true)]
         [int]$Tick,
@@ -212,13 +212,13 @@ function Show-PstTuiBusy {
     $size = Get-PstTuiWindowSize
     $width = [Math]::Min(56, $size.Width - 4)
     $left = [int](($size.Width - $width) / 2)
-    $top = [int](($size.Height - 7) / 2)
-    Write-PstTuiBox -Left $left -Top $top -Width $width -Height 7 -Title 'Working' -Theme $Theme
-    $spinner = Get-PstTuiSpinnerFrame -Index $Tick -Style $Theme.SpinnerStyle
-    $ascii = ($Theme.ProgressStyle -eq 'Classic')
-    $bar = Format-PstTuiProgressBar -Percent $Percent -Width ($width - 12) -Style $Theme.ProgressStyle -Ascii:$ascii
-    Write-PstTuiAt -Left ($left + 2) -Top ($top + 2) -Text (Format-PstTuiPad -Text (" $spinner  $Message") -Width ($width - 4)) -AnsiPrefix $Theme.TextAnsi -ForegroundColor $Theme.TextForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
-    Write-PstTuiAt -Left ($left + 2) -Top ($top + 4) -Text (Format-PstTuiPad -Text $bar -Width ($width - 4)) -AnsiPrefix $Theme.BarAnsi -ForegroundColor $Theme.AccentForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
+    $top = [int](($size.Height - 5) / 2)
+    Write-PstTuiBox -Left $left -Top $top -Width $width -Height 5 -Title 'Working' -Theme $Theme
+    $line = Format-PstTuiSpinnerLine -Index $Tick -Style $Theme.SpinnerStyle -Label $Message
+    Write-PstTuiAt -Left ($left + 2) -Top ($top + 2) -Text (Format-PstTuiPad -Text (' ' + $line) -Width ($width - 4)) -AnsiPrefix $Theme.TextAnsi -ForegroundColor $Theme.TextForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
+    if ($Percent -ge 0) {
+        Write-Debug ("Busy overlay ignores determinate percent {0}; use the progress demo for bars." -f $Percent)
+    }
 }
 
 function Read-PstTuiText {

@@ -282,6 +282,64 @@ function Get-PstTuiSpinnerFrame {
     return $frames[$safe]
 }
 
+function Format-PstTuiSpinnerLine {
+    <#
+    .SYNOPSIS
+        Formats one spinner status line. The result never contains a newline.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param (
+        [Parameter(Mandatory = $true)]
+        [int]$Index,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('Classic', 'Circle', 'Braille')]
+        [string]$Style = 'Classic',
+
+        [Parameter(Mandatory = $false)]
+        [AllowEmptyString()]
+        [string]$Label = 'Working...',
+
+        [Parameter(Mandatory = $false)]
+        [AllowEmptyString()]
+        [string]$Elapsed = '',
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Done,
+
+        [Parameter(Mandatory = $false)]
+        [string]$DoneMarker = ''
+    )
+
+    if ([string]::IsNullOrWhiteSpace($Label)) {
+        $Label = 'Working...'
+    }
+
+    $marker = $DoneMarker
+    if ([string]::IsNullOrWhiteSpace($marker)) {
+        if ($Style -eq 'Classic') {
+            $marker = '[OK]'
+        }
+        else {
+            $marker = Get-PstTuiGlyph -CodePoint 0x2713
+        }
+    }
+
+    $glyph = $marker
+    if (-not $Done) {
+        $glyph = Get-PstTuiSpinnerFrame -Index $Index -Style $Style
+    }
+
+    $line = '{0}  {1}' -f $glyph, $Label
+    if (-not [string]::IsNullOrWhiteSpace($Elapsed)) {
+        $line = '{0}  {1}' -f $line, $Elapsed
+    }
+
+    $line = $line -replace '[\r\n]', ' '
+    return $line
+}
+
 function Format-PstTuiBox {
     <#
     .SYNOPSIS
@@ -699,11 +757,15 @@ function Get-PstTuiTheme {
         TitleForeground     = [ConsoleColor]::Cyan
         TextForeground      = [ConsoleColor]::White
         AccentForeground    = [ConsoleColor]::Yellow
+        WarningForeground   = [ConsoleColor]::Yellow
+        ErrorForeground     = [ConsoleColor]::Red
         SelectForeground    = [ConsoleColor]::Black
         SelectBackground    = [ConsoleColor]::Gray
         StatusForeground    = [ConsoleColor]::Black
         StatusBackground    = [ConsoleColor]::Gray
         Background          = [ConsoleColor]::DarkBlue
+        WarningAnsi         = ''
+        ErrorAnsi           = ''
         TitleAnsi           = ''
         TextAnsi            = ''
         AccentAnsi          = ''
@@ -730,6 +792,8 @@ function Get-PstTuiTheme {
                     $theme.StatusFgAnsi = [string]$styleValue.Foreground.FromRgb(20, 24, 32)
                     $theme.StatusBgAnsi = [string]$styleValue.Background.FromRgb(180, 190, 210)
                     $theme.BarAnsi = [string]$styleValue.Foreground.FromRgb(90, 200, 140)
+                    $theme.WarningAnsi = [string]$styleValue.Foreground.FromRgb(255, 196, 72)
+                    $theme.ErrorAnsi = [string]$styleValue.Foreground.FromRgb(255, 110, 110)
                 }
                 else {
                     $theme.TitleAnsi = [string]$styleValue.Foreground.Cyan
@@ -740,6 +804,8 @@ function Get-PstTuiTheme {
                     $theme.StatusFgAnsi = [string]$styleValue.Foreground.Black
                     $theme.StatusBgAnsi = [string]$styleValue.Background.White
                     $theme.BarAnsi = [string]$styleValue.Foreground.Green
+                    $theme.WarningAnsi = [string]$styleValue.Foreground.Yellow
+                    $theme.ErrorAnsi = [string]$styleValue.Foreground.Red
                     $theme.SelectBackground = [ConsoleColor]::Cyan
                 }
             }
