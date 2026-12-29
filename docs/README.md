@@ -6,6 +6,7 @@ Welcome to the MyPowerShellTemplates documentation hub. This project provides a 
 
 - [INTELLIGENT-CODE-GENERATION](INTELLIGENT-CODE-GENERATION.md) - **NEW!** Intelligent code generation system
 - [LINUX-SETUP](LINUX-SETUP.md) - Linux system install and first-run test prep
+- [INTERACTIVE-TUI](INTERACTIVE-TUI.md) - Retro keyboard-driven TUI examples for PowerShell 5.1 and 7.2+
 - [POWERSHELL-COMPLEXITY-LEVELS](POWERSHELL-COMPLEXITY-LEVELS.md) - Complexity levels and patterns
 - [PROJECT-RESTRUCTURE-PLAN](PROJECT-RESTRUCTURE-PLAN.md) - Complete restructuring plan and roadmap
 - [TESTING-GUIDE](TESTING-GUIDE.md) - Testing standards and Pester integration
