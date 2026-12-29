@@ -40,6 +40,7 @@ InModuleScope 'MyPowerShellTemplates' {
                 $names | Should -Not -Contain 'Get-PstAutomationMode'
                 $names | Should -Not -Contain 'Set-PstAutomationMode'
                 $names | Should -Not -Contain 'New-PstModuleManifest'
+                $names | Should -Not -Contain 'Show-PstTuiShowcase'
             }
 
             It 'Should include the core template functions' {
@@ -48,6 +49,7 @@ InModuleScope 'MyPowerShellTemplates' {
                 $names | Should -Contain 'New-PstFunction'
                 $names | Should -Contain 'New-PstModule'
                 $names | Should -Contain 'New-PstScript'
+                $names | Should -Contain 'New-PstTuiScript'
             }
 
             It 'Should return results sorted alphabetically by Name' {

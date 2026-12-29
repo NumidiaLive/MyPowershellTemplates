@@ -39,5 +39,21 @@ function Get-PstTuiParameterMap {
             [PSCustomObject]@{ Name = 'Path'; Prompt = 'Module output path (required)'; Mandatory = $true }
             $complexity
         )
+        'New-PstTuiScript' = @(
+            [PSCustomObject]@{ Name = 'Name'; Prompt = 'TUI script name (required)'; Mandatory = $true }
+            [PSCustomObject]@{ Name = 'Path'; Prompt = 'Output directory (Enter for current)'; Mandatory = $false }
+            [PSCustomObject]@{
+                Name        = 'Template'
+                Prompt      = 'Template [Basic|Interactive] (Enter for Basic)'
+                Mandatory   = $false
+                ValidateSet = @('Basic', 'Interactive')
+            }
+            [PSCustomObject]@{
+                Name        = 'PSVersion'
+                Prompt      = 'PSVersion [5.1|7] (Enter for 5.1)'
+                Mandatory   = $false
+                ValidateSet = @('5.1', '7')
+            }
+        )
     }
 }

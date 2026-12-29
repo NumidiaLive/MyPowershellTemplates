@@ -16,6 +16,10 @@ function New-PstFunction {
     - Advanced: Full cmdlet features including ShouldProcess, parameter sets, comprehensive error handling
 
     Legacy ComplexityLevel values (Basic, Moderate, Complex) are automatically mapped to the new system.
+
+    TUI templates (-Template Tui or InteractiveTui) write a self-contained keyboard-driven
+    function. Use -PSVersion 5.1 or 7 to pick the runtime variant. For a standalone script,
+    use New-PstTuiScript.
 .PARAMETER Verb
     (Required) The approved verb for the function name.
 .PARAMETER Noun
@@ -43,6 +47,11 @@ function New-PstFunction {
 .PARAMETER IncludeTests
     (Optional) Generates a Pester test file for the function based on the complexity level.
     The test file is placed in tests/Unit/ when using -IncludeProjectLayout, or in the same directory otherwise.
+.PARAMETER Template
+    (Optional) Default uses the existing template or generator path. Tui scaffolds a Basic
+    menu-and-progress TUI function. InteractiveTui scaffolds the full keyboard-driven TUI.
+.PARAMETER PSVersion
+    (Optional) 5.1 or 7. Used only with -Template Tui or InteractiveTui. Defaults to 5.1.
 .EXAMPLE
     New-PstFunction -Verb Get -Noun Item
     Creates a new function using the Complex template (legacy mode).
@@ -55,6 +64,9 @@ function New-PstFunction {
 .EXAMPLE
     New-PstFunction -Verb Get -Noun UserData -UseGenerator -IncludeProjectLayout
     Creates a complete project structure with generated function code.
+.EXAMPLE
+    New-PstFunction -Verb Show -Noun BuildMenu -Template InteractiveTui -PSVersion 7
+    Creates a self-contained PowerShell 7 TUI function.
 .NOTES
     Template mode requires template files in Resources/Samples directory.
     Generator mode uses the new complexity schema system for dynamic code creation.
@@ -103,7 +115,17 @@ function New-PstFunction {
 
         [Parameter(Mandatory = $false,
             HelpMessage = "Generate Pester test file for the function.")]
-        [switch]$IncludeTests
+        [switch]$IncludeTests,
+
+        [Parameter(Mandatory = $false,
+            HelpMessage = "Default, Tui, or InteractiveTui.")]
+        [ValidateSet("Default", "Tui", "InteractiveTui")]
+        [string]$Template = "Default",
+
+        [Parameter(Mandatory = $false,
+            HelpMessage = "PowerShell version variant for TUI templates (5.1 or 7).")]
+        [ValidateSet("5.1", "7")]
+        [string]$PSVersion = "5.1"
     )
     begin {
         Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
@@ -118,7 +140,9 @@ function New-PstFunction {
             $newFilePath = "$newFunctionName.ps1"
         }
 
-        if ($UseGenerator) {
+        if ($Template -eq 'Tui' -or $Template -eq 'InteractiveTui') {
+            Write-Verbose "Using TUI template '$Template' for PowerShell $PSVersion"
+        } elseif ($UseGenerator) {
             # Using new code generation system
             Write-Verbose "Using intelligent code generation with complexity: $Complexity"
         } else {
@@ -303,7 +327,14 @@ temp/
                     New-Item -Path $parentDir -ItemType Directory -Force | Out-Null
                 }
 
-                if ($UseGenerator) {
+                if ($Template -eq 'Tui' -or $Template -eq 'InteractiveTui') {
+                    $tuiTemplate = 'Basic'
+                    if ($Template -eq 'InteractiveTui') {
+                        $tuiTemplate = 'Interactive'
+                    }
+                    Write-Verbose "Generating TUI function with template: $tuiTemplate"
+                    $newContent = Get-PstTuiScriptContent -Name $newFunctionName -Template $tuiTemplate -PSVersion $PSVersion -AsFunction -FunctionName $newFunctionName
+                } elseif ($UseGenerator) {
                     # Use intelligent code generation
                     Write-Verbose "Generating function code with complexity: $Complexity"
 

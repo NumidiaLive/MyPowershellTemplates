@@ -48,7 +48,8 @@
     # NestedModules = @()
     # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
     FunctionsToExport = 'New-PstFunction', 'New-PstModule', 'New-PstModuleManifest',
-    'New-PstScript', 'Open-PstTuiFunctionSelector', 'Set-PstAutomationMode', 'Get-PstAutomationMode'
+    'New-PstScript', 'New-PstTuiScript', 'Open-PstTuiFunctionSelector', 'Show-PstTuiShowcase',
+    'Set-PstAutomationMode', 'Get-PstAutomationMode'
     # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.
     CmdletsToExport   = @()
     # Variables to export from this module
