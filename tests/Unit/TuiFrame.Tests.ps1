@@ -63,20 +63,23 @@ InModuleScope 'MyPowerShellTemplates' {
             $theme = Get-PstTuiTheme -Style Terminal -UseVirtualTerminal $true -UseTrueColor $false
             $theme.Style | Should -Be 'Terminal'
             $theme.PreserveBackground | Should -BeTrue
-            $theme.SelectBgAnsi | Should -Not -BeNullOrEmpty
 
             $frame = New-PstTuiFrame -Width 16 -Height 4 -Theme $theme
             Set-PstTuiFrameText -Frame $frame -Left 1 -Top 1 -Text 'Ready' -ForegroundColor Cyan -AnsiPrefix $theme.TextAnsi
             $cell = $frame.Rows[1][1]
             $cell.Bg | Should -BeNullOrEmpty
 
-            $payload = ''
             if ($theme.UseVirtualTerminal) {
+                $theme.SelectBgAnsi | Should -Not -BeNullOrEmpty
                 $esc = [char]27
                 $payload = '{0}[49m{1}Ready' -f $esc, $theme.TextAnsi
                 $payload | Should -Match '\[49m'
                 $payload | Should -Not -Match '\[44m'
                 $payload | Should -Not -Match '48;2;'
+            }
+            else {
+                $theme.TextAnsi | Should -BeNullOrEmpty
+                $theme.SelectBgAnsi | Should -BeNullOrEmpty
             }
         }
 
