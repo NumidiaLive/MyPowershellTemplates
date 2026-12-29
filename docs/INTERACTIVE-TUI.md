@@ -4,6 +4,8 @@ These examples are **repo samples**, not public module functions. They do not ch
 
 They present an old-school, pre-GUI terminal UI (DOS / Turbo Vision / ncurses style) that you drive with the keyboard. Both scripts browse the module's **current** public template functions.
 
+The module now also ships a reusable TUI layer, `Show-PstTuiShowcase`, and `New-PstTuiScript`. See [TUI-DEVELOPMENT.md](TUI-DEVELOPMENT.md). The examples in this folder stay standalone so they remain copy-pasteable and keep the helper names covered by `tests/Unit/InteractiveTui.Tests.ps1`.
+
 | Example | Runtime | File |
 | --- | --- | --- |
 | Windows PowerShell 5.1 compatible | Windows PowerShell 5.1 or later | `Examples/InteractiveTui/Show-PstInteractiveTui51.ps1` |
@@ -38,7 +40,7 @@ Dot-source a script to load its helper functions without starting the UI (used b
 
 Both examples:
 
-1. Discover public functions with the module helper `Get-PstPublicFunction`, including its `$excludedFunctions` rules (`Open-PstTuiFunctionSelector`, `Get-PstAutomationMode`, `Set-PstAutomationMode`, `New-PstModuleManifest`, and the GUI alias).
+1. Discover public functions with the module helper `Get-PstPublicFunction`, including its `$excludedFunctions` rules (`Open-PstTuiFunctionSelector`, `Show-PstTuiShowcase`, `Get-PstAutomationMode`, `Set-PstAutomationMode`, `New-PstModuleManifest`, and the GUI alias).
 2. Group commands by verb and show each function's synopsis and full help.
 3. Build a parameter editor from `(Get-Command).Parameters`, skipping common parameters. Prompt text, ValidateSet values, and `PassSwitch` behaviour reuse `Get-PstTuiParameterMap` when that map has an entry.
 4. Let you tick switch parameters, pick ValidateSet values from a radio list, and type string values in an input field.
@@ -46,7 +48,7 @@ Both examples:
 6. Run with `-WhatIf` first when the command supports ShouldProcess (`WhatIf` is present on `Get-Command`).
 7. Run for real only after a Yes/No confirmation.
 
-`New-PstFunction`, `New-PstScript`, and `New-PstModule` write files. Prefer `-WhatIf` and a throwaway path.
+`New-PstFunction`, `New-PstScript`, `New-PstTuiScript`, and `New-PstModule` write files. Prefer `-WhatIf` and a throwaway path.
 
 ## Key bindings
 

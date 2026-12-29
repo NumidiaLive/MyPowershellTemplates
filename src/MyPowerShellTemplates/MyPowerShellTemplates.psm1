@@ -62,9 +62,13 @@ try {
         Write-Warning "'$($Script:PublicPath)' does not contain any .ps1 files."
     }
     Write-Verbose -Message "get Private Functions in '$($Script:PrivatePath)' and Export them if ps1 files exist "
-    if (Test-Path "$($Script:PrivatePath)\*.ps1") {
+    $privateFiles = @(Get-ChildItem -Path $Script:PrivatePath -Filter '*.ps1' -File -Recurse -ErrorAction SilentlyContinue)
+    if ($privateFiles.Count -gt 0) {
         Write-Information "'$($Script:PrivatePath)' contains .ps1 files, dot sourcing files"
-        Get-ChildItem -Path "$($Script:PrivatePath)\*.ps1" | ForEach-Object { . $_.FullName }
+        foreach ($privateFile in $privateFiles) {
+            Write-Verbose "dot sourcing '$($privateFile.FullName)'"
+            . $privateFile.FullName
+        }
     } else {
         Write-Warning "'$($Script:PrivatePath)' does not contain any .ps1 files."
     }

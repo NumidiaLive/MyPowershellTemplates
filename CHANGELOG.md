@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Reusable private TUI rendering layer under `src/MyPowerShellTemplates/Private/Tui/` (pure string/state helpers plus console I/O with restore)
+- `Show-PstTuiShowcase` — interactive widget gallery with `-Style Classic|Modern|Auto`, `-Demo`, and `-ListDemos`
+- `New-PstTuiScript` — scaffolds self-contained Basic or Interactive TUI scripts for PowerShell 5.1 or 7
+- `New-PstFunction -Template Tui|InteractiveTui` and `-PSVersion 5.1|7` for TUI function scaffolding
+- `docs/TUI-DEVELOPMENT.md` plus unit and end-to-end Pester coverage for the TUI helpers, showcase catalog, and generators
 - Interactive retro TUI examples in `Examples/InteractiveTui/` (not exported, not packaged for the PowerShell Gallery):
   - `Show-PstInteractiveTui51.ps1` — Windows PowerShell 5.1 compatible keyboard-driven console UI
   - `Show-PstInteractiveTui72.ps1` — PowerShell 7.2+ UI with `$PSStyle`/ANSI, alternate screen, Unicode spinners, and block progress bars
