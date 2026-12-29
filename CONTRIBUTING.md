@@ -24,6 +24,7 @@ MyPowerShellTemplates/
 │   └── Integration/                  # Integration tests
 │
 ├── docs/                             # 📚 DOCUMENTATION
+├── Examples/                         # 🧪 REPO SAMPLES (not packed in the Gallery module)
 ├── Scripts/                          # 🛠️ BUILD & UTILITY SCRIPTS
 └── .github/                          # ⚙️ CI/CD WORKFLOWS
 ```

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Interactive retro TUI examples in `Examples/InteractiveTui/` (not exported, not packaged for the PowerShell Gallery):
+  - `Show-PstInteractiveTui51.ps1` — Windows PowerShell 5.1 compatible keyboard-driven console UI
+  - `Show-PstInteractiveTui72.ps1` — PowerShell 7.2+ UI with `$PSStyle`/ANSI, alternate screen, Unicode spinners, and block progress bars
+- `docs/INTERACTIVE-TUI.md` covering key bindings, 5.1 vs 7 differences, and terminal compatibility
+- `tests/Unit/InteractiveTui.Tests.ps1` parser, syntax, helper, and discovery smoke tests
+
 ## [1.5.0] - 2026-11-12
 
 ### Added
