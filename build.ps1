@@ -267,7 +267,23 @@ function Invoke-BuildAnalysis {
             Settings = './PSScriptAnalyzerSettings.psd1'
         }
         
-        $analysisResults = Invoke-ScriptAnalyzer @analysisParams
+        $analysisResults = $null
+        $maxAttempts = 3
+        for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+            try {
+                $analysisResults = Invoke-ScriptAnalyzer @analysisParams -ErrorAction Stop
+                break
+            }
+            catch {
+                $isTransientNullRef = $_.Exception.Message -like '*Object reference not set to an instance of an object*'
+                if ($isTransientNullRef -and $attempt -lt $maxAttempts) {
+                    Write-BuildLog "PSScriptAnalyzer transient null reference on attempt $attempt/$maxAttempts. Retrying..." -Level Warning
+                    Start-Sleep -Seconds 2
+                    continue
+                }
+                throw
+            }
+        }
         
         if ($analysisResults) {
             # Group results by severity
