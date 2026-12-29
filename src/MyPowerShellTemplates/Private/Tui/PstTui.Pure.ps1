@@ -698,7 +698,7 @@ function Resolve-PstTuiStyle {
     [OutputType([string])]
     param (
         [Parameter(Mandatory = $false)]
-        [ValidateSet('Classic', 'Modern', 'Auto')]
+        [ValidateSet('Terminal', 'Classic', 'Modern', 'Auto')]
         [string]$Style = 'Auto',
 
         [Parameter(Mandatory = $false)]
@@ -712,12 +712,12 @@ function Resolve-PstTuiStyle {
         if ((Test-PstTuiPowerShell7) -and $UseVirtualTerminal) {
             return 'Modern'
         }
-        return 'Classic'
+        return 'Terminal'
     }
-    if ((Test-PstTuiPowerShell7) -and $UseVirtualTerminal) {
-        return 'Modern'
+    if ($Style -eq 'Terminal' -or $Style -eq 'Auto') {
+        return 'Terminal'
     }
-    return 'Classic'
+    return 'Terminal'
 }
 
 function Get-PstTuiTheme {
@@ -730,7 +730,7 @@ function Get-PstTuiTheme {
     [OutputType([hashtable])]
     param (
         [Parameter(Mandatory = $false)]
-        [ValidateSet('Classic', 'Modern', 'Auto')]
+        [ValidateSet('Terminal', 'Classic', 'Modern', 'Auto')]
         [string]$Style = 'Auto',
 
         [Parameter(Mandatory = $false)]
@@ -745,15 +745,18 @@ function Get-PstTuiTheme {
 
     $resolved = Resolve-PstTuiStyle -Style $Style -UseVirtualTerminal $UseVirtualTerminal
     $useModern = ($resolved -eq 'Modern')
-    $box = Get-PstTuiBoxDrawingSet -ForceAscii:($ForceAscii -or -not $useModern)
+    $useTerminal = ($resolved -eq 'Terminal')
+    $useVt = $UseVirtualTerminal -and (Test-PstTuiPowerShell7) -and ($useModern -or $useTerminal)
+    $box = Get-PstTuiBoxDrawingSet -ForceAscii:($ForceAscii -or -not $useVt)
 
     $theme = @{
         Style               = $resolved
-        UseVirtualTerminal  = $useModern
-        UseTrueColor        = ($useModern -and $UseTrueColor)
+        UseVirtualTerminal  = $useVt
+        UseTrueColor        = ($useVt -and $UseTrueColor)
+        PreserveBackground  = $useTerminal
         Box                 = $box
         ProgressStyle       = $(if ($useModern) { 'Modern' } else { 'Classic' })
-        SpinnerStyle        = $(if ($useModern) { 'Circle' } else { 'Classic' })
+        SpinnerStyle        = $(if ($useVt) { 'Circle' } else { 'Classic' })
         TitleForeground     = [ConsoleColor]::Cyan
         TextForeground      = [ConsoleColor]::White
         AccentForeground    = [ConsoleColor]::Yellow
@@ -777,7 +780,7 @@ function Get-PstTuiTheme {
         ResetAnsi           = ''
     }
 
-    if ($useModern -and (Test-PstTuiPowerShell7)) {
+    if ($useVt) {
         try {
             $psStyle = Get-Variable -Name PSStyle -ErrorAction Stop
             if ($psStyle -and $psStyle.Value) {
@@ -811,9 +814,10 @@ function Get-PstTuiTheme {
             }
         }
         catch {
-            $theme.Style = 'Classic'
+            $theme.Style = 'Terminal'
             $theme.UseVirtualTerminal = $false
             $theme.UseTrueColor = $false
+            $theme.PreserveBackground = $true
             $theme.ProgressStyle = 'Classic'
             $theme.SpinnerStyle = 'Classic'
             $theme.Box = Get-PstTuiBoxDrawingSet -ForceAscii

@@ -188,6 +188,16 @@ function Write-PstTuiAt {
     )
 
     if ($null -eq $Text) { $Text = '' }
+
+    if ($null -ne $script:PstTuiActiveFrame) {
+        $bg = $BackgroundColor
+        if ($script:PstTuiActiveFrame.PreserveBackground) {
+            $bg = $null
+        }
+        Set-PstTuiFrameText -Frame $script:PstTuiActiveFrame -Left $Left -Top $Top -Text $Text -ForegroundColor $ForegroundColor -BackgroundColor $bg -AnsiPrefix $AnsiPrefix
+        return
+    }
+
     $size = Get-PstTuiWindowSize
     if ($Top -lt 0 -or $Top -ge $size.Height) { return }
     if ($Left -lt 0) { $Left = 0 }
@@ -248,10 +258,97 @@ function Clear-PstTuiScreen {
     }
 }
 
+function Write-PstTuiFrameRun {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '', Justification = 'TUI frame flush writes positioned console output.')]
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $false)]
+        [AllowEmptyCollection()]
+        [object[]]$Run,
+
+        [Parameter(Mandatory = $false)]
+        [hashtable]$Theme,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$FullRedraw
+    )
+
+    $null = $FullRedraw
+    if ($null -eq $Run -or @($Run).Count -eq 0) {
+        if ($null -ne $script:PstTuiFrameWriteLog) {
+            [void]$script:PstTuiFrameWriteLog.Add([PSCustomObject]@{ Kind = 'None'; Count = 0 })
+        }
+        return
+    }
+
+    if ($null -ne $script:PstTuiFrameWriteLog) {
+        foreach ($item in @($Run)) {
+            [void]$script:PstTuiFrameWriteLog.Add($item)
+        }
+        return
+    }
+
+    $useVt = $false
+    $preserve = $false
+    if ($Theme) {
+        if ($Theme.ContainsKey('UseVirtualTerminal')) { $useVt = [bool]$Theme.UseVirtualTerminal }
+        if ($Theme.ContainsKey('PreserveBackground')) { $preserve = [bool]$Theme.PreserveBackground }
+    }
+
+    $esc = [char]27
+    $syncStart = ''
+    $syncEnd = ''
+    if ($useVt -and (Test-PstTuiPowerShell7)) {
+        $syncStart = '{0}[?2026h' -f $esc
+        $syncEnd = '{0}[?2026l' -f $esc
+    }
+
+    $builder = New-Object System.Text.StringBuilder
+    [void]$builder.Append($syncStart)
+
+    try {
+        if ($useVt) {
+            $reset = ''
+            if (Test-PstTuiPowerShell7) {
+                $psStyle = Get-Variable -Name PSStyle -ErrorAction SilentlyContinue
+                if ($psStyle -and $psStyle.Value) {
+                    $reset = [string]$psStyle.Value.Reset
+                }
+            }
+            $defaultBg = ''
+            if ($preserve) {
+                $defaultBg = '{0}[49m' -f $esc
+            }
+            foreach ($item in @($Run)) {
+                [void]$builder.Append(('{0}[{1};{2}H{3}{4}{5}{6}' -f $esc, ($item.Top + 1), ($item.Left + 1), $defaultBg, $item.Ansi, $item.Text, $reset))
+            }
+            [void]$builder.Append($syncEnd)
+            [Console]::Write($builder.ToString())
+        }
+        else {
+            foreach ($item in @($Run)) {
+                [Console]::SetCursorPosition([int]$item.Left, [int]$item.Top)
+                [Console]::ForegroundColor = $item.Fg
+                if (-not $preserve -and $null -ne $item.Bg) {
+                    [Console]::BackgroundColor = $item.Bg
+                }
+                [Console]::Write([string]$item.Text)
+            }
+        }
+    }
+    catch {
+        Write-Debug ("Frame flush skipped: {0}" -f $_.Exception.Message)
+    }
+}
+
 function Read-PstTuiKey {
     [CmdletBinding()]
     [OutputType([System.ConsoleKeyInfo])]
     param ()
+
+    if ($null -ne $script:PstTuiActiveFrame) {
+        [void](Complete-PstTuiFrame)
+    }
 
     while ($true) {
         if ($script:PstTuiSessionState -and $script:PstTuiSessionState.CancelRequested) {
@@ -280,11 +377,17 @@ function Enter-PstTuiSession {
 
     $saved = Save-PstTuiConsoleState
     $script:PstTuiSessionState = @{ CancelRequested = $false }
+    Reset-PstTuiFrameHistory
 
     try { [Console]::TreatControlCAsInput = $true } catch { Write-Debug 'TreatControlCAsInput enable skipped.' }
     try { [Console]::CursorVisible = $false } catch { Write-Debug 'Cursor hide skipped.' }
 
-    if ($Theme.UseVirtualTerminal) {
+    $useVt = $false
+    if ($Theme.ContainsKey('UseVirtualTerminal')) {
+        $useVt = [bool]$Theme.UseVirtualTerminal
+    }
+
+    if ($useVt) {
         $saved.UsedVirtualTerminal = $true
         $saved.UsedAlternateBuffer = $true
         try {
@@ -298,9 +401,14 @@ function Enter-PstTuiSession {
     }
     else {
         try {
-            [Console]::BackgroundColor = $Theme.Background
+            $preserve = $false
+            if ($Theme.ContainsKey('PreserveBackground')) {
+                $preserve = [bool]$Theme.PreserveBackground
+            }
+            if (-not $preserve) {
+                [Console]::BackgroundColor = $Theme.Background
+            }
             [Console]::ForegroundColor = $Theme.TextForeground
-            [Console]::Clear()
         }
         catch {
             Write-Debug 'Console colour init skipped.'
@@ -318,7 +426,7 @@ function Exit-PstTuiSession {
     )
 
     Restore-PstTuiConsoleState -SavedState $SavedState
-    try { [Console]::Clear() } catch { Write-Debug 'Final clear skipped.' }
+    Reset-PstTuiFrameHistory
     $script:PstTuiSessionState = $null
 }
 

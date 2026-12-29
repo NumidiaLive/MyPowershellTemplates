@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Showcase rendering now uses an off-screen frame buffer and dirty-region writes instead of clearing the whole screen on every tick
+- Spinner and Theme demos draw every section, including in-place spinner glyphs
+- `-Style Auto` defaults to a Terminal theme that keeps the host background
+
 ### Added
 - Reusable private TUI rendering layer under `src/MyPowerShellTemplates/Private/Tui/` (pure string/state helpers plus console I/O with restore)
-- `Show-PstTuiShowcase` — interactive widget gallery with `-Style Classic|Modern|Auto`, `-Demo`, and `-ListDemos`
+- `Show-PstTuiShowcase` — interactive widget gallery with `-Style Terminal|Classic|Modern|Auto`, `-Demo`, and `-ListDemos`
 - `New-PstTuiScript` — scaffolds self-contained Basic or Interactive TUI scripts for PowerShell 5.1 or 7
 - `New-PstFunction -Template Tui|InteractiveTui` and `-PSVersion 5.1|7` for TUI function scaffolding
 - `docs/TUI-DEVELOPMENT.md` plus unit and end-to-end Pester coverage for the TUI helpers, showcase catalog, and generators

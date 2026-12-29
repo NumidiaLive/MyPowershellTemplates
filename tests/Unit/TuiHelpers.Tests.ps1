@@ -114,16 +114,17 @@ InModuleScope 'MyPowerShellTemplates' {
     }
 
     Describe 'TUI theme fallback' -Tag 'Unit' {
-        It 'Should resolve Auto to Classic when virtual terminal is unavailable' {
-            Resolve-PstTuiStyle -Style Auto -UseVirtualTerminal $false | Should -Be 'Classic'
-            Resolve-PstTuiStyle -Style Modern -UseVirtualTerminal $false | Should -Be 'Classic'
+        It 'Should resolve Auto to Terminal' {
+            Resolve-PstTuiStyle -Style Auto -UseVirtualTerminal $false | Should -Be 'Terminal'
+            Resolve-PstTuiStyle -Style Modern -UseVirtualTerminal $false | Should -Be 'Terminal'
             Resolve-PstTuiStyle -Style Classic -UseVirtualTerminal $true | Should -Be 'Classic'
         }
 
-        It 'Should keep Classic ConsoleColor values when Modern cannot start' {
+        It 'Should keep Terminal values when Modern cannot start' {
             $theme = Get-PstTuiTheme -Style Modern -UseVirtualTerminal $false
-            $theme.Style | Should -Be 'Classic'
+            $theme.Style | Should -Be 'Terminal'
             $theme.UseVirtualTerminal | Should -BeFalse
+            $theme.PreserveBackground | Should -BeTrue
             $theme.ProgressStyle | Should -Be 'Classic'
             $theme.SpinnerStyle | Should -Be 'Classic'
             $theme.TitleForeground | Should -Be ([ConsoleColor]::Cyan)
@@ -131,7 +132,7 @@ InModuleScope 'MyPowerShellTemplates' {
         }
 
         It 'Should enable Modern only on PowerShell 7 with virtual terminal' -Skip:($PSVersionTable.PSVersion.Major -lt 7) {
-            Resolve-PstTuiStyle -Style Auto -UseVirtualTerminal $true | Should -Be 'Modern'
+            Resolve-PstTuiStyle -Style Modern -UseVirtualTerminal $true | Should -Be 'Modern'
             $theme = Get-PstTuiTheme -Style Modern -UseVirtualTerminal $true -UseTrueColor $false
             $theme.Style | Should -Be 'Modern'
             $theme.ProgressStyle | Should -Be 'Modern'

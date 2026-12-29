@@ -20,7 +20,7 @@ function Show-PstTuiFrameChrome {
     )
 
     $size = Get-PstTuiWindowSize
-    Clear-PstTuiScreen -UseVirtualTerminal $Theme.UseVirtualTerminal
+    Start-PstTuiFrame -Theme $Theme
     Write-PstTuiBox -Left 0 -Top 0 -Width ($size.Width - 1) -Height ($size.Height - 2) -Title $Title -Theme $Theme
     if (-not [string]::IsNullOrWhiteSpace($Breadcrumb)) {
         Write-PstTuiAt -Left 2 -Top 1 -Text (Format-PstTuiPad -Text (' ' + $Breadcrumb) -Width ($size.Width - 5)) -AnsiPrefix $Theme.AccentAnsi -ForegroundColor $Theme.AccentForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
@@ -84,6 +84,7 @@ function Show-PstTuiMenu {
         Show-PstTuiFrameChrome -Theme $Theme -Title $Title -Breadcrumb $Title -StatusHint 'Up/Down Move  Enter Select  Esc Cancel'
         $lines = @(Format-PstTuiMenu -Item $Item -SelectedIndex $index -Width $width)
         Write-PstTuiMenuLine -Line $lines -SelectedIndex $index -Top 3 -Theme $Theme
+        [void](Complete-PstTuiFrame)
         $key = Read-PstTuiKey
         if ($key.Key -eq [ConsoleKey]::Escape) {
             return -1
@@ -133,6 +134,7 @@ function Show-PstTuiCheckboxList {
         Show-PstTuiFrameChrome -Theme $Theme -Title $Title -Breadcrumb $Title -StatusHint 'Up/Down Move  Space Tick  Enter Accept  Esc Cancel'
         $lines = @(Format-PstTuiCheckboxList -Item $Item -Checked $state -SelectedIndex $index -Width $width)
         Write-PstTuiMenuLine -Line $lines -SelectedIndex $index -Top 3 -Theme $Theme
+        [void](Complete-PstTuiFrame)
         $key = Read-PstTuiKey
         if ($key.Key -eq [ConsoleKey]::Escape) {
             return $null
@@ -177,6 +179,7 @@ function Show-PstTuiRadioList {
         Show-PstTuiFrameChrome -Theme $Theme -Title $Title -Breadcrumb $Title -StatusHint 'Up/Down Choose  Enter Accept  Esc Cancel'
         $lines = @(Format-PstTuiRadioList -Item $Item -SelectedIndex $index -Width $width)
         Write-PstTuiMenuLine -Line $lines -SelectedIndex $index -Top 3 -Theme $Theme
+        [void](Complete-PstTuiFrame)
         $key = Read-PstTuiKey
         if ($key.Key -eq [ConsoleKey]::Escape) {
             return -1
@@ -254,6 +257,7 @@ function Read-PstTuiText {
         Show-PstTuiFrameChrome -Theme $Theme -Title 'Input' -Breadcrumb $Prompt -StatusHint 'Type value  Enter Accept  Esc Cancel' -StatusMessage $status
         Write-PstTuiAt -Left 2 -Top 3 -Text (Format-PstTuiPad -Text $Prompt -Width $width) -AnsiPrefix $Theme.AccentAnsi -ForegroundColor $Theme.AccentForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
         Write-PstTuiAt -Left 2 -Top 5 -Text (Format-PstTuiInputField -Value $buffer -Width $width) -AnsiPrefix ($Theme.SelectFgAnsi + $Theme.SelectBgAnsi) -ForegroundColor $Theme.SelectForeground -BackgroundColor $Theme.SelectBackground -UseVirtualTerminal $Theme.UseVirtualTerminal
+        [void](Complete-PstTuiFrame)
         $key = Read-PstTuiKey
         if ($key.Key -eq [ConsoleKey]::Escape) {
             return $null
@@ -299,6 +303,7 @@ function Show-PstTuiConfirm {
         Write-PstTuiAt -Left 2 -Top 3 -Text (Format-PstTuiPad -Text $Prompt -Width $width) -AnsiPrefix $Theme.AccentAnsi -ForegroundColor $Theme.AccentForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
         $lines = @(Format-PstTuiRadioList -Item $choices -SelectedIndex $index -Width 20)
         Write-PstTuiMenuLine -Line $lines -SelectedIndex $index -Top 5 -Theme $Theme
+        [void](Complete-PstTuiFrame)
         $key = Read-PstTuiKey
         if ($key.Key -eq [ConsoleKey]::Escape) {
             return $false
@@ -336,5 +341,6 @@ function Show-PstTuiMessage {
         Write-PstTuiAt -Left 2 -Top $row -Text (Format-PstTuiPad -Text $line -Width $width) -AnsiPrefix $Theme.TextAnsi -ForegroundColor $Theme.TextForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
         $row++
     }
+    [void](Complete-PstTuiFrame)
     [void](Read-PstTuiKey)
 }

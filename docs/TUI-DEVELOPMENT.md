@@ -16,12 +16,15 @@ Import-Module ./src/MyPowerShellTemplates/MyPowerShellTemplates.psd1 -Force
 
 Show-PstTuiShowcase -ListDemos
 Show-PstTuiShowcase
+Show-PstTuiShowcase -Style Terminal
 Show-PstTuiShowcase -Style Classic
 Show-PstTuiShowcase -Style Modern
 Show-PstTuiShowcase -Demo Progress
 ```
 
-`-Style Auto` (the default) uses Modern on PowerShell 7 when the host supports virtual terminal sequences. Otherwise it uses Classic.
+`-Style Auto` (the default) uses the **Terminal** theme. Terminal keeps the host's own background and only colours text, borders, and selection. **Classic** is the solid blue retro look. **Modern** is the PowerShell 7 `$PSStyle`/ANSI look and falls back to Terminal when virtual terminal support is missing.
+
+Rendering composes each screen into an off-screen frame buffer, then writes only the cells that changed. The first draw, a screen switch, and a resize do a full paint. Spinner ticks update the glyph cells only. The showcase does not call `[Console]::Clear()` on every keypress. On PowerShell 7 with VT, frames are wrapped in synchronized output (`ESC[?2026h` … `ESC[?2026l`) and the alternate screen buffer. Terminals that ignore synchronized output still receive the same cell updates.
 
 `-ListDemos` writes objects with `Name`, `Description`, and `Widget`. It works in CI and redirected sessions.
 
@@ -40,7 +43,7 @@ Each demo is one widget: menu, sub-menu, checkbox, radio, progress, spinner, tab
 
 The **Spinner** demo animates Classic, Circle, and Braille glyphs in place on one line until you press a key. It is an indeterminate busy indicator, not a progress bar. Progress stays in the Progress demo and shows a determinate percentage.
 
-The **Theme** demo is a live preview. Use Left/Right or Tab to switch Classic and Modern. Modern falls back to Classic when virtual terminal support is missing. The preview shows colour swatches, a box border, selected and unselected rows, a sample progress bar, an in-place spinner, and a VT/truecolour capability line. Press `C` on Theme to copy a snippet that creates and uses a theme in another module.
+The **Theme** demo is a live preview. Use Left/Right or Tab to cycle Terminal, Classic, and Modern. Modern falls back to Terminal when virtual terminal support is missing. The preview shows colour swatches, a box border, selected and unselected rows, a sample progress bar, an in-place spinner, and a VT/truecolour capability line. Press `C` on Theme to copy a snippet that creates and uses a theme in another module.
 
 ## Generate a script
 
