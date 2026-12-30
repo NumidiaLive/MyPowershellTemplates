@@ -36,14 +36,14 @@ must arrive via a reviewed PR. This has two important consequences for releasing
 Edit `src/MyPowerShellTemplates/MyPowerShellTemplates.psd1` and increment `ModuleVersion`
 following [Semantic Versioning](https://semver.org/):
 
-- Bug fixes only → bump **patch** (e.g. `1.5.0` → `1.5.1`)
-- New features, backwards-compatible → bump **minor** (e.g. `1.4.1` → `1.5.0`)
+- Bug fixes only → bump **patch** (e.g. `1.6.0` → `1.6.1`)
+- New features, backwards-compatible → bump **minor** (e.g. `1.5.0` → `1.6.0`)
 - Breaking changes → bump **major** (e.g. `1.x.x` → `2.0.0`)
 
 ```bash
 # After editing the manifest
 git add src/MyPowerShellTemplates/MyPowerShellTemplates.psd1
-git commit -m "chore: bump version to 1.5.0"
+git commit -m "chore: bump version to 1.6.0"
 git push origin dev
 ```
 
@@ -76,7 +76,7 @@ After merge, the `Tag Release From Manifest` workflow (`tag-from-manifest.yml`) 
 A tag created by automation does not start the Gallery publish workflow. Dispatch it
 manually after confirming:
 
-1. The tag exists on origin (example: `v1.5.0`)
+1. The tag exists on origin (example: `v1.6.0`)
 2. CI checks on `main` are green
 3. `PSGALLERY_API_KEY` is present in repository secrets
 
@@ -93,7 +93,7 @@ rejected unless its ref is `refs/heads/main`.
 
 ```bash
 gh workflow run "Release to PowerShell Gallery" --ref main \
-  -f version=1.5.0 \
+  -f version=1.6.0 \
   -f prerelease=false
 ```
 
@@ -124,7 +124,7 @@ Also check the GitHub Release was created: https://github.com/NumidiaLive/MyPowe
 ```bash
 # version must equal manifest ModuleVersion. prerelease marks the GitHub Release.
 gh workflow run "Release to PowerShell Gallery" --ref main \
-  -f version=1.5.0 \
+  -f version=1.6.0 \
   -f prerelease=true
 ```
 
@@ -179,10 +179,10 @@ Invoke-ScriptAnalyzer -Path ./src -Recurse -Settings PSScriptAnalyzerSettings.ps
 
 | Change type | Bump | Example |
 |---|---|---|
-| Bug fixes | Patch | `1.5.0` → `1.5.1` |
-| New features | Minor | `1.4.1` → `1.5.0` |
-| Breaking changes | Major | `1.5.x` → `2.0.0` |
-| Pre-releases | Suffix | `1.5.0-beta1` |
+| Bug fixes | Patch | `1.6.0` → `1.6.1` |
+| New features | Minor | `1.5.0` → `1.6.0` |
+| Breaking changes | Major | `1.6.x` → `2.0.0` |
+| Pre-releases | Suffix | `1.6.0-beta1` |
 
 ---
 

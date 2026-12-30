@@ -1,6 +1,6 @@
 # Interactive retro TUI examples
 
-These examples are **repo samples**, not public module functions. They do not change the v1.5.x exported API, are not copied into `build/MyPowerShellTemplates`, and are not published to the PowerShell Gallery.
+These examples are **repo samples**, not public module functions. They are not exported by the module, are not copied into `build/MyPowerShellTemplates`, and are not published to the PowerShell Gallery. The public TUI commands in 1.6.0 are `Show-PstTuiShowcase`, `New-PstTuiScript`, and `New-PstFunction -Template Tui|InteractiveTui`.
 
 They present an old-school, pre-GUI terminal UI (DOS / Turbo Vision / ncurses style) that you drive with the keyboard. Both scripts browse the module's **current** public template functions.
 

@@ -220,9 +220,14 @@ Describe "Module Integration Tests" {
             
             $expectedFunctions = @(
                 'New-PstFunction',
-                'New-PstModule', 
+                'New-PstModule',
+                'New-PstModuleManifest',
                 'New-PstScript',
-                'Open-PstTuiFunctionSelector'
+                'New-PstTuiScript',
+                'Open-PstTuiFunctionSelector',
+                'Show-PstTuiShowcase',
+                'Get-PstAutomationMode',
+                'Set-PstAutomationMode'
             )
             
             foreach ($function in $expectedFunctions) {

@@ -7,31 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-- Showcase rendering now uses an off-screen frame buffer and dirty-region writes instead of clearing the whole screen on every tick
-- Spinner and Theme demos draw every section, including in-place spinner glyphs
-- `-Style Auto` defaults to a Terminal theme that keeps the host background
-- Terminal theme selected rows stay readable: reverse video on VT, swapped host colours on ConsoleColor, never identical foreground and background
-- Showcase arrow keys apply immediately, drain queued repeats, and redraw only the old and new selected rows
-- Showcase, generated TUI scripts, and InteractiveTui examples restore colours, cursor, and the alternate buffer on exit, and clear a Classic painted background on non-VT hosts
-- Showcase switches console output to UTF-8 when possible and falls back to ASCII Circle/Braille frames so Windows PowerShell 5.1 no longer draws `?` for Unicode spinners
+## [1.6.0] - 2026-12-30
 
 ### Added
 - Reusable private TUI rendering layer under `src/MyPowerShellTemplates/Private/Tui/` (pure string/state helpers plus console I/O with restore)
-- `Show-PstTuiShowcase` — interactive widget gallery with `-Style Terminal|Classic|Modern|Auto`, `-Demo`, and `-ListDemos`
-- `New-PstTuiScript` — scaffolds self-contained Basic or Interactive TUI scripts for PowerShell 5.1 or 7
+- `Show-PstTuiShowcase` — interactive widget gallery with `-Style Terminal|Classic|Modern|Auto`, `-Demo`, `-ListDemos`, and `-Ascii`
+- `New-PstTuiScript` — scaffolds self-contained Basic or Interactive TUI scripts for PowerShell 5.1 or 7 (`-Name`, `-Path`, `-Template`, `-PSVersion`, `-Force`, `-WhatIf`)
 - `New-PstFunction -Template Tui|InteractiveTui` and `-PSVersion 5.1|7` for TUI function scaffolding
-- `docs/TUI-DEVELOPMENT.md` plus unit and end-to-end Pester coverage for the TUI helpers, showcase catalog, and generators
-
-### Fixed
-- Showcase and generated TUI scripts now animate spinners in place on one line, separate from determinate progress bars
-- Showcase Theme demo is a live Classic/Modern preview with swatches, widgets, and capability status
-- `build.ps1` retries PSScriptAnalyzer when it hits the known transient null-reference failure
 - Interactive retro TUI examples in `Examples/InteractiveTui/` (not exported, not packaged for the PowerShell Gallery):
   - `Show-PstInteractiveTui51.ps1` — Windows PowerShell 5.1 compatible keyboard-driven console UI
   - `Show-PstInteractiveTui72.ps1` — PowerShell 7.2+ UI with `$PSStyle`/ANSI, alternate screen, Unicode spinners, and block progress bars
-- `docs/INTERACTIVE-TUI.md` covering key bindings, 5.1 vs 7 differences, and terminal compatibility
-- `tests/Unit/InteractiveTui.Tests.ps1` parser, syntax, helper, and discovery smoke tests
+- `docs/TUI-DEVELOPMENT.md`, `docs/INTERACTIVE-TUI.md`, and `docs/COMMAND-REFERENCE.md`
+- Unit and end-to-end Pester coverage for the TUI helpers, showcase catalog, generators, and InteractiveTui examples (`tests/Unit/TuiHelpers.Tests.ps1`, `tests/Unit/TuiFrame.Tests.ps1`, `tests/Unit/Show-PstTuiShowcase.Tests.ps1`, `tests/Unit/New-PstTuiScript.E2E.Tests.ps1`, `tests/Unit/InteractiveTui.Tests.ps1`)
+
+### Changed
+- `-Style Auto` (the default) uses the Terminal theme and keeps the host background. Classic blue is opt-in. Modern uses PowerShell 7 `$PSStyle`/ANSI when virtual terminal support is available and falls back to Terminal otherwise
+- Showcase Theme demo is a live Terminal/Classic/Modern preview with swatches, widgets, and capability status
+- `Open-PstTuiFunctionSelector` lists `New-PstTuiScript` and prompts for `Name`, `Path`, `Template`, and `PSVersion`
+
+### Fixed
+- Showcase rendering uses an off-screen frame buffer and dirty-region writes instead of clearing the whole screen on every tick
+- Spinner and Theme demos draw every section, including in-place spinner glyphs
+- Showcase and generated TUI scripts animate spinners in place on one line, separate from determinate progress bars
+- Terminal theme selected rows stay readable: reverse video on VT, swapped host colours on ConsoleColor
+- Showcase arrow keys apply immediately, drain queued repeats, and redraw only the old and new selected rows
+- Showcase, generated TUI scripts, and InteractiveTui examples restore colours, cursor, and the alternate buffer on exit, and clear a Classic painted background on non-VT hosts
+- Showcase switches console output to UTF-8 when possible and falls back to ASCII Circle/Braille frames so Windows PowerShell 5.1 no longer draws `?` for Unicode spinners
+- `build.ps1` retries PSScriptAnalyzer when it hits the known transient null-reference failure
 
 ## [1.5.0] - 2026-11-12
 

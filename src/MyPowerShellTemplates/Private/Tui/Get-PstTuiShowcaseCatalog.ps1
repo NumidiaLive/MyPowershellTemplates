@@ -65,7 +65,7 @@ function Get-PstTuiShowcaseCatalog {
         }
         [PSCustomObject]@{
             Name        = 'Theme'
-            Description = 'Live Classic/Modern theme preview with colour swatches'
+            Description = 'Live Terminal/Classic/Modern theme preview with colour swatches'
             Widget      = 'Theme'
         }
     )

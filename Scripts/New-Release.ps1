@@ -35,7 +35,7 @@
     Sets the version to 2.1.0
 
 .EXAMPLE
-    .\New-Release.ps1 -Version "1.5.0-beta1"
+    .\New-Release.ps1 -Version "1.6.0-beta1"
     Creates a pre-release version
 
 .NOTES
