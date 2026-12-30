@@ -55,6 +55,7 @@ The **Theme** demo is a live preview. Use Left/Right or Tab to cycle Terminal, C
 ```powershell
 New-PstTuiScript -Name BuildMenu -Template Basic -PSVersion 5.1 -Path ./scratch
 New-PstTuiScript -Name DeployUi -Template Interactive -PSVersion 7 -Path ./scratch
+New-PstTuiScript -Name BuildMenu -Force
 New-PstTuiScript -Name BuildMenu -WhatIf
 ```
 

@@ -101,3 +101,4 @@ Use detailed verbosity only for troubleshooting:
 - Linux file systems are case-sensitive. Keep file and folder names exact.
 - Prefer Join-Path in tests and scripts over hardcoded separators.
 - The function selector uses a pure console TUI (`Open-PstTuiFunctionSelector`) and works in any interactive terminal on Linux.
+- `Show-PstTuiShowcase` also needs an interactive TTY. Use `Show-PstTuiShowcase -ListDemos` in redirected or CI sessions.

@@ -35,14 +35,17 @@
     Sets the version to 2.1.0
 
 .EXAMPLE
-    .\New-Release.ps1 -Version "1.5.0-beta1"
+    .\New-Release.ps1 -Version "1.6.0-beta1"
     Creates a pre-release version
 
 .NOTES
     Version:        1.0.0
     Author:         NumidiaLive
     Creation Date:  2024-09-14
-    Purpose:        Release automation for MyPowerShellTemplates
+    Purpose:        Historical release helper. Do not use this script to publish.
+                    main is protected. Follow docs/RELEASE-GUIDE.md: bump the
+                    version on dev, merge to main with a merge commit, wait for
+                    tag-from-manifest.yml, then dispatch the Gallery workflow.
 
 .LINK
     https://github.com/NumidiaLive/MyPowershellTemplates

@@ -1,7 +1,7 @@
 function Show-PstTuiShowcase {
     <#
     .SYNOPSIS
-        Opens an interactive gallery of TUI widgets in Classic or Modern style.
+        Opens an interactive gallery of TUI widgets in Terminal, Classic, or Modern style.
 
     .DESCRIPTION
         Demonstrates menu, sub-menu, checkbox, radio, progress, spinner, table,
@@ -40,6 +40,10 @@ function Show-PstTuiShowcase {
     .EXAMPLE
         Show-PstTuiShowcase -ListDemos
         Lists available demos without starting the UI.
+
+    .EXAMPLE
+        Show-PstTuiShowcase -Style Terminal -Demo Spinner -Ascii
+        Opens the spinner demo in the Terminal theme with ASCII glyphs.
 
     .NOTES
         Version:        1.0

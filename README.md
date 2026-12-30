@@ -1,19 +1,33 @@
 # MyPowerShellTemplates
 
+[![CI](https://github.com/NumidiaLive/MyPowershellTemplates/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/NumidiaLive/MyPowershellTemplates/actions/workflows/ci-cd.yml)
+[![PowerShell Gallery Version](https://img.shields.io/powershellgallery/v/MyPowerShellTemplates)](https://www.powershellgallery.com/packages/MyPowerShellTemplates)
+[![PowerShell Gallery Downloads](https://img.shields.io/powershellgallery/dt/MyPowerShellTemplates)](https://www.powershellgallery.com/packages/MyPowerShellTemplates)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/NumidiaLive/MyPowershellTemplates/badge)](https://scorecard.dev/viewer/?uri=github.com/NumidiaLive/MyPowershellTemplates)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 PowerShell module development toolkit focused on template generation, module scaffolding, testing, and maintainable PowerShell practices.
+
+The CI, Scorecard, and Gallery badges populate after the matching public workflows and Gallery metadata are available. Scorecard publishing and code scanning alerts require a public repository. See [docs/PUBLIC-READINESS.md](docs/PUBLIC-READINESS.md).
+
+Current module version: **1.6.0**
 
 ## Quick Start
 
 ```powershell
 Import-Module ./src/MyPowerShellTemplates/MyPowerShellTemplates.psd1 -Force
+Get-Command -Module MyPowerShellTemplates
 ```
 
 ## Documentation
 
 - [Documentation Hub](docs/README.md)
+- [Command reference](docs/COMMAND-REFERENCE.md)
 - [Testing Guide](docs/TESTING-GUIDE.md)
 - [Release Guide](docs/RELEASE-GUIDE.md)
 - [Release Status](docs/RELEASE-STATUS.md)
+- [Public readiness](docs/PUBLIC-READINESS.md)
+- [Security policy](SECURITY.md)
 - [Linux Setup](docs/LINUX-SETUP.md)
 - [Version Control Flow](docs/VERSION-CONTROL-FLOW.md)
 - [Interactive TUI examples](docs/INTERACTIVE-TUI.md)
@@ -21,14 +35,30 @@ Import-Module ./src/MyPowerShellTemplates/MyPowerShellTemplates.psd1 -Force
 
 ## Functions
 
-- `New-PstFunction` — generate a function from a template, the code generator, or a TUI template (`-Template Tui|InteractiveTui`)
-- `New-PstScript` — generate a script from a template or the code generator
-- `New-PstTuiScript` — scaffold a self-contained TUI script (`-Template Basic|Interactive`, `-PSVersion 5.1|7`)
-- `New-PstModule` — scaffold a module
-- `New-PstModuleManifest` — generate a module manifest
-- `Open-PstTuiFunctionSelector` — numbered console menu of template commands (`Open-PstGuiFunctionSelector` alias)
-- `Show-PstTuiShowcase` — interactive widget gallery (`-Style Classic|Modern|Auto`, `-Demo`, `-ListDemos`)
-- `Get-PstAutomationMode` / `Set-PstAutomationMode` — automation environment detection
+| Command | Purpose | Parameters |
+| --- | --- | --- |
+| `New-PstFunction` | Generate a function from a template, the code generator, or a TUI template | `-Verb`, `-Noun`, `-Complexity`, `-ComplexityLevel`, `-Parameters`, `-Synopsis`, `-UseGenerator`, `-Force`, `-IncludeProjectLayout`, `-IncludeTests`, `-Template Default\|Tui\|InteractiveTui`, `-PSVersion 5.1\|7`, `-WhatIf` |
+| `New-PstScript` | Generate a script from a template or the code generator | `-Name`, `-Complexity`, `-ComplexityLevel`, `-Parameters`, `-Synopsis`, `-UseGenerator`, `-Force`, `-IncludeProjectLayout`, `-IncludeTests`, `-WhatIf` |
+| `New-PstTuiScript` | Scaffold a self-contained TUI script | `-Name`, `-Path`, `-Template Basic\|Interactive`, `-PSVersion 5.1\|7`, `-Force`, `-WhatIf` |
+| `New-PstModule` | Scaffold a module | `-Path`, `-Complexity`, `-UseGenerator`, `-IncludeProjectLayout`, `-GenerateDocs`, `-WhatIf` |
+| `New-PstModuleManifest` | Generate a module manifest | `-PublicFolderPath`, `-ManifestPath`, `-RootModule`, `-WhatIf` |
+| `Open-PstTuiFunctionSelector` | Numbered console menu of template commands (`Open-PstGuiFunctionSelector` alias) | none |
+| `Show-PstTuiShowcase` | Interactive widget gallery | `-Style Terminal\|Classic\|Modern\|Auto`, `-Demo`, `-ListDemos`, `-Ascii` |
+| `Get-PstAutomationMode` | Read automation environment detection | `-Detailed` |
+| `Set-PstAutomationMode` | Override automation environment detection | `-Enabled`, `-PassThru`, `-WhatIf` |
+
+### Examples
+
+```powershell
+New-PstFunction -Verb Get -Noun UserData
+New-PstFunction -Verb Show -Noun BuildMenu -Template InteractiveTui -PSVersion 7
+New-PstTuiScript -Name DeployUi -Template Interactive -PSVersion 7 -Path ./scripts
+Show-PstTuiShowcase -ListDemos
+Show-PstTuiShowcase -Style Classic -Demo Progress
+Open-PstTuiFunctionSelector
+```
+
+See [docs/COMMAND-REFERENCE.md](docs/COMMAND-REFERENCE.md) for parameter details and more examples.
 
 ## Repository Layout
 

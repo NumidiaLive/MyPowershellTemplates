@@ -391,14 +391,14 @@ For the MyPowerShellTemplates module, we can implement a `-ComplexityLevel` para
 
 ```powershell
 # Function creation with complexity levels
-New-PstFunction -FunctionName "Get-UserInfo" -ComplexityLevel Basic
-New-PstFunction -FunctionName "Set-UserPermissions" -ComplexityLevel Complex
+New-PstFunction -Verb Get -Noun UserInfo -ComplexityLevel Basic
+New-PstFunction -Verb Set -Noun UserPermissions -ComplexityLevel Complex
 
-# Script creation with complexity levels  
-New-PstScript -ScriptName "DailyMaintenance" -ComplexityLevel Moderate
+# Script creation with complexity levels
+New-PstScript -Name DailyMaintenance -ComplexityLevel Moderate
 
-# Module creation with complexity levels
-New-PstModule -ModuleName "UserManagement" -ComplexityLevel Complex
+# Module creation with generator complexity
+New-PstModule -Path ./UserManagement -UseGenerator -Complexity Advanced
 ```
 
 ### Benefits:

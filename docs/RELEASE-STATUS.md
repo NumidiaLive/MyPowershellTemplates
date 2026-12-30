@@ -1,70 +1,59 @@
-# Manual Release Process for MyPowerShellTemplates
+# Release status
 
-## Summary
-✅ Module version updated to 1.0.0
-✅ Module tests successfully 
-✅ Module imports correctly with 7 functions
+Related documents:
 
-## Next Steps to Complete Release:
+- [RELEASE-GUIDE.md](RELEASE-GUIDE.md) — full `dev` → `main` → Gallery procedure
+- [VERSION-CONTROL-FLOW.md](VERSION-CONTROL-FLOW.md) — branch roles
+- [PUBLIC-READINESS.md](PUBLIC-READINESS.md) — owner-only settings before going public
 
-### 1. Commit the version change
-```powershell
-git add src/MyPowerShellTemplates/MyPowerShellTemplates.psd1
-git commit -m "chore: bump version to 1.0.0"
-```
+## Current snapshot
 
-### 2. Create and push release tag
-```powershell
-git tag v1.0.0
-git push origin main
-git push origin v1.0.0
-```
+- Published version: **1.5.0** (tag `v1.5.0`, PowerShell Gallery)
+- Next version after the 1.6.0 prep lands on `dev`: **1.6.0**
+- `dev` contains PRs #27, #28, and #29 since the v1.5.0 tag:
+  - Interactive TUI examples in `Examples/InteractiveTui/`
+  - Public `Show-PstTuiShowcase` and `New-PstTuiScript`
+  - `New-PstFunction -Template Tui|InteractiveTui -PSVersion`
+  - Flicker-free TUI rendering, Terminal theme default, UTF-8/ASCII fallback, and exit cleanup
+- v1.5.0 pull request #24 was squash-merged to `main` by mistake. Future
+  `dev` → `main` merges must use **Create a merge commit**.
 
-### 3. Monitor GitHub Actions
-The release workflow should automatically trigger when the v1.0.0 tag is pushed:
-- Go to: https://github.com/NumidiaLive/MyPowershellTemplates/actions
-- Look for "Release to PowerShell Gallery" workflow
-- Monitor the pipeline stages
+## What the 1.6.0 prep does
 
-### 4. Required Setup (One-time)
-Before the release can complete, you need to:
+- Bumps `ModuleVersion` to `1.6.0`
+- Adds release notes and changelog entries
+- Documents every public command and parameter
 
-1. **Get PowerShell Gallery API Key**
-   - Visit: https://www.powershellgallery.com/
-   - Sign in and go to "Account" → "API Keys"  
-   - Create new key named "MyPowerShellTemplates"
-   - Copy the generated key
+The public-readiness work (release guide, security workflows, badges, and
+owner settings checklist) is stacked on that prep and should merge to `dev`
+after the 1.6.0 prep pull request.
 
-2. **Add to GitHub Repository Secrets**
-   - Go to: https://github.com/NumidiaLive/MyPowershellTemplates/settings/secrets/actions
-   - Click "New repository secret"
-   - Name: `PSGALLERY_API_KEY`
-   - Value: [paste your API key]
-   - Click "Add secret"
+## What this prep does not do
 
-### 5. What the Automation Will Do:
-1. ✅ Validate all tests pass
-2. ✅ Build release package  
-3. 🚀 Publish to PowerShell Gallery
-4. 📋 Create GitHub Release
-5. 📧 Notify of success
+- Merge to `main`
+- Create a git tag
+- Publish to the PowerShell Gallery
+- Change repository visibility
+- Change branch protection or other repository settings
 
-### 6. After Release:
-Users will be able to install with:
-```powershell
-Install-Module -Name MyPowerShellTemplates
-```
+## Release after the 1.6.0 prep is merged to `dev`
 
-## Current Status:
-- ✅ Version bumped to 1.0.0
-- ✅ Module tested and working
-- ⏳ Ready for git tag and release
-- ⏳ Needs PowerShell Gallery API key setup
+Only the owner merges to `main` and dispatches the Gallery release.
 
-Run these commands when ready:
+1. Open a pull request from `dev` into `main`.
+2. Wait for the six required checks, including `Security Scan` (it runs
+   because the base is `main`).
+3. Merge with a merge commit: `gh pr merge <number> --merge`.
+4. Wait for `tag-from-manifest.yml` to create `v1.6.0`. A bot-pushed tag does
+   **not** start the Gallery workflow.
+5. Dispatch from `main`:
+
 ```bash
-git add .
-git commit -m "chore: bump version to 1.0.0 for initial release"  
-git tag v1.0.0
-git push origin main --tags
+gh workflow run "Release to PowerShell Gallery" --ref main -f version=1.6.0
 ```
+
+6. Approve the `production` environment, then verify with `Find-Module` and a
+   clean-session `Install-Module`.
+
+See [RELEASE-GUIDE.md](RELEASE-GUIDE.md) for the full protected-branch flow,
+rollback, and hotfix steps.

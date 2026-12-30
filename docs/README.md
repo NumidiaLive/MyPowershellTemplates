@@ -4,7 +4,8 @@ Welcome to the MyPowerShellTemplates documentation hub. This project provides a 
 
 ## 📋 Table of Contents
 
-- [INTELLIGENT-CODE-GENERATION](INTELLIGENT-CODE-GENERATION.md) - **NEW!** Intelligent code generation system
+- [COMMAND-REFERENCE](COMMAND-REFERENCE.md) - Public commands, parameters, and examples
+- [INTELLIGENT-CODE-GENERATION](INTELLIGENT-CODE-GENERATION.md) - Intelligent code generation system
 - [LINUX-SETUP](LINUX-SETUP.md) - Linux system install and first-run test prep
 - [INTERACTIVE-TUI](INTERACTIVE-TUI.md) - Retro keyboard-driven TUI examples for PowerShell 5.1 and 7.2+
 - [TUI-DEVELOPMENT](TUI-DEVELOPMENT.md) - Showcase, TUI script generation, and end-to-end testing
@@ -13,7 +14,9 @@ Welcome to the MyPowerShellTemplates documentation hub. This project provides a 
 - [TESTING-GUIDE](TESTING-GUIDE.md) - Testing standards and Pester integration
 - [RELEASE-GUIDE](RELEASE-GUIDE.md) - Release process documentation
 - [RELEASE-STATUS](RELEASE-STATUS.md) - Current release readiness snapshot
+- [PUBLIC-READINESS](PUBLIC-READINESS.md) - Owner-only GitHub settings before going public
 - [VERSION-CONTROL-FLOW](VERSION-CONTROL-FLOW.md) - Branching, PR, and merge strategy
+- [SECURITY](../SECURITY.md) - Supported versions and private vulnerability reporting
 
 ## 🎯 Quick Start
 
@@ -32,6 +35,10 @@ New-PstModule -Path "./modules/MyNewModule"
 
 # Open the TUI selector (cross-platform console menu)
 Open-PstTuiFunctionSelector
+
+# List showcase demos, then scaffold a TUI script
+Show-PstTuiShowcase -ListDemos
+New-PstTuiScript -Name BuildMenu -Template Basic -PSVersion 5.1
 ```
 
 ### Intelligent Code Generation (New!)
@@ -84,8 +91,21 @@ MyPowerShellTemplates/
 - #documentation #obsidian #help
 - See [RELEASE-GUIDE.md](RELEASE-GUIDE.md) and [TESTING-GUIDE.md](TESTING-GUIDE.md).
 
+## Public commands
+
+See [COMMAND-REFERENCE.md](COMMAND-REFERENCE.md) for every exported function and parameter.
+
+- `New-PstFunction` — templates, generator, or `-Template Tui|InteractiveTui`
+- `New-PstScript` — script templates or generator
+- `New-PstTuiScript` — self-contained TUI scripts
+- `New-PstModule` / `New-PstModuleManifest` — module scaffolding
+- `Open-PstTuiFunctionSelector` — numbered template menu
+- `Show-PstTuiShowcase` — widget gallery (`-Style`, `-Demo`, `-ListDemos`, `-Ascii`)
+- `Get-PstAutomationMode` / `Set-PstAutomationMode` — automation detection
+
 ## 🔄 Recent Updates
 
+- **2026-12-30**: 1.6.0 TUI showcase, script generators, and flicker-free rendering
 - **2025-12-03**: Intelligent Code Generation system released (Epic #7)
   - New `-UseGenerator` switch for dynamic code generation
   - Three complexity levels: Basic, Standard, Advanced
