@@ -746,10 +746,8 @@ function Restore-PstTui72ConsoleState {
 
     if ($SavedState.UsedVirtualTerminal) {
         try {
-            $reset = $PSStyle.Reset
-            $showCursor = "`e[?25h"
             $leaveAlt = $SavedState.UsedAlternateBuffer ? "`e[?1049l" : ''
-            [Console]::Write("$leaveAlt$showCursor$reset")
+            [Console]::Write("`e[?2026l`e[0m$leaveAlt`e[?25h")
         }
         catch {
             Write-Debug 'VT restore skipped.'
@@ -757,10 +755,19 @@ function Restore-PstTui72ConsoleState {
     }
 
     try { [Console]::TreatControlCAsInput = [bool]$SavedState.TreatControlCAsInput } catch { Write-Debug 'TreatControlCAsInput restore skipped.' }
-    try { [Console]::ForegroundColor = $SavedState.ForegroundColor } catch { Write-Debug 'Foreground restore skipped.' }
-    try { [Console]::BackgroundColor = $SavedState.BackgroundColor } catch { Write-Debug 'Background restore skipped.' }
-    try { [Console]::ResetColor() } catch { Write-Debug 'ResetColor skipped.' }
+    try { [Console]::ForegroundColor = $SavedState.ForegroundColor } catch { try { [Console]::ResetColor() } catch { Write-Debug 'Foreground restore skipped.' } }
+    try { [Console]::BackgroundColor = $SavedState.BackgroundColor } catch { try { [Console]::ResetColor() } catch { Write-Debug 'Background restore skipped.' } }
     try { [Console]::CursorVisible = [bool]$SavedState.CursorVisible } catch { Write-Debug 'Cursor restore skipped.' }
+    if (-not $SavedState.UsedVirtualTerminal) {
+        try {
+            [Console]::ForegroundColor = $SavedState.ForegroundColor
+            [Console]::BackgroundColor = $SavedState.BackgroundColor
+            [Console]::Clear()
+        }
+        catch {
+            Write-Debug 'Background clear skipped.'
+        }
+    }
 }
 
 function Get-PstTui72WindowSize {

@@ -401,17 +401,17 @@ function Format-PstTuiMenu {
         [int]$Width = 40
     )
 
-    $lines = @()
     $count = @($Item).Count
     $safeIndex = Resolve-PstTuiRadioIndex -Index $SelectedIndex -Count $count
+    $lines = New-Object 'System.Collections.Generic.List[string]'
     for ($i = 0; $i -lt $count; $i++) {
         $prefix = '  '
         if ($i -eq $safeIndex) {
             $prefix = '> '
         }
-        $lines += Format-PstTuiPad -Text ($prefix + $Item[$i]) -Width $Width
+        [void]$lines.Add((Format-PstTuiPad -Text ($prefix + $Item[$i]) -Width $Width))
     }
-    return [string[]]$lines
+    return [string[]]$lines.ToArray()
 }
 
 function Format-PstTuiCheckboxList {
@@ -433,9 +433,9 @@ function Format-PstTuiCheckboxList {
         [int]$Width = 40
     )
 
-    $lines = @()
     $count = @($Item).Count
     $safeIndex = Resolve-PstTuiRadioIndex -Index $SelectedIndex -Count $count
+    $lines = New-Object 'System.Collections.Generic.List[string]'
     for ($i = 0; $i -lt $count; $i++) {
         $mark = '[ ]'
         if ($i -lt @($Checked).Count -and [bool]$Checked[$i]) {
@@ -445,9 +445,9 @@ function Format-PstTuiCheckboxList {
         if ($i -eq $safeIndex) {
             $prefix = '> '
         }
-        $lines += Format-PstTuiPad -Text ('{0}{1} {2}' -f $prefix, $mark, $Item[$i]) -Width $Width
+        [void]$lines.Add((Format-PstTuiPad -Text ('{0}{1} {2}' -f $prefix, $mark, $Item[$i]) -Width $Width))
     }
-    return [string[]]$lines
+    return [string[]]$lines.ToArray()
 }
 
 function Format-PstTuiRadioList {
@@ -465,9 +465,9 @@ function Format-PstTuiRadioList {
         [int]$Width = 40
     )
 
-    $lines = @()
     $count = @($Item).Count
     $safeIndex = Resolve-PstTuiRadioIndex -Index $SelectedIndex -Count $count
+    $lines = New-Object 'System.Collections.Generic.List[string]'
     for ($i = 0; $i -lt $count; $i++) {
         $mark = '( )'
         if ($i -eq $safeIndex) {
@@ -477,9 +477,9 @@ function Format-PstTuiRadioList {
         if ($i -eq $safeIndex) {
             $prefix = '> '
         }
-        $lines += Format-PstTuiPad -Text ('{0}{1} {2}' -f $prefix, $mark, $Item[$i]) -Width $Width
+        [void]$lines.Add((Format-PstTuiPad -Text ('{0}{1} {2}' -f $prefix, $mark, $Item[$i]) -Width $Width))
     }
-    return [string[]]$lines
+    return [string[]]$lines.ToArray()
 }
 
 function Format-PstTuiTable {
@@ -720,6 +720,38 @@ function Resolve-PstTuiStyle {
     return 'Terminal'
 }
 
+function Get-PstTuiContrastPair {
+    <#
+    .SYNOPSIS
+        Swaps host foreground and background for a selected row, never leaving fg equal to bg.
+    #>
+    [CmdletBinding()]
+    [OutputType([hashtable])]
+    param (
+        [Parameter(Mandatory = $false)]
+        [ConsoleColor]$HostForeground = [ConsoleColor]::Gray,
+
+        [Parameter(Mandatory = $false)]
+        [ConsoleColor]$HostBackground = [ConsoleColor]::Black
+    )
+
+    $selectFg = $HostBackground
+    $selectBg = $HostForeground
+    if ($selectFg -eq $selectBg) {
+        $selectFg = [ConsoleColor]::Black
+        $selectBg = [ConsoleColor]::Gray
+        if ($HostBackground -eq [ConsoleColor]::Gray -or $HostBackground -eq [ConsoleColor]::White) {
+            $selectFg = [ConsoleColor]::White
+            $selectBg = [ConsoleColor]::Black
+        }
+    }
+
+    return @{
+        Foreground = $selectFg
+        Background = $selectBg
+    }
+}
+
 function Get-PstTuiTheme {
     <#
     .SYNOPSIS
@@ -740,7 +772,13 @@ function Get-PstTuiTheme {
         [bool]$UseVirtualTerminal = $false,
 
         [Parameter(Mandatory = $false)]
-        [bool]$UseTrueColor = $false
+        [bool]$UseTrueColor = $false,
+
+        [Parameter(Mandatory = $false)]
+        [ConsoleColor]$HostForeground = [ConsoleColor]::Gray,
+
+        [Parameter(Mandatory = $false)]
+        [ConsoleColor]$HostBackground = [ConsoleColor]::Black
     )
 
     $resolved = Resolve-PstTuiStyle -Style $Style -UseVirtualTerminal $UseVirtualTerminal
@@ -774,10 +812,25 @@ function Get-PstTuiTheme {
         AccentAnsi          = ''
         SelectFgAnsi        = ''
         SelectBgAnsi        = ''
+        SelectReverse       = $false
         StatusFgAnsi        = ''
         StatusBgAnsi        = ''
         BarAnsi             = ''
         ResetAnsi           = ''
+        HostForeground      = $HostForeground
+        HostBackground      = $HostBackground
+    }
+
+    if ($useTerminal) {
+        $pair = Get-PstTuiContrastPair -HostForeground $HostForeground -HostBackground $HostBackground
+        $theme.SelectForeground = $pair.Foreground
+        $theme.SelectBackground = $pair.Background
+        $theme.SelectReverse = $true
+        if ($useVt) {
+            $esc = [char]27
+            $theme.SelectFgAnsi = ('{0}[1m{0}[7m' -f $esc)
+            $theme.SelectBgAnsi = ''
+        }
     }
 
     if ($useVt) {
@@ -790,8 +843,10 @@ function Get-PstTuiTheme {
                     $theme.TitleAnsi = [string]$styleValue.Foreground.FromRgb(120, 220, 255)
                     $theme.TextAnsi = [string]$styleValue.Foreground.FromRgb(230, 230, 230)
                     $theme.AccentAnsi = [string]$styleValue.Foreground.FromRgb(255, 210, 90)
-                    $theme.SelectFgAnsi = [string]$styleValue.Foreground.FromRgb(20, 24, 32)
-                    $theme.SelectBgAnsi = [string]$styleValue.Background.FromRgb(120, 220, 255)
+                    if (-not $useTerminal) {
+                        $theme.SelectFgAnsi = [string]$styleValue.Foreground.FromRgb(20, 24, 32)
+                        $theme.SelectBgAnsi = [string]$styleValue.Background.FromRgb(120, 220, 255)
+                    }
                     $theme.StatusFgAnsi = [string]$styleValue.Foreground.FromRgb(20, 24, 32)
                     $theme.StatusBgAnsi = [string]$styleValue.Background.FromRgb(180, 190, 210)
                     $theme.BarAnsi = [string]$styleValue.Foreground.FromRgb(90, 200, 140)
@@ -802,14 +857,18 @@ function Get-PstTuiTheme {
                     $theme.TitleAnsi = [string]$styleValue.Foreground.Cyan
                     $theme.TextAnsi = [string]$styleValue.Foreground.White
                     $theme.AccentAnsi = [string]$styleValue.Foreground.Yellow
-                    $theme.SelectFgAnsi = [string]$styleValue.Foreground.Black
-                    $theme.SelectBgAnsi = [string]$styleValue.Background.Cyan
+                    if (-not $useTerminal) {
+                        $theme.SelectFgAnsi = [string]$styleValue.Foreground.Black
+                        $theme.SelectBgAnsi = [string]$styleValue.Background.Cyan
+                    }
                     $theme.StatusFgAnsi = [string]$styleValue.Foreground.Black
                     $theme.StatusBgAnsi = [string]$styleValue.Background.White
                     $theme.BarAnsi = [string]$styleValue.Foreground.Green
                     $theme.WarningAnsi = [string]$styleValue.Foreground.Yellow
                     $theme.ErrorAnsi = [string]$styleValue.Foreground.Red
-                    $theme.SelectBackground = [ConsoleColor]::Cyan
+                    if (-not $useTerminal) {
+                        $theme.SelectBackground = [ConsoleColor]::Cyan
+                    }
                 }
             }
         }
@@ -821,6 +880,12 @@ function Get-PstTuiTheme {
             $theme.ProgressStyle = 'Classic'
             $theme.SpinnerStyle = 'Classic'
             $theme.Box = Get-PstTuiBoxDrawingSet -ForceAscii
+            $pair = Get-PstTuiContrastPair -HostForeground $HostForeground -HostBackground $HostBackground
+            $theme.SelectForeground = $pair.Foreground
+            $theme.SelectBackground = $pair.Background
+            $theme.SelectReverse = $true
+            $theme.SelectFgAnsi = ''
+            $theme.SelectBgAnsi = ''
         }
     }
 

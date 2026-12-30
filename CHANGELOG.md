@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Showcase rendering now uses an off-screen frame buffer and dirty-region writes instead of clearing the whole screen on every tick
 - Spinner and Theme demos draw every section, including in-place spinner glyphs
 - `-Style Auto` defaults to a Terminal theme that keeps the host background
+- Terminal theme selected rows stay readable: reverse video on VT, swapped host colours on ConsoleColor, never identical foreground and background
+- Showcase arrow keys apply immediately, drain queued repeats, and redraw only the old and new selected rows
+- Showcase, generated TUI scripts, and InteractiveTui examples restore colours, cursor, and the alternate buffer on exit, and clear a Classic painted background on non-VT hosts
 
 ### Added
 - Reusable private TUI rendering layer under `src/MyPowerShellTemplates/Private/Tui/` (pure string/state helpers plus console I/O with restore)

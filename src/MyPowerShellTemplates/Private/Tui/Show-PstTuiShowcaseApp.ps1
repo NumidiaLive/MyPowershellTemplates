@@ -55,7 +55,7 @@ function Format-PstTuiShowcaseDemoFrame {
             for ($i = 0; $i -lt $border.Count; $i++) {
                 Set-PstTuiFrameText -Frame $frame -Left 2 -Top (6 + $i) -Text $border[$i] -ForegroundColor $Theme.TitleForeground -BackgroundColor $Theme.Background
             }
-            Set-PstTuiFrameText -Frame $frame -Left 2 -Top 10 -Text '> Selected row' -ForegroundColor $Theme.SelectForeground -BackgroundColor $Theme.SelectBackground
+            Set-PstTuiFrameText -Frame $frame -Left 2 -Top 10 -Text '> Selected row' -ForegroundColor $Theme.SelectForeground -BackgroundColor $Theme.SelectBackground -AnsiPrefix ($Theme.SelectFgAnsi + $Theme.SelectBgAnsi) -KeepBackground
             Set-PstTuiFrameText -Frame $frame -Left 2 -Top 11 -Text '  Unselected row' -ForegroundColor $Theme.TextForeground -BackgroundColor $Theme.Background
             $bar = Format-PstTuiProgressBar -Percent 50 -Width 20 -Style Classic
             Set-PstTuiFrameText -Frame $frame -Left 2 -Top 13 -Text ('Progress  ' + $bar) -ForegroundColor $Theme.AccentForeground -BackgroundColor $Theme.Background
@@ -120,14 +120,8 @@ function Show-PstTuiShowcaseDemo {
                 Write-PstTuiAt -Left 2 -Top 6 -Text (Format-PstTuiPad -Text ('Classic: ' + $classic) -Width $width) -AnsiPrefix $Theme.TextAnsi -ForegroundColor $Theme.TextForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
                 Write-PstTuiAt -Left 2 -Top 7 -Text (Format-PstTuiPad -Text ('Modern:  ' + $modern) -Width $width) -AnsiPrefix $Theme.TextAnsi -ForegroundColor $Theme.TextForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
                 [void](Complete-PstTuiFrame)
-                Start-Sleep -Milliseconds 120
-                try {
-                    if ([Console]::KeyAvailable) {
-                        [void][Console]::ReadKey($true)
-                        break
-                    }
-                }
-                catch {
+                $idle = Read-PstTuiIdleKey -IdleMilliseconds 120
+                if ($null -ne $idle) {
                     break
                 }
             }
@@ -149,15 +143,9 @@ function Show-PstTuiShowcaseDemo {
                     $row++
                 }
                 [void](Complete-PstTuiFrame)
-                Start-Sleep -Milliseconds 90
                 $tick++
-                try {
-                    if ([Console]::KeyAvailable) {
-                        [void][Console]::ReadKey($true)
-                        $finished = $true
-                    }
-                }
-                catch {
+                $idle = Read-PstTuiIdleKey -IdleMilliseconds 90
+                if ($null -ne $idle) {
                     $finished = $true
                 }
             }
@@ -220,7 +208,11 @@ function Show-PstTuiShowcaseDemo {
             $tick = 0
             $running = $true
             while ($running) {
-                $preview = Get-PstTuiTheme -Style $previewStyle -UseVirtualTerminal $useVt -UseTrueColor $useTrueColor
+                $hostFg = [ConsoleColor]::Gray
+                $hostBg = [ConsoleColor]::Black
+                if ($Theme.ContainsKey('HostForeground')) { $hostFg = $Theme.HostForeground }
+                if ($Theme.ContainsKey('HostBackground')) { $hostBg = $Theme.HostBackground }
+                $preview = Get-PstTuiTheme -Style $previewStyle -UseVirtualTerminal $useVt -UseTrueColor $useTrueColor -HostForeground $hostFg -HostBackground $hostBg
                 $note = ''
                 if ($previewStyle -eq 'Modern' -and $preview.Style -ne 'Modern') {
                     $note = 'Modern requested, fell back to Terminal (VT unavailable)'
@@ -235,7 +227,7 @@ function Show-PstTuiShowcaseDemo {
                 $row++
                 Write-PstTuiAt -Left 2 -Top $row -Text ' Text ' -AnsiPrefix $preview.TextAnsi -ForegroundColor $preview.TextForeground -BackgroundColor $preview.Background -UseVirtualTerminal $preview.UseVirtualTerminal
                 Write-PstTuiAt -Left 10 -Top $row -Text ' Accent ' -AnsiPrefix $preview.AccentAnsi -ForegroundColor $preview.AccentForeground -BackgroundColor $preview.Background -UseVirtualTerminal $preview.UseVirtualTerminal
-                Write-PstTuiAt -Left 20 -Top $row -Text ' Select ' -AnsiPrefix ($preview.SelectFgAnsi + $preview.SelectBgAnsi) -ForegroundColor $preview.SelectForeground -BackgroundColor $preview.SelectBackground -UseVirtualTerminal $preview.UseVirtualTerminal
+                Write-PstTuiAt -Left 20 -Top $row -Text ' Select ' -AnsiPrefix ($preview.SelectFgAnsi + $preview.SelectBgAnsi) -ForegroundColor $preview.SelectForeground -BackgroundColor $preview.SelectBackground -UseVirtualTerminal $preview.UseVirtualTerminal -KeepBackground
                 Write-PstTuiAt -Left 30 -Top $row -Text ' Warn ' -AnsiPrefix $preview.WarningAnsi -ForegroundColor $preview.WarningForeground -BackgroundColor $preview.Background -UseVirtualTerminal $preview.UseVirtualTerminal
                 Write-PstTuiAt -Left 38 -Top $row -Text ' Error ' -AnsiPrefix $preview.ErrorAnsi -ForegroundColor $preview.ErrorForeground -BackgroundColor $preview.Background -UseVirtualTerminal $preview.UseVirtualTerminal
                 $row += 2
@@ -253,7 +245,7 @@ function Show-PstTuiShowcaseDemo {
                 $row++
 
                 if ($row -lt ($size.Height - 3)) {
-                    Write-PstTuiAt -Left 2 -Top $row -Text (Format-PstTuiPad -Text '> Selected row' -Width ([Math]::Min(24, $width))) -AnsiPrefix ($preview.SelectFgAnsi + $preview.SelectBgAnsi) -ForegroundColor $preview.SelectForeground -BackgroundColor $preview.SelectBackground -UseVirtualTerminal $preview.UseVirtualTerminal
+                    Write-PstTuiAt -Left 2 -Top $row -Text (Format-PstTuiPad -Text '> Selected row' -Width ([Math]::Min(24, $width))) -AnsiPrefix ($preview.SelectFgAnsi + $preview.SelectBgAnsi) -ForegroundColor $preview.SelectForeground -BackgroundColor $preview.SelectBackground -UseVirtualTerminal $preview.UseVirtualTerminal -KeepBackground
                     $row++
                 }
                 if ($row -lt ($size.Height - 3)) {
@@ -281,29 +273,23 @@ function Show-PstTuiShowcaseDemo {
                 }
 
                 [void](Complete-PstTuiFrame)
-                Start-Sleep -Milliseconds 90
                 $tick++
-                try {
-                    if ([Console]::KeyAvailable) {
-                        $key = [Console]::ReadKey($true)
-                        if ($key.Key -eq [ConsoleKey]::Escape -or $key.Key -eq [ConsoleKey]::Enter -or $key.Key -eq [ConsoleKey]::Q) {
-                            $running = $false
-                        }
-                        elseif ($key.Key -eq [ConsoleKey]::LeftArrow -or $key.Key -eq [ConsoleKey]::RightArrow -or $key.Key -eq [ConsoleKey]::Tab) {
-                            $styleIndex = 0
-                            for ($s = 0; $s -lt $styleCycle.Count; $s++) {
-                                if ($styleCycle[$s] -eq $previewStyle) { $styleIndex = $s }
-                            }
-                            $delta = 1
-                            if ($key.Key -eq [ConsoleKey]::LeftArrow) { $delta = -1 }
-                            $styleIndex = Move-PstTuiMenuIndex -Index $styleIndex -Count $styleCycle.Count -Delta $delta
-                            $previewStyle = $styleCycle[$styleIndex]
-                            Reset-PstTuiFrameHistory
-                        }
+                $key = Read-PstTuiIdleKey -IdleMilliseconds 90
+                if ($null -ne $key) {
+                    if ($key.Key -eq [ConsoleKey]::Escape -or $key.Key -eq [ConsoleKey]::Enter -or $key.Key -eq [ConsoleKey]::Q) {
+                        $running = $false
                     }
-                }
-                catch {
-                    $running = $false
+                    elseif ($key.Key -eq [ConsoleKey]::LeftArrow -or $key.Key -eq [ConsoleKey]::RightArrow -or $key.Key -eq [ConsoleKey]::Tab) {
+                        $styleIndex = 0
+                        for ($s = 0; $s -lt $styleCycle.Count; $s++) {
+                            if ($styleCycle[$s] -eq $previewStyle) { $styleIndex = $s }
+                        }
+                        $delta = 1
+                        if ($key.Key -eq [ConsoleKey]::LeftArrow) { $delta = -1 }
+                        $styleIndex = Move-PstTuiMenuIndex -Index $styleIndex -Count $styleCycle.Count -Delta $delta
+                        $previewStyle = $styleCycle[$styleIndex]
+                        Reset-PstTuiFrameHistory
+                    }
                 }
             }
         }
@@ -366,6 +352,14 @@ function Invoke-PstTuiShowcase {
 
         $index = 0
         $running = $true
+        $painted = $false
+        $previousIndex = $index
+        $labels = New-Object 'System.Collections.Generic.List[string]'
+        foreach ($item in $catalog) {
+            [void]$labels.Add(('{0,-12} {1}' -f $item.Name, $item.Description))
+        }
+        $labelArray = [string[]]$labels.ToArray()
+
         while ($running) {
             if ($script:PstTuiSessionState -and $script:PstTuiSessionState.CancelRequested) {
                 break
@@ -373,33 +367,55 @@ function Invoke-PstTuiShowcase {
 
             $size = Get-PstTuiWindowSize
             $width = $size.Width - 5
-            Show-PstTuiFrameChrome -Theme $Theme -Title 'MyPowerShellTemplates TUI Showcase' -Breadcrumb ('Style: ' + $Theme.Style) -StatusHint 'Up/Down Move  Enter Open  C View code  Esc Quit'
-            $labels = @()
-            foreach ($item in $catalog) {
-                $labels += ('{0,-12} {1}' -f $item.Name, $item.Description)
+            $lines = @(Format-PstTuiMenu -Item $labelArray -SelectedIndex $index -Width $width)
+            $moved = $false
+            if ($painted -and $previousIndex -ne $index) {
+                $moved = Update-PstTuiMenuSelectionRow -Line $lines -PreviousIndex $previousIndex -SelectedIndex $index -Top 3 -Theme $Theme
             }
-            $lines = @(Format-PstTuiMenu -Item $labels -SelectedIndex $index -Width $width)
-            Write-PstTuiMenuLine -Line $lines -SelectedIndex $index -Top 3 -Theme $Theme
-            [void](Complete-PstTuiFrame)
+            if (-not $moved) {
+                Show-PstTuiFrameChrome -Theme $Theme -Title 'MyPowerShellTemplates TUI Showcase' -Breadcrumb ('Style: ' + $Theme.Style) -StatusHint 'Up/Down Move  Enter Open  C View code  Esc Quit'
+                Write-PstTuiMenuLine -Line $lines -SelectedIndex $index -Top 3 -Theme $Theme
+                [void](Complete-PstTuiFrame)
+            }
+            $painted = $true
+            $previousIndex = $index
 
-            $key = Read-PstTuiKey
-            if ($key.Key -eq [ConsoleKey]::C -and ($key.Modifiers -band [ConsoleModifiers]::Control)) {
-                break
-            }
-            if ($key.Key -eq [ConsoleKey]::Escape -or $key.Key -eq [ConsoleKey]::Q) {
-                $running = $false
-            }
-            elseif ($key.Key -eq [ConsoleKey]::UpArrow) {
-                $index = Move-PstTuiMenuIndex -Index $index -Count $names.Count -Delta -1
-            }
-            elseif ($key.Key -eq [ConsoleKey]::DownArrow -or $key.Key -eq [ConsoleKey]::Tab) {
-                $index = Move-PstTuiMenuIndex -Index $index -Count $names.Count -Delta 1
-            }
-            elseif ($key.Key -eq [ConsoleKey]::C) {
-                Show-PstTuiShowcaseCode -Name $names[$index] -Theme $Theme
-            }
-            elseif ($key.Key -eq [ConsoleKey]::Enter) {
-                Show-PstTuiShowcaseDemo -Name $names[$index] -Theme $Theme
+            $pending = $true
+            while ($pending -and $running) {
+                $key = Read-PstTuiKey
+                if ($key.Key -eq [ConsoleKey]::C -and ($key.Modifiers -band [ConsoleModifiers]::Control)) {
+                    $running = $false
+                    break
+                }
+                if ($key.Key -eq [ConsoleKey]::Escape -or $key.Key -eq [ConsoleKey]::Q) {
+                    $running = $false
+                }
+                elseif ($key.Key -eq [ConsoleKey]::UpArrow) {
+                    $index = Move-PstTuiMenuIndex -Index $index -Count $names.Count -Delta -1
+                }
+                elseif ($key.Key -eq [ConsoleKey]::DownArrow -or $key.Key -eq [ConsoleKey]::Tab) {
+                    $index = Move-PstTuiMenuIndex -Index $index -Count $names.Count -Delta 1
+                }
+                elseif ($key.Key -eq [ConsoleKey]::C) {
+                    Show-PstTuiShowcaseCode -Name $names[$index] -Theme $Theme
+                    $painted = $false
+                    Reset-PstTuiFrameHistory
+                }
+                elseif ($key.Key -eq [ConsoleKey]::Enter) {
+                    Show-PstTuiShowcaseDemo -Name $names[$index] -Theme $Theme
+                    $painted = $false
+                    Reset-PstTuiFrameHistory
+                }
+
+                $pending = $false
+                try {
+                    if ($running -and [Console]::KeyAvailable -and ($key.Key -eq [ConsoleKey]::UpArrow -or $key.Key -eq [ConsoleKey]::DownArrow -or $key.Key -eq [ConsoleKey]::Tab)) {
+                        $pending = $true
+                    }
+                }
+                catch {
+                    $pending = $false
+                }
             }
         }
     }

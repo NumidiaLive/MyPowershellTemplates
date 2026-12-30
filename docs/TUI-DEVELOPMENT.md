@@ -22,9 +22,11 @@ Show-PstTuiShowcase -Style Modern
 Show-PstTuiShowcase -Demo Progress
 ```
 
-`-Style Auto` (the default) uses the **Terminal** theme. Terminal keeps the host's own background and only colours text, borders, and selection. **Classic** is the solid blue retro look. **Modern** is the PowerShell 7 `$PSStyle`/ANSI look and falls back to Terminal when virtual terminal support is missing.
+`-Style Auto` (the default) uses the **Terminal** theme. Terminal keeps the host's own background and only colours text, borders, and selection. Selected rows use reverse video (`ESC[7m`) when VT is available. On Windows PowerShell 5.1 the selection swaps the console's current foreground and background so the highlight stays readable on a dark or light host. **Classic** is the solid blue retro look. **Modern** is the PowerShell 7 `$PSStyle`/ANSI look and falls back to Terminal when virtual terminal support is missing.
 
-Rendering composes each screen into an off-screen frame buffer, then writes only the cells that changed. The first draw, a screen switch, and a resize do a full paint. Spinner ticks update the glyph cells only. The showcase does not call `[Console]::Clear()` on every keypress. On PowerShell 7 with VT, frames are wrapped in synchronized output (`ESC[?2026h` … `ESC[?2026l`) and the alternate screen buffer. Terminals that ignore synchronized output still receive the same cell updates.
+Rendering composes each screen into an off-screen frame buffer, then writes only the lines that changed. Diffs compare cached line keys rather than every cell. A menu move redraws the previous and current selected rows only. The first draw, a screen switch, and a resize do a full paint. Spinner ticks update the glyph line. The showcase does not call `[Console]::Clear()` on every keypress. Non-animated screens block on `[Console]::ReadKey`. Animated screens read a queued key immediately and sleep only while idle. Repeated arrow keys are drained and coalesced into one redraw. On PowerShell 7 with VT, frames are wrapped in synchronized output (`ESC[?2026h` … `ESC[?2026l`) and the alternate screen buffer. Terminals that ignore synchronized output still receive the same line updates.
+
+Leaving the showcase always restores console state in `finally`, including Ctrl+C and errors. VT hosts reset attributes (`ESC[0m`), end synchronized output, leave the alternate buffer, and show the cursor. Non-VT hosts restore the original colours and clear the painted area so a Classic blue background does not remain.
 
 `-ListDemos` writes objects with `Name`, `Description`, and `Widget`. It works in CI and redirected sessions.
 
@@ -78,7 +80,7 @@ New-PstFunction -Verb Show -Noun DeployUi -Template InteractiveTui -PSVersion 7
 1. Dot-source the file to load helpers without starting the UI: `. ./scratch/BuildMenu.ps1`
 2. Change the `$items` menu labels in the main loop.
 3. Keep helper functions pure where you can: menu index, progress bar string, spinner frame, checkbox toggle.
-4. Leave console restore in `finally`.
+4. Leave console restore in `finally`. Restore original colours first, then clear on 5.1 so a painted background does not stay on screen.
 5. Keep the `#Requires` line that matches the runtime you generated.
 
 The generated helpers are named from the script name. For `BuildMenu.ps1` you get `Move-BuildMenuMenuIndex`, `Format-BuildMenuProgressBar`, and `Get-BuildMenuSpinnerFrame`.

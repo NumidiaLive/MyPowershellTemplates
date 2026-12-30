@@ -26,7 +26,7 @@ function Show-PstTuiFrameChrome {
         Write-PstTuiAt -Left 2 -Top 1 -Text (Format-PstTuiPad -Text (' ' + $Breadcrumb) -Width ($size.Width - 5)) -AnsiPrefix $Theme.AccentAnsi -ForegroundColor $Theme.AccentForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
     }
     $status = Format-PstTuiStatusBar -Hint $StatusHint -Message $StatusMessage -Width ($size.Width - 1)
-    Write-PstTuiAt -Left 0 -Top ($size.Height - 1) -Text $status -AnsiPrefix ($Theme.StatusFgAnsi + $Theme.StatusBgAnsi) -ForegroundColor $Theme.StatusForeground -BackgroundColor $Theme.StatusBackground -UseVirtualTerminal $Theme.UseVirtualTerminal
+    Write-PstTuiAt -Left 0 -Top ($size.Height - 1) -Text $status -AnsiPrefix ($Theme.StatusFgAnsi + $Theme.StatusBgAnsi) -ForegroundColor $Theme.StatusForeground -BackgroundColor $Theme.StatusBackground -UseVirtualTerminal $Theme.UseVirtualTerminal -KeepBackground
 }
 
 function Write-PstTuiMenuLine {
@@ -54,8 +54,11 @@ function Write-PstTuiMenuLine {
             $ansi = $Theme.SelectFgAnsi + $Theme.SelectBgAnsi
             $fg = $Theme.SelectForeground
             $bg = $Theme.SelectBackground
+            Write-PstTuiAt -Left 2 -Top ($Top + $i) -Text $Line[$i] -AnsiPrefix $ansi -ForegroundColor $fg -BackgroundColor $bg -UseVirtualTerminal $Theme.UseVirtualTerminal -KeepBackground
         }
-        Write-PstTuiAt -Left 2 -Top ($Top + $i) -Text $Line[$i] -AnsiPrefix $ansi -ForegroundColor $fg -BackgroundColor $bg -UseVirtualTerminal $Theme.UseVirtualTerminal
+        else {
+            Write-PstTuiAt -Left 2 -Top ($Top + $i) -Text $Line[$i] -AnsiPrefix $ansi -ForegroundColor $fg -BackgroundColor $bg -UseVirtualTerminal $Theme.UseVirtualTerminal
+        }
     }
 }
 
@@ -79,24 +82,48 @@ function Show-PstTuiMenu {
     $index = Resolve-PstTuiRadioIndex -Index $StartIndex -Count @($Item).Count
     $size = Get-PstTuiWindowSize
     $width = $size.Width - 5
+    $painted = $false
+    $previousIndex = $index
 
     while ($true) {
-        Show-PstTuiFrameChrome -Theme $Theme -Title $Title -Breadcrumb $Title -StatusHint 'Up/Down Move  Enter Select  Esc Cancel'
         $lines = @(Format-PstTuiMenu -Item $Item -SelectedIndex $index -Width $width)
-        Write-PstTuiMenuLine -Line $lines -SelectedIndex $index -Top 3 -Theme $Theme
-        [void](Complete-PstTuiFrame)
-        $key = Read-PstTuiKey
-        if ($key.Key -eq [ConsoleKey]::Escape) {
-            return -1
+        $moved = $false
+        if ($painted -and $previousIndex -ne $index) {
+            $moved = Update-PstTuiMenuSelectionRow -Line $lines -PreviousIndex $previousIndex -SelectedIndex $index -Top 3 -Theme $Theme
         }
-        if ($key.Key -eq [ConsoleKey]::UpArrow) {
-            $index = Move-PstTuiMenuIndex -Index $index -Count @($Item).Count -Delta -1
+        if (-not $moved) {
+            Show-PstTuiFrameChrome -Theme $Theme -Title $Title -Breadcrumb $Title -StatusHint 'Up/Down Move  Enter Select  Esc Cancel'
+            Write-PstTuiMenuLine -Line $lines -SelectedIndex $index -Top 3 -Theme $Theme
+            [void](Complete-PstTuiFrame)
         }
-        elseif ($key.Key -eq [ConsoleKey]::DownArrow -or $key.Key -eq [ConsoleKey]::Tab) {
-            $index = Move-PstTuiMenuIndex -Index $index -Count @($Item).Count -Delta 1
-        }
-        elseif ($key.Key -eq [ConsoleKey]::Enter) {
-            return $index
+        $painted = $true
+        $previousIndex = $index
+
+        $pending = $true
+        while ($pending) {
+            $key = Read-PstTuiKey
+            if ($key.Key -eq [ConsoleKey]::Escape) {
+                return -1
+            }
+            if ($key.Key -eq [ConsoleKey]::UpArrow) {
+                $index = Move-PstTuiMenuIndex -Index $index -Count @($Item).Count -Delta -1
+            }
+            elseif ($key.Key -eq [ConsoleKey]::DownArrow -or $key.Key -eq [ConsoleKey]::Tab) {
+                $index = Move-PstTuiMenuIndex -Index $index -Count @($Item).Count -Delta 1
+            }
+            elseif ($key.Key -eq [ConsoleKey]::Enter) {
+                return $index
+            }
+
+            $pending = $false
+            try {
+                if ([Console]::KeyAvailable -and ($key.Key -eq [ConsoleKey]::UpArrow -or $key.Key -eq [ConsoleKey]::DownArrow -or $key.Key -eq [ConsoleKey]::Tab)) {
+                    $pending = $true
+                }
+            }
+            catch {
+                $pending = $false
+            }
         }
     }
 }
@@ -129,27 +156,54 @@ function Show-PstTuiCheckboxList {
     $index = 0
     $size = Get-PstTuiWindowSize
     $width = $size.Width - 5
+    $painted = $false
+    $previousIndex = $index
+    $dirtyToggle = $false
 
     while ($true) {
-        Show-PstTuiFrameChrome -Theme $Theme -Title $Title -Breadcrumb $Title -StatusHint 'Up/Down Move  Space Tick  Enter Accept  Esc Cancel'
         $lines = @(Format-PstTuiCheckboxList -Item $Item -Checked $state -SelectedIndex $index -Width $width)
-        Write-PstTuiMenuLine -Line $lines -SelectedIndex $index -Top 3 -Theme $Theme
-        [void](Complete-PstTuiFrame)
-        $key = Read-PstTuiKey
-        if ($key.Key -eq [ConsoleKey]::Escape) {
-            return $null
+        $moved = $false
+        if ($painted -and -not $dirtyToggle -and $previousIndex -ne $index) {
+            $moved = Update-PstTuiMenuSelectionRow -Line $lines -PreviousIndex $previousIndex -SelectedIndex $index -Top 3 -Theme $Theme
         }
-        if ($key.Key -eq [ConsoleKey]::UpArrow) {
-            $index = Move-PstTuiMenuIndex -Index $index -Count @($Item).Count -Delta -1
+        if (-not $moved) {
+            Show-PstTuiFrameChrome -Theme $Theme -Title $Title -Breadcrumb $Title -StatusHint 'Up/Down Move  Space Tick  Enter Accept  Esc Cancel'
+            Write-PstTuiMenuLine -Line $lines -SelectedIndex $index -Top 3 -Theme $Theme
+            [void](Complete-PstTuiFrame)
         }
-        elseif ($key.Key -eq [ConsoleKey]::DownArrow -or $key.Key -eq [ConsoleKey]::Tab) {
-            $index = Move-PstTuiMenuIndex -Index $index -Count @($Item).Count -Delta 1
-        }
-        elseif ($key.Key -eq [ConsoleKey]::Spacebar) {
-            $state = @(Switch-PstTuiCheckedItem -Checked $state -Index $index)
-        }
-        elseif ($key.Key -eq [ConsoleKey]::Enter) {
-            return [bool[]]$state
+        $painted = $true
+        $previousIndex = $index
+        $dirtyToggle = $false
+
+        $pending = $true
+        while ($pending) {
+            $key = Read-PstTuiKey
+            if ($key.Key -eq [ConsoleKey]::Escape) {
+                return $null
+            }
+            if ($key.Key -eq [ConsoleKey]::UpArrow) {
+                $index = Move-PstTuiMenuIndex -Index $index -Count @($Item).Count -Delta -1
+            }
+            elseif ($key.Key -eq [ConsoleKey]::DownArrow -or $key.Key -eq [ConsoleKey]::Tab) {
+                $index = Move-PstTuiMenuIndex -Index $index -Count @($Item).Count -Delta 1
+            }
+            elseif ($key.Key -eq [ConsoleKey]::Spacebar) {
+                $state = @(Switch-PstTuiCheckedItem -Checked $state -Index $index)
+                $dirtyToggle = $true
+            }
+            elseif ($key.Key -eq [ConsoleKey]::Enter) {
+                return [bool[]]$state
+            }
+
+            $pending = $false
+            try {
+                if ([Console]::KeyAvailable -and ($key.Key -eq [ConsoleKey]::UpArrow -or $key.Key -eq [ConsoleKey]::DownArrow -or $key.Key -eq [ConsoleKey]::Tab)) {
+                    $pending = $true
+                }
+            }
+            catch {
+                $pending = $false
+            }
         }
     }
 }
@@ -174,24 +228,48 @@ function Show-PstTuiRadioList {
     $index = Resolve-PstTuiRadioIndex -Index $StartIndex -Count @($Item).Count
     $size = Get-PstTuiWindowSize
     $width = $size.Width - 5
+    $painted = $false
+    $previousIndex = $index
 
     while ($true) {
-        Show-PstTuiFrameChrome -Theme $Theme -Title $Title -Breadcrumb $Title -StatusHint 'Up/Down Choose  Enter Accept  Esc Cancel'
         $lines = @(Format-PstTuiRadioList -Item $Item -SelectedIndex $index -Width $width)
-        Write-PstTuiMenuLine -Line $lines -SelectedIndex $index -Top 3 -Theme $Theme
-        [void](Complete-PstTuiFrame)
-        $key = Read-PstTuiKey
-        if ($key.Key -eq [ConsoleKey]::Escape) {
-            return -1
+        $moved = $false
+        if ($painted -and $previousIndex -ne $index) {
+            $moved = Update-PstTuiMenuSelectionRow -Line $lines -PreviousIndex $previousIndex -SelectedIndex $index -Top 3 -Theme $Theme
         }
-        if ($key.Key -eq [ConsoleKey]::UpArrow) {
-            $index = Move-PstTuiMenuIndex -Index $index -Count @($Item).Count -Delta -1
+        if (-not $moved) {
+            Show-PstTuiFrameChrome -Theme $Theme -Title $Title -Breadcrumb $Title -StatusHint 'Up/Down Choose  Enter Accept  Esc Cancel'
+            Write-PstTuiMenuLine -Line $lines -SelectedIndex $index -Top 3 -Theme $Theme
+            [void](Complete-PstTuiFrame)
         }
-        elseif ($key.Key -eq [ConsoleKey]::DownArrow -or $key.Key -eq [ConsoleKey]::Tab) {
-            $index = Move-PstTuiMenuIndex -Index $index -Count @($Item).Count -Delta 1
-        }
-        elseif ($key.Key -eq [ConsoleKey]::Enter -or $key.Key -eq [ConsoleKey]::Spacebar) {
-            return $index
+        $painted = $true
+        $previousIndex = $index
+
+        $pending = $true
+        while ($pending) {
+            $key = Read-PstTuiKey
+            if ($key.Key -eq [ConsoleKey]::Escape) {
+                return -1
+            }
+            if ($key.Key -eq [ConsoleKey]::UpArrow) {
+                $index = Move-PstTuiMenuIndex -Index $index -Count @($Item).Count -Delta -1
+            }
+            elseif ($key.Key -eq [ConsoleKey]::DownArrow -or $key.Key -eq [ConsoleKey]::Tab) {
+                $index = Move-PstTuiMenuIndex -Index $index -Count @($Item).Count -Delta 1
+            }
+            elseif ($key.Key -eq [ConsoleKey]::Enter -or $key.Key -eq [ConsoleKey]::Spacebar) {
+                return $index
+            }
+
+            $pending = $false
+            try {
+                if ([Console]::KeyAvailable -and ($key.Key -eq [ConsoleKey]::UpArrow -or $key.Key -eq [ConsoleKey]::DownArrow -or $key.Key -eq [ConsoleKey]::Tab)) {
+                    $pending = $true
+                }
+            }
+            catch {
+                $pending = $false
+            }
         }
     }
 }
@@ -256,7 +334,7 @@ function Read-PstTuiText {
     while ($true) {
         Show-PstTuiFrameChrome -Theme $Theme -Title 'Input' -Breadcrumb $Prompt -StatusHint 'Type value  Enter Accept  Esc Cancel' -StatusMessage $status
         Write-PstTuiAt -Left 2 -Top 3 -Text (Format-PstTuiPad -Text $Prompt -Width $width) -AnsiPrefix $Theme.AccentAnsi -ForegroundColor $Theme.AccentForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
-        Write-PstTuiAt -Left 2 -Top 5 -Text (Format-PstTuiInputField -Value $buffer -Width $width) -AnsiPrefix ($Theme.SelectFgAnsi + $Theme.SelectBgAnsi) -ForegroundColor $Theme.SelectForeground -BackgroundColor $Theme.SelectBackground -UseVirtualTerminal $Theme.UseVirtualTerminal
+        Write-PstTuiAt -Left 2 -Top 5 -Text (Format-PstTuiInputField -Value $buffer -Width $width) -AnsiPrefix ($Theme.SelectFgAnsi + $Theme.SelectBgAnsi) -ForegroundColor $Theme.SelectForeground -BackgroundColor $Theme.SelectBackground -UseVirtualTerminal $Theme.UseVirtualTerminal -KeepBackground
         [void](Complete-PstTuiFrame)
         $key = Read-PstTuiKey
         if ($key.Key -eq [ConsoleKey]::Escape) {

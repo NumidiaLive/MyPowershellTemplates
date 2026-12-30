@@ -145,6 +145,23 @@ Describe 'How to scaffold a TUI script with New-PstTuiScript' -Tag 'E2E' {
             $formatted | Should -Not -Match '[\r\n]'
         }
 
+        It 'Should restore console colours and clear a painted background on exit' {
+            New-PstTuiScript -Name $ScriptName -Path $TestDrive -Template $Template -PSVersion $PSVersion -Force
+            $path = Join-Path $TestDrive ($ScriptName + '.ps1')
+            $source = Get-Content -Path $path -Raw
+            $source | Should -Match 'finally'
+            $source | Should -Match 'ForegroundColor = \$SavedState.ForegroundColor'
+            $source | Should -Match 'BackgroundColor = \$SavedState.BackgroundColor'
+            if ($PSVersion -eq '5.1') {
+                $source | Should -Match '\[Console\]::Clear\(\)'
+            }
+            else {
+                $source | Should -Match '\[\?1049l'
+                $source | Should -Match '\[0m'
+                $source | Should -Match '\[\?2026l'
+            }
+        }
+
         It 'Should animate the spinner in place instead of writing a new line each frame' {
             New-PstTuiScript -Name $ScriptName -Path $TestDrive -Template $Template -PSVersion $PSVersion -Force
             $path = Join-Path $TestDrive ($ScriptName + '.ps1')

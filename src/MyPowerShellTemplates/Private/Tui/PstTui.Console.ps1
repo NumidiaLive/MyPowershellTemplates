@@ -1,6 +1,7 @@
 # Console I/O for the TUI layer. Always restore state with Restore-PstTuiConsoleState.
 
 $script:PstTuiSessionState = $null
+$script:PstTuiConsoleWriteLog = $null
 
 function Test-PstTuiInteractiveHost {
     [CmdletBinding()]
@@ -79,17 +80,23 @@ function Save-PstTuiConsoleState {
     param ()
 
     $saved = @{
-        ForegroundColor      = [ConsoleColor]::Gray
-        BackgroundColor      = [ConsoleColor]::Black
-        CursorVisible        = $true
-        TreatControlCAsInput = $false
-        UsedAlternateBuffer  = $false
-        UsedVirtualTerminal  = $false
+        ForegroundColor         = [ConsoleColor]::Gray
+        BackgroundColor         = [ConsoleColor]::Black
+        CursorVisible           = $true
+        CursorLeft              = 0
+        CursorTop               = 0
+        TreatControlCAsInput    = $false
+        UsedAlternateBuffer     = $false
+        UsedVirtualTerminal     = $false
+        UsedSynchronizedOutput  = $false
+        PaintedSolidBackground  = $false
     }
 
     try { $saved.ForegroundColor = [Console]::ForegroundColor } catch { $saved.ForegroundColor = [ConsoleColor]::Gray }
     try { $saved.BackgroundColor = [Console]::BackgroundColor } catch { $saved.BackgroundColor = [ConsoleColor]::Black }
     try { $saved.CursorVisible = [Console]::CursorVisible } catch { $saved.CursorVisible = $true }
+    try { $saved.CursorLeft = [Console]::CursorLeft } catch { $saved.CursorLeft = 0 }
+    try { $saved.CursorTop = [Console]::CursorTop } catch { $saved.CursorTop = 0 }
     try { $saved.TreatControlCAsInput = [Console]::TreatControlCAsInput } catch { $saved.TreatControlCAsInput = $false }
     return $saved
 }
@@ -104,31 +111,61 @@ function Restore-PstTuiConsoleState {
 
     if ($null -eq $SavedState) {
         $SavedState = @{
-            ForegroundColor      = [ConsoleColor]::Gray
-            BackgroundColor      = [ConsoleColor]::Black
-            CursorVisible        = $true
-            TreatControlCAsInput = $false
-            UsedAlternateBuffer  = $false
-            UsedVirtualTerminal  = $false
+            ForegroundColor         = [ConsoleColor]::Gray
+            BackgroundColor         = [ConsoleColor]::Black
+            CursorVisible           = $true
+            CursorLeft              = 0
+            CursorTop               = 0
+            TreatControlCAsInput    = $false
+            UsedAlternateBuffer     = $false
+            UsedVirtualTerminal     = $false
+            UsedSynchronizedOutput  = $false
+            PaintedSolidBackground  = $false
         }
     }
 
+    $esc = [char]27
+    $sequence = New-Object System.Text.StringBuilder
+    $useVt = $false
     if ($SavedState.ContainsKey('UsedVirtualTerminal') -and $SavedState.UsedVirtualTerminal) {
+        $useVt = $true
+    }
+    if ($SavedState.ContainsKey('UsedSynchronizedOutput') -and $SavedState.UsedSynchronizedOutput) {
+        [void]$sequence.Append(('{0}[?2026l' -f $esc))
+    }
+    elseif ($useVt) {
+        [void]$sequence.Append(('{0}[?2026l' -f $esc))
+    }
+    if ($useVt) {
+        [void]$sequence.Append(('{0}[0m' -f $esc))
+        if ($SavedState.ContainsKey('UsedAlternateBuffer') -and $SavedState.UsedAlternateBuffer) {
+            [void]$sequence.Append(('{0}[?1049l' -f $esc))
+        }
+        [void]$sequence.Append(('{0}[?25h' -f $esc))
+    }
+
+    $exitText = $sequence.ToString()
+    $clearAfter = -not $useVt
+
+    if ($null -ne $script:PstTuiConsoleWriteLog) {
+        [void]$script:PstTuiConsoleWriteLog.Add([PSCustomObject]@{
+                Kind              = 'Exit'
+                Sequence          = $exitText
+                ForegroundColor   = $SavedState.ForegroundColor
+                BackgroundColor   = $SavedState.BackgroundColor
+                CursorVisible     = [bool]$SavedState.CursorVisible
+                Cleared           = $clearAfter
+                UsedAlternateBuffer = [bool]$SavedState.UsedAlternateBuffer
+            })
+    }
+
+    if ($null -ne $script:PstTuiConsoleWriteLog) {
+        return
+    }
+
+    if ($useVt -and -not [string]::IsNullOrEmpty($exitText)) {
         try {
-            $esc = [char]27
-            $reset = ''
-            if (Test-PstTuiPowerShell7) {
-                $psStyle = Get-Variable -Name PSStyle -ErrorAction SilentlyContinue
-                if ($psStyle -and $psStyle.Value) {
-                    $reset = [string]$psStyle.Value.Reset
-                }
-            }
-            $showCursor = '{0}[?25h' -f $esc
-            $leaveAlt = ''
-            if ($SavedState.ContainsKey('UsedAlternateBuffer') -and $SavedState.UsedAlternateBuffer) {
-                $leaveAlt = '{0}[?1049l' -f $esc
-            }
-            [Console]::Write(('{0}{1}{2}' -f $leaveAlt, $showCursor, $reset))
+            [Console]::Write($exitText)
         }
         catch {
             Write-Debug 'VT restore skipped.'
@@ -136,10 +173,34 @@ function Restore-PstTuiConsoleState {
     }
 
     try { [Console]::TreatControlCAsInput = [bool]$SavedState.TreatControlCAsInput } catch { Write-Debug 'TreatControlCAsInput restore skipped.' }
-    try { [Console]::ForegroundColor = $SavedState.ForegroundColor } catch { Write-Debug 'Foreground restore skipped.' }
-    try { [Console]::BackgroundColor = $SavedState.BackgroundColor } catch { Write-Debug 'Background restore skipped.' }
-    try { [Console]::ResetColor() } catch { Write-Debug 'ResetColor skipped.' }
+    try { [Console]::ForegroundColor = $SavedState.ForegroundColor } catch {
+        try { [Console]::ResetColor() } catch { Write-Debug 'Foreground restore skipped.' }
+    }
+    try { [Console]::BackgroundColor = $SavedState.BackgroundColor } catch {
+        try { [Console]::ResetColor() } catch { Write-Debug 'Background restore skipped.' }
+    }
     try { [Console]::CursorVisible = [bool]$SavedState.CursorVisible } catch { Write-Debug 'Cursor restore skipped.' }
+
+    if ($clearAfter) {
+        try {
+            [Console]::ForegroundColor = $SavedState.ForegroundColor
+            [Console]::BackgroundColor = $SavedState.BackgroundColor
+            [Console]::Clear()
+        }
+        catch {
+            Write-Debug 'Background clear skipped.'
+        }
+    }
+    elseif ($useVt) {
+        try {
+            if ($SavedState.ContainsKey('CursorLeft') -and $SavedState.ContainsKey('CursorTop')) {
+                [Console]::SetCursorPosition([int]$SavedState.CursorLeft, [int]$SavedState.CursorTop)
+            }
+        }
+        catch {
+            Write-Debug 'Cursor position restore skipped.'
+        }
+    }
 }
 
 function Get-PstTuiWindowSize {
@@ -184,17 +245,25 @@ function Write-PstTuiAt {
         [ConsoleColor]$BackgroundColor = [ConsoleColor]::Black,
 
         [Parameter(Mandatory = $false)]
-        [bool]$UseVirtualTerminal = $false
+        [bool]$UseVirtualTerminal = $false,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$KeepBackground
     )
 
     if ($null -eq $Text) { $Text = '' }
 
     if ($null -ne $script:PstTuiActiveFrame) {
         $bg = $BackgroundColor
-        if ($script:PstTuiActiveFrame.PreserveBackground) {
+        if ($script:PstTuiActiveFrame.PreserveBackground -and -not $KeepBackground) {
             $bg = $null
         }
-        Set-PstTuiFrameText -Frame $script:PstTuiActiveFrame -Left $Left -Top $Top -Text $Text -ForegroundColor $ForegroundColor -BackgroundColor $bg -AnsiPrefix $AnsiPrefix
+        if ($KeepBackground) {
+            Set-PstTuiFrameText -Frame $script:PstTuiActiveFrame -Left $Left -Top $Top -Text $Text -ForegroundColor $ForegroundColor -BackgroundColor $bg -AnsiPrefix $AnsiPrefix -KeepBackground
+        }
+        else {
+            Set-PstTuiFrameText -Frame $script:PstTuiActiveFrame -Left $Left -Top $Top -Text $Text -ForegroundColor $ForegroundColor -BackgroundColor $bg -AnsiPrefix $AnsiPrefix
+        }
         return
     }
 
@@ -223,7 +292,9 @@ function Write-PstTuiAt {
         else {
             [Console]::SetCursorPosition($Left, $Top)
             [Console]::ForegroundColor = $ForegroundColor
-            [Console]::BackgroundColor = $BackgroundColor
+            if ($KeepBackground -or -not ($script:PstTuiSessionState -and $script:PstTuiSessionState.PreserveBackground)) {
+                [Console]::BackgroundColor = $BackgroundColor
+            }
             [Console]::Write($Text)
         }
     }
@@ -329,8 +400,11 @@ function Write-PstTuiFrameRun {
             foreach ($item in @($Run)) {
                 [Console]::SetCursorPosition([int]$item.Left, [int]$item.Top)
                 [Console]::ForegroundColor = $item.Fg
-                if (-not $preserve -and $null -ne $item.Bg) {
+                if ($null -ne $item.Bg) {
                     [Console]::BackgroundColor = $item.Bg
+                }
+                elseif ($preserve -and $Theme -and $Theme.ContainsKey('HostBackground')) {
+                    [Console]::BackgroundColor = $Theme.HostBackground
                 }
                 [Console]::Write([string]$item.Text)
             }
@@ -350,20 +424,81 @@ function Read-PstTuiKey {
         [void](Complete-PstTuiFrame)
     }
 
-    while ($true) {
-        if ($script:PstTuiSessionState -and $script:PstTuiSessionState.CancelRequested) {
-            return New-Object System.ConsoleKeyInfo ([char]27, [ConsoleKey]::Escape, $false, $false, $false)
-        }
-        try {
-            if ([Console]::KeyAvailable) {
-                return [Console]::ReadKey($true)
-            }
-        }
-        catch {
-            return New-Object System.ConsoleKeyInfo ([char]27, [ConsoleKey]::Escape, $false, $false, $false)
-        }
-        Start-Sleep -Milliseconds 40
+    if ($script:PstTuiSessionState -and $script:PstTuiSessionState.CancelRequested) {
+        return New-Object System.ConsoleKeyInfo ([char]27, [ConsoleKey]::Escape, $false, $false, $false)
     }
+
+    try {
+        if ([Console]::KeyAvailable) {
+            return [Console]::ReadKey($true)
+        }
+        return [Console]::ReadKey($true)
+    }
+    catch {
+        return New-Object System.ConsoleKeyInfo ([char]27, [ConsoleKey]::Escape, $false, $false, $false)
+    }
+}
+
+function Read-PstTuiQueuedKey {
+    [CmdletBinding()]
+    [OutputType([System.ConsoleKeyInfo[]])]
+    param ()
+
+    $keys = New-Object 'System.Collections.Generic.List[System.ConsoleKeyInfo]'
+    try {
+        while ([Console]::KeyAvailable) {
+            [void]$keys.Add([Console]::ReadKey($true))
+        }
+    }
+    catch {
+        Write-Debug 'Queued key drain skipped.'
+    }
+    return [System.ConsoleKeyInfo[]]$keys.ToArray()
+}
+
+function Read-PstTuiIdleKey {
+    <#
+    .SYNOPSIS
+        Reads a key immediately when one is queued. Sleeps only when the screen is idle.
+    #>
+    [CmdletBinding()]
+    [OutputType([System.ConsoleKeyInfo])]
+    param (
+        [Parameter(Mandatory = $false)]
+        [int]$IdleMilliseconds = 40
+    )
+
+    if ($null -ne $script:PstTuiActiveFrame) {
+        [void](Complete-PstTuiFrame)
+    }
+
+    if ($script:PstTuiSessionState -and $script:PstTuiSessionState.CancelRequested) {
+        return New-Object System.ConsoleKeyInfo ([char]27, [ConsoleKey]::Escape, $false, $false, $false)
+    }
+
+    try {
+        if ([Console]::KeyAvailable) {
+            return [Console]::ReadKey($true)
+        }
+    }
+    catch {
+        return New-Object System.ConsoleKeyInfo ([char]27, [ConsoleKey]::Escape, $false, $false, $false)
+    }
+
+    if ($IdleMilliseconds -gt 0) {
+        Start-Sleep -Milliseconds $IdleMilliseconds
+    }
+
+    try {
+        if ([Console]::KeyAvailable) {
+            return [Console]::ReadKey($true)
+        }
+    }
+    catch {
+        return New-Object System.ConsoleKeyInfo ([char]27, [ConsoleKey]::Escape, $false, $false, $false)
+    }
+
+    return $null
 }
 
 function Enter-PstTuiSession {
@@ -376,7 +511,14 @@ function Enter-PstTuiSession {
     )
 
     $saved = Save-PstTuiConsoleState
-    $script:PstTuiSessionState = @{ CancelRequested = $false }
+    $preserve = $false
+    if ($Theme.ContainsKey('PreserveBackground')) {
+        $preserve = [bool]$Theme.PreserveBackground
+    }
+    $script:PstTuiSessionState = @{
+        CancelRequested     = $false
+        PreserveBackground  = $preserve
+    }
     Reset-PstTuiFrameHistory
 
     try { [Console]::TreatControlCAsInput = $true } catch { Write-Debug 'TreatControlCAsInput enable skipped.' }
@@ -390,6 +532,9 @@ function Enter-PstTuiSession {
     if ($useVt) {
         $saved.UsedVirtualTerminal = $true
         $saved.UsedAlternateBuffer = $true
+        if (Test-PstTuiPowerShell7) {
+            $saved.UsedSynchronizedOutput = $true
+        }
         try {
             $esc = [char]27
             [Console]::Write(('{0}[?1049h{0}[?25l' -f $esc))
@@ -401,12 +546,9 @@ function Enter-PstTuiSession {
     }
     else {
         try {
-            $preserve = $false
-            if ($Theme.ContainsKey('PreserveBackground')) {
-                $preserve = [bool]$Theme.PreserveBackground
-            }
             if (-not $preserve) {
                 [Console]::BackgroundColor = $Theme.Background
+                $saved.PaintedSolidBackground = $true
             }
             [Console]::ForegroundColor = $Theme.TextForeground
         }

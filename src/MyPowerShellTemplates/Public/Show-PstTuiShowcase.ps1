@@ -80,7 +80,12 @@ function Show-PstTuiShowcase {
                 $useTrueColor = Test-PstTuiTrueColor
             }
 
-            $theme = Get-PstTuiTheme -Style $Style -UseVirtualTerminal $useVt -UseTrueColor $useTrueColor
+            $hostFg = [ConsoleColor]::Gray
+            $hostBg = [ConsoleColor]::Black
+            try { $hostFg = [Console]::ForegroundColor } catch { $hostFg = [ConsoleColor]::Gray }
+            try { $hostBg = [Console]::BackgroundColor } catch { $hostBg = [ConsoleColor]::Black }
+
+            $theme = Get-PstTuiTheme -Style $Style -UseVirtualTerminal $useVt -UseTrueColor $useTrueColor -HostForeground $hostFg -HostBackground $hostBg
             Invoke-PstTuiShowcase -Theme $theme -Demo $Demo
         }
         catch {
