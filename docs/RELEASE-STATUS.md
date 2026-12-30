@@ -44,13 +44,9 @@ Only the owner merges to `main` and dispatches the Gallery release.
 2. Wait for the six required checks, including `Security Scan` (it runs
    because the base is `main`).
 3. Merge with a merge commit: `gh pr merge <number> --merge`.
-4. Wait for `tag-from-manifest.yml` to create `v1.6.0`. A bot-pushed tag does
-   **not** start the Gallery workflow.
-5. Dispatch from `main`:
-
-```bash
-gh workflow run "Release to PowerShell Gallery" --ref main -f version=1.6.0
-```
+4. `tag-from-manifest.yml` creates `v1.6.0` and then starts the Gallery
+   release automatically. Nothing to run.
+5. Watch it: `gh run list --workflow=release.yml --limit 3`.
 
 6. Approve the `production` environment, then verify with `Find-Module` and a
    clean-session `Install-Module`.
