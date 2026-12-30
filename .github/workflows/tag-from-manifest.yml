@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
 
     steps:
     - name: Checkout repository
@@ -74,3 +75,17 @@ jobs:
         git push origin "$TAG"
 
         echo "Created and pushed tag $TAG"
+
+    - name: Start the Gallery release
+      if: steps.check-tag.outputs.exists == 'false'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        VERSION: ${{ steps.read-version.outputs.version }}
+      run: |
+        set -e
+        # A tag pushed with GITHUB_TOKEN does not trigger other workflows, but a
+        # workflow_dispatch does. release.yml re-runs PSScriptAnalyzer, the secret
+        # scan and Pester, and only runs from main with a matching ModuleVersion.
+        gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref main -f version="$VERSION" -f prerelease=false
+        echo "Started Release to PowerShell Gallery for $VERSION"

@@ -193,7 +193,7 @@ Merge method: Create a merge commit. Do not squash or rebase.
 After merge:
 1. Wait for tag-from-manifest.yml to create vX.Y.Z
 2. Confirm CI on main is green
-3. Dispatch: gh workflow run "Release to PowerShell Gallery" --ref main -f version=X.Y.Z
+3. The Gallery release starts automatically after the tag is created
 EOF
 )"
 ```
@@ -301,10 +301,23 @@ release workflow after the tag exists (Step 5).
 
 A tag pushed by a person would match the `on.push.tags` trigger. The validate
 job still requires that tagged commit to be contained in `main`, and the
-version must match `ModuleVersion`. The supported release path is still
-manual dispatch from `main`.
+version must match `ModuleVersion`. The normal path is fully automatic: the
+tag job starts the release itself (Step 5).
 
-### Step 5 — Dispatch the Gallery release from `main`
+### Step 5 — Gallery release starts automatically
+
+When the merge to `main` changes `ModuleVersion`, `tag-from-manifest.yml`
+creates the `vX.Y.Z` tag and then starts `release.yml` for that version
+automatically. You don't need to run anything. Watch it with:
+
+```bash
+gh run list --workflow=release.yml --limit 5
+```
+
+If the version was already tagged, nothing is started. Use the manual
+dispatch below only to re-run a failed release.
+
+#### Manual dispatch (re-run only)
 
 Confirm:
 
@@ -574,8 +587,8 @@ gh run list --workflow=tag-from-manifest.yml --branch main --limit 3
 git fetch --tags
 git tag --list "vX.Y.Z"
 
-# 5. Dispatch from main; version must equal ModuleVersion
-gh workflow run "Release to PowerShell Gallery" --ref main -f version=X.Y.Z -f prerelease=false
+# 5. The tag job starts the Gallery release automatically (manual re-run only if it failed:
+#    gh workflow run "Release to PowerShell Gallery" --ref main -f version=X.Y.Z -f prerelease=false)
 
 # 6. Approve the production environment, then verify
 gh run list --workflow=release.yml --limit 3
