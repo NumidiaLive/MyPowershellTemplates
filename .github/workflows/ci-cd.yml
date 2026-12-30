@@ -16,7 +16,7 @@ env:
 jobs:
   test:
     name: Test on PowerShell ${{ matrix.psversion }} - ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
       actions: write
@@ -33,6 +33,15 @@ jobs:
             psversion: '5.1'
           - os: macos-latest
             psversion: '5.1'
+        include:
+          # matrix.os stays unchanged so required check names do not change.
+          # Before making this repo public, switch Ubuntu back to ubuntu-latest and remove the self-hosted runner.
+          - os: windows-latest
+            runner: windows-latest
+          - os: macos-latest
+            runner: macos-latest
+          - os: ubuntu-latest
+            runner: [self-hosted, linux, tower-media]
     
     steps:
     - name: Checkout repository
