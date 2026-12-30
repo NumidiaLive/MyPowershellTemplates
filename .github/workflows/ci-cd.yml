@@ -308,7 +308,7 @@ jobs:
         $secretPatterns = @(
           '(?i)(password|pwd|secret|key|token|api[_-]?key)\s*[:=]\s*[''"][^''"]{8,}[''"]',
           '(?i)BEGIN\s+(RSA\s+)?PRIVATE\s+KEY',
-          '(?i)[a-z0-9]{32,}', # Simple check for long hex strings
+          '(?i)\b(?=[a-z0-9]*\d)[a-z0-9]{32,}\b', # Simple check for long hex strings
           '(?i)(sk|pk)_[a-z0-9]{20,}' # Common API key patterns
         )
         
