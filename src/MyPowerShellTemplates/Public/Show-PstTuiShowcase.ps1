@@ -8,16 +8,20 @@ function Show-PstTuiShowcase {
         input, confirm, message, status bar, and theme widgets. Each demo can
         show a minimal copy-pasteable snippet.
 
-        Classic uses ConsoleColor and ASCII-friendly glyphs. Modern uses
-        PowerShell 7 $PSStyle/ANSI when the host supports virtual terminal
-        sequences, and falls back to Classic otherwise.
+        Terminal is the default and keeps the host background. Classic uses a
+        solid blue retro look. Modern uses PowerShell 7 $PSStyle/ANSI when the
+        host supports virtual terminal sequences, and falls back to Terminal.
 
         Non-interactive or redirected hosts print a short message and exit.
         Use -ListDemos to print the catalog without opening the UI.
+        On start the showcase saves the console output encoding and switches
+        to UTF-8 when the host allows it. Use -Ascii to force ASCII glyphs.
 
     .PARAMETER Style
-        Classic, Modern, or Auto. Auto selects Modern on PowerShell 7 when VT
-        is available, otherwise Classic.
+        Terminal, Classic, Modern, or Auto. Auto selects Terminal.
+
+    .PARAMETER Ascii
+        Force ASCII boxes, progress bars, and spinner frames.
 
     .PARAMETER Demo
         Jump straight to one demo by name. See -ListDemos.
@@ -47,7 +51,7 @@ function Show-PstTuiShowcase {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $false)]
-        [ValidateSet('Classic', 'Modern', 'Auto')]
+        [ValidateSet('Terminal', 'Classic', 'Modern', 'Auto')]
         [string]$Style = 'Auto',
 
         [Parameter(Mandatory = $false)]
@@ -55,7 +59,10 @@ function Show-PstTuiShowcase {
         [string]$Demo,
 
         [Parameter(Mandatory = $false)]
-        [switch]$ListDemos
+        [switch]$ListDemos,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Ascii
     )
 
     begin {
@@ -81,8 +88,13 @@ function Show-PstTuiShowcase {
                 $useTrueColor = Test-PstTuiTrueColor
             }
 
-            $theme = Get-PstTuiTheme -Style $Style -UseVirtualTerminal $useVt -UseTrueColor $useTrueColor
-            Invoke-PstTuiShowcase -Theme $theme -Demo $Demo
+            $hostFg = [ConsoleColor]::Gray
+            $hostBg = [ConsoleColor]::Black
+            try { $hostFg = [Console]::ForegroundColor } catch { $hostFg = [ConsoleColor]::Gray }
+            try { $hostBg = [Console]::BackgroundColor } catch { $hostBg = [ConsoleColor]::Black }
+
+            $theme = Get-PstTuiTheme -Style $Style -UseVirtualTerminal $useVt -UseTrueColor $useTrueColor -HostForeground $hostFg -HostBackground $hostBg -ForceAscii:$Ascii
+            Invoke-PstTuiShowcase -Theme $theme -Demo $Demo -Ascii:$Ascii
         }
         catch {
             if ($_.Exception -and $_.Exception.Message) {

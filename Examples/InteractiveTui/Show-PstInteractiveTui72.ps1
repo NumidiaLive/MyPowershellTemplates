@@ -196,7 +196,9 @@ function Format-PstTui72ProgressBar {
     if ($Percent -gt 100) { $Percent = 100 }
     if ($Width -lt 4) { $Width = 4 }
 
-    if ($Ascii) {
+    $unicodeOk = $false
+    try { $unicodeOk = ([Console]::OutputEncoding.CodePage -eq 65001) } catch { $unicodeOk = $false }
+    if ($Ascii -or -not $unicodeOk) {
         $filled = [int][Math]::Floor(($Percent / 100.0) * $Width)
         if ($filled -gt $Width) { $filled = $Width }
         $bar = ('#' * $filled) + ('-' * ($Width - $filled))
@@ -232,11 +234,24 @@ function Get-PstTui72SpinnerFrame {
         [string]$Style = 'Circle'
     )
 
+    $unicodeOk = $false
+    try { $unicodeOk = ([Console]::OutputEncoding.CodePage -eq 65001) } catch { $unicodeOk = $false }
+
     $frames = if ($Style -eq 'Braille') {
-        @('⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏')
+        if ($unicodeOk) {
+            @('⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏')
+        }
+        else {
+            @('[=  ]', '[ = ]', '[  =]', '[ = ]')
+        }
     }
     else {
-        @('◐', '◓', '◑', '◒')
+        if ($unicodeOk) {
+            @('◐', '◓', '◑', '◒')
+        }
+        else {
+            @('.', 'o', 'O', 'o')
+        }
     }
 
     $safe = $Index % $frames.Count
@@ -719,12 +734,14 @@ function Save-PstTui72ConsoleState {
         TreatControlCAsInput = $false
         UsedAlternateBuffer  = $false
         UsedVirtualTerminal  = $false
+        OutputEncoding       = $null
     }
 
     try { $saved.ForegroundColor = [Console]::ForegroundColor } catch { $saved.ForegroundColor = [ConsoleColor]::Gray }
     try { $saved.BackgroundColor = [Console]::BackgroundColor } catch { $saved.BackgroundColor = [ConsoleColor]::Black }
     try { $saved.CursorVisible = [Console]::CursorVisible } catch { $saved.CursorVisible = $true }
     try { $saved.TreatControlCAsInput = [Console]::TreatControlCAsInput } catch { $saved.TreatControlCAsInput = $false }
+    try { $saved.OutputEncoding = [Console]::OutputEncoding } catch { $saved.OutputEncoding = $null }
     return $saved
 }
 
@@ -746,10 +763,8 @@ function Restore-PstTui72ConsoleState {
 
     if ($SavedState.UsedVirtualTerminal) {
         try {
-            $reset = $PSStyle.Reset
-            $showCursor = "`e[?25h"
             $leaveAlt = $SavedState.UsedAlternateBuffer ? "`e[?1049l" : ''
-            [Console]::Write("$leaveAlt$showCursor$reset")
+            [Console]::Write("`e[?2026l`e[0m$leaveAlt`e[?25h")
         }
         catch {
             Write-Debug 'VT restore skipped.'
@@ -757,10 +772,22 @@ function Restore-PstTui72ConsoleState {
     }
 
     try { [Console]::TreatControlCAsInput = [bool]$SavedState.TreatControlCAsInput } catch { Write-Debug 'TreatControlCAsInput restore skipped.' }
-    try { [Console]::ForegroundColor = $SavedState.ForegroundColor } catch { Write-Debug 'Foreground restore skipped.' }
-    try { [Console]::BackgroundColor = $SavedState.BackgroundColor } catch { Write-Debug 'Background restore skipped.' }
-    try { [Console]::ResetColor() } catch { Write-Debug 'ResetColor skipped.' }
+    try { [Console]::ForegroundColor = $SavedState.ForegroundColor } catch { try { [Console]::ResetColor() } catch { Write-Debug 'Foreground restore skipped.' } }
+    try { [Console]::BackgroundColor = $SavedState.BackgroundColor } catch { try { [Console]::ResetColor() } catch { Write-Debug 'Background restore skipped.' } }
     try { [Console]::CursorVisible = [bool]$SavedState.CursorVisible } catch { Write-Debug 'Cursor restore skipped.' }
+    if ($SavedState.ContainsKey('OutputEncoding') -and $null -ne $SavedState.OutputEncoding) {
+        try { [Console]::OutputEncoding = $SavedState.OutputEncoding } catch { Write-Debug 'OutputEncoding restore skipped.' }
+    }
+    if (-not $SavedState.UsedVirtualTerminal) {
+        try {
+            [Console]::ForegroundColor = $SavedState.ForegroundColor
+            [Console]::BackgroundColor = $SavedState.BackgroundColor
+            [Console]::Clear()
+        }
+        catch {
+            Write-Debug 'Background clear skipped.'
+        }
+    }
 }
 
 function Get-PstTui72WindowSize {
@@ -1298,6 +1325,7 @@ function Show-PstTui72Application {
 
         try { [Console]::TreatControlCAsInput = $true } catch { Write-Debug 'TreatControlCAsInput enable skipped.' }
         try { [Console]::CursorVisible = $false } catch { Write-Debug 'Cursor hide skipped.' }
+        try { [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false) } catch { Write-Debug 'UTF-8 output encoding switch skipped.' }
 
         if ($useVt) {
             $saved.UsedVirtualTerminal = $true

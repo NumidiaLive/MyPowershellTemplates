@@ -55,6 +55,15 @@ Describe 'Interactive TUI example scripts' -Tag 'Unit' {
             $errors.Count | Should -Be 0
         }
 
+        It 'Should save, switch, and restore output encoding in both examples' {
+            $source51 = Get-Content -Path $script:Example51 -Raw
+            $source72 = Get-Content -Path $script:Example72 -Raw
+            $source51 | Should -Match 'OutputEncoding'
+            $source51 | Should -Match 'UTF8Encoding'
+            $source72 | Should -Match 'OutputEncoding'
+            $source72 | Should -Match 'UTF8Encoding'
+        }
+
         It 'Should parse the PowerShell 7 example without syntax errors' -Skip:($PSVersionTable.PSVersion.Major -lt 7) {
             $errors = Get-InteractiveTuiParseError -Path $script:Example72
             $errors.Count | Should -Be 0
@@ -245,18 +254,25 @@ Describe 'Show-PstInteractiveTui72 helpers' -Tag 'Unit' {
     }
 
     It 'Should render a smooth block progress bar' -Skip:($PSVersionTable.PSVersion.Major -lt 7) {
+        $unicodeOk = $false
+        try { $unicodeOk = ([Console]::OutputEncoding.CodePage -eq 65001) } catch { $unicodeOk = $false }
+
         $empty = Format-PstTui72ProgressBar -Percent 0 -Width 8
         $empty | Should -Match '0%'
-        $empty | Should -Match '░'
-
         $half = Format-PstTui72ProgressBar -Percent 50 -Width 8
         $half | Should -Match '50%'
-        $half | Should -Match '█'
-
         $full = Format-PstTui72ProgressBar -Percent 100 -Width 8
         $full | Should -Match '100%'
-        $full | Should -Match '█'
-        $full | Should -Not -Match '░'
+        if ($unicodeOk) {
+            $empty | Should -Match '░'
+            $half | Should -Match '█'
+            $full | Should -Match '█'
+            $full | Should -Not -Match '░'
+        }
+        else {
+            $half | Should -Match '\['
+            $full | Should -Match '#'
+        }
     }
 
     It 'Should render an ASCII progress bar when asked' -Skip:($PSVersionTable.PSVersion.Major -lt 7) {
@@ -264,9 +280,17 @@ Describe 'Show-PstInteractiveTui72 helpers' -Tag 'Unit' {
     }
 
     It 'Should return Unicode spinner frames' -Skip:($PSVersionTable.PSVersion.Major -lt 7) {
-        Get-PstTui72SpinnerFrame -Index 0 -Style Circle | Should -Be '◐'
-        Get-PstTui72SpinnerFrame -Index 1 -Style Circle | Should -Be '◓'
-        Get-PstTui72SpinnerFrame -Index 0 -Style Braille | Should -Be '⠋'
+        $unicodeOk = $false
+        try { $unicodeOk = ([Console]::OutputEncoding.CodePage -eq 65001) } catch { $unicodeOk = $false }
+        if ($unicodeOk) {
+            Get-PstTui72SpinnerFrame -Index 0 -Style Circle | Should -Be '◐'
+            Get-PstTui72SpinnerFrame -Index 1 -Style Circle | Should -Be '◓'
+            Get-PstTui72SpinnerFrame -Index 0 -Style Braille | Should -Be '⠋'
+        }
+        else {
+            Get-PstTui72SpinnerFrame -Index 0 -Style Circle | Should -Be '.'
+            Get-PstTui72SpinnerFrame -Index 0 -Style Braille | Should -Be '[=  ]'
+        }
     }
 
     It 'Should group catalog items by verb' -Skip:($PSVersionTable.PSVersion.Major -lt 7) {

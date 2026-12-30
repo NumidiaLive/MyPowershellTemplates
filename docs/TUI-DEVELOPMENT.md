@@ -16,12 +16,18 @@ Import-Module ./src/MyPowerShellTemplates/MyPowerShellTemplates.psd1 -Force
 
 Show-PstTuiShowcase -ListDemos
 Show-PstTuiShowcase
+Show-PstTuiShowcase -Style Terminal
 Show-PstTuiShowcase -Style Classic
 Show-PstTuiShowcase -Style Modern
 Show-PstTuiShowcase -Demo Progress
+Show-PstTuiShowcase -Demo Spinner -Ascii
 ```
 
-`-Style Auto` (the default) uses Modern on PowerShell 7 when the host supports virtual terminal sequences. Otherwise it uses Classic.
+`-Style Auto` (the default) uses the **Terminal** theme. Terminal keeps the host's own background and only colours text, borders, and selection. Selected rows use reverse video (`ESC[7m`) when VT is available. On Windows PowerShell 5.1 the selection swaps the console's current foreground and background so the highlight stays readable on a dark or light host. **Classic** is the solid blue retro look. **Modern** is the PowerShell 7 `$PSStyle`/ANSI look and falls back to Terminal when virtual terminal support is missing.
+
+Rendering composes each screen into an off-screen frame buffer, then writes only the lines that changed. Diffs compare cached line keys rather than every cell. A menu move redraws the previous and current selected rows only. The first draw, a screen switch, and a resize do a full paint. Spinner ticks update the glyph line. The showcase does not call `[Console]::Clear()` on every keypress. Non-animated screens block on `[Console]::ReadKey`. Animated screens read a queued key immediately and sleep only while idle. Repeated arrow keys are drained and coalesced into one redraw. On PowerShell 7 with VT, frames are wrapped in synchronized output (`ESC[?2026h` … `ESC[?2026l`) and the alternate screen buffer. Terminals that ignore synchronized output still receive the same line updates.
+
+Leaving the showcase always restores console state in `finally`, including Ctrl+C and errors. VT hosts reset attributes (`ESC[0m`), end synchronized output, leave the alternate buffer, and show the cursor. Non-VT hosts restore the original colours and clear the painted area so a Classic blue background does not remain.
 
 `-ListDemos` writes objects with `Name`, `Description`, and `Widget`. It works in CI and redirected sessions.
 
@@ -40,7 +46,7 @@ Each demo is one widget: menu, sub-menu, checkbox, radio, progress, spinner, tab
 
 The **Spinner** demo animates Classic, Circle, and Braille glyphs in place on one line until you press a key. It is an indeterminate busy indicator, not a progress bar. Progress stays in the Progress demo and shows a determinate percentage.
 
-The **Theme** demo is a live preview. Use Left/Right or Tab to switch Classic and Modern. Modern falls back to Classic when virtual terminal support is missing. The preview shows colour swatches, a box border, selected and unselected rows, a sample progress bar, an in-place spinner, and a VT/truecolour capability line. Press `C` on Theme to copy a snippet that creates and uses a theme in another module.
+The **Theme** demo is a live preview. Use Left/Right or Tab to cycle Terminal, Classic, and Modern. Modern falls back to Terminal when virtual terminal support is missing. The preview shows colour swatches, a box border, selected and unselected rows, a sample progress bar, an in-place spinner, and a VT/truecolour capability line. Press `C` on Theme to copy a snippet that creates and uses a theme in another module.
 
 ## Generate a script
 
@@ -75,7 +81,7 @@ New-PstFunction -Verb Show -Noun DeployUi -Template InteractiveTui -PSVersion 7
 1. Dot-source the file to load helpers without starting the UI: `. ./scratch/BuildMenu.ps1`
 2. Change the `$items` menu labels in the main loop.
 3. Keep helper functions pure where you can: menu index, progress bar string, spinner frame, checkbox toggle.
-4. Leave console restore in `finally`.
+4. Leave console restore in `finally`. Restore original colours first, then clear on 5.1 so a painted background does not stay on screen.
 5. Keep the `#Requires` line that matches the runtime you generated.
 
 The generated helpers are named from the script name. For `BuildMenu.ps1` you get `Move-BuildMenuMenuIndex`, `Format-BuildMenuProgressBar`, and `Get-BuildMenuSpinnerFrame`.
@@ -110,7 +116,7 @@ Interactive widget loops are skipped when the host is not a real console.
 | `#Requires` | 5.1 | 7.2 |
 | Colour | `[Console]::ForegroundColor` / `ConsoleColor` | `$PSStyle` and ANSI when VT works |
 | Progress | `[#####-----]  50%` | Block glyphs, with ASCII fallback |
-| Spinner | `\| / - \` rewritten in place with `` `r `` | Circle `◐◓◑◒` and braille, rewritten in place |
+| Spinner | `\| / - \` rewritten in place with `` `r ``. Circle and Braille use Unicode when UTF-8 works, otherwise `. o O o` and `[=  ]` | Circle `◐◓◑◒` and braille, rewritten in place |
 | Screen | Clear and redraw | Alternate screen buffer when VT works |
 | Syntax in shared module code | No `??`, `?.`, or ternary | Those features stay behind runtime checks |
 
@@ -128,6 +134,8 @@ Shared module helpers in `Private/Tui/` stay on PowerShell 5.1 syntax. PowerShel
 | macOS / Linux terminals | Use PowerShell 7 | Yes, when `pwsh` has a TTY |
 
 If `$Host.UI.SupportsVirtualTerminal` is false, or output is redirected, Modern falls back to Classic colours and ASCII-friendly drawing.
+
+Windows PowerShell 5.1 often starts with an OEM code page, so Unicode spinner glyphs become `?`. The showcase saves `[Console]::OutputEncoding` and `$OutputEncoding`, switches to UTF-8 without BOM when the host allows it, and restores the original encoding in `finally`. Unicode is treated as available only when the output encoding is UTF-8 / code page 65001 and the glyphs round-trip. Fonts cannot be detected reliably. If a host still cannot draw Circle or Braille, pass `-Ascii` to force ASCII frames (`. o O o` and a `[=  ]` bounce). The Spinner demo labels those rows `Circle (ASCII fallback)` and `Braille (ASCII fallback)`. The same encoding switch, restore, and ASCII fallback apply to generated TUI scripts and the InteractiveTui examples.
 
 ## Reusable rendering layer
 

@@ -781,14 +781,20 @@ function Save-PstTui51ConsoleState {
         ForegroundColor       = [ConsoleColor]::Gray
         BackgroundColor       = [ConsoleColor]::Black
         CursorVisible         = $true
+        CursorLeft            = 0
+        CursorTop             = 0
         TreatControlCAsInput  = $false
         CancelRequested       = $false
+        OutputEncoding        = $null
     }
 
     try { $saved.ForegroundColor = [Console]::ForegroundColor } catch { $saved.ForegroundColor = [ConsoleColor]::Gray }
     try { $saved.BackgroundColor = [Console]::BackgroundColor } catch { $saved.BackgroundColor = [ConsoleColor]::Black }
     try { $saved.CursorVisible = [Console]::CursorVisible } catch { $saved.CursorVisible = $true }
+    try { $saved.CursorLeft = [Console]::CursorLeft } catch { $saved.CursorLeft = 0 }
+    try { $saved.CursorTop = [Console]::CursorTop } catch { $saved.CursorTop = 0 }
     try { $saved.TreatControlCAsInput = [Console]::TreatControlCAsInput } catch { $saved.TreatControlCAsInput = $false }
+    try { $saved.OutputEncoding = [Console]::OutputEncoding } catch { $saved.OutputEncoding = $null }
     return $saved
 }
 
@@ -809,10 +815,20 @@ function Restore-PstTui51ConsoleState {
     }
 
     try { [Console]::TreatControlCAsInput = [bool]$SavedState.TreatControlCAsInput } catch { Write-Debug 'TreatControlCAsInput restore skipped.' }
-    try { [Console]::ForegroundColor = $SavedState.ForegroundColor } catch { Write-Debug 'Foreground restore skipped.' }
-    try { [Console]::BackgroundColor = $SavedState.BackgroundColor } catch { Write-Debug 'Background restore skipped.' }
-    try { [Console]::ResetColor() } catch { Write-Debug 'ResetColor skipped.' }
+    try { [Console]::ForegroundColor = $SavedState.ForegroundColor } catch { try { [Console]::ResetColor() } catch { Write-Debug 'Foreground restore skipped.' } }
+    try { [Console]::BackgroundColor = $SavedState.BackgroundColor } catch { try { [Console]::ResetColor() } catch { Write-Debug 'Background restore skipped.' } }
     try { [Console]::CursorVisible = [bool]$SavedState.CursorVisible } catch { Write-Debug 'Cursor restore skipped.' }
+    if ($SavedState.ContainsKey('OutputEncoding') -and $null -ne $SavedState.OutputEncoding) {
+        try { [Console]::OutputEncoding = $SavedState.OutputEncoding } catch { Write-Debug 'OutputEncoding restore skipped.' }
+    }
+    try {
+        [Console]::ForegroundColor = $SavedState.ForegroundColor
+        [Console]::BackgroundColor = $SavedState.BackgroundColor
+        [Console]::Clear()
+    }
+    catch {
+        Write-Debug 'Background clear skipped.'
+    }
 }
 
 function Get-PstTui51WindowSize {
@@ -1340,6 +1356,7 @@ function Show-PstTui51Application {
 
         try { [Console]::TreatControlCAsInput = $true } catch { Write-Debug 'TreatControlCAsInput enable skipped.' }
         try { [Console]::CursorVisible = $false } catch { Write-Debug 'Cursor hide skipped.' }
+        try { [Console]::OutputEncoding = (New-Object System.Text.UTF8Encoding $false) } catch { Write-Debug 'UTF-8 output encoding switch skipped.' }
         try {
             [Console]::BackgroundColor = [ConsoleColor]::DarkBlue
             [Console]::ForegroundColor = [ConsoleColor]::White
@@ -1631,7 +1648,6 @@ function Show-PstTui51Application {
             try { [Console]::remove_CancelKeyPress($cancelHandler) } catch { Write-Debug 'CancelKeyPress handler removal skipped.' }
         }
         Restore-PstTui51ConsoleState -SavedState $saved
-        try { [Console]::Clear() } catch { Write-Debug 'Final clear skipped.' }
         $script:PstTui51State = $null
     }
 }

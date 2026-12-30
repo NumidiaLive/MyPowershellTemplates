@@ -4,7 +4,7 @@ These examples are **repo samples**, not public module functions. They do not ch
 
 They present an old-school, pre-GUI terminal UI (DOS / Turbo Vision / ncurses style) that you drive with the keyboard. Both scripts browse the module's **current** public template functions.
 
-The module now also ships a reusable TUI layer, `Show-PstTuiShowcase`, and `New-PstTuiScript`. See [TUI-DEVELOPMENT.md](TUI-DEVELOPMENT.md). The examples in this folder stay standalone so they remain copy-pasteable and keep the helper names covered by `tests/Unit/InteractiveTui.Tests.ps1`.
+The module now also ships a reusable TUI layer, `Show-PstTuiShowcase`, and `New-PstTuiScript`. See [TUI-DEVELOPMENT.md](TUI-DEVELOPMENT.md). The examples in this folder stay standalone so they remain copy-pasteable and keep the helper names covered by `tests/Unit/InteractiveTui.Tests.ps1`. Both examples restore the original console colours in `finally` and clear a painted background on hosts that do not use the alternate screen buffer.
 
 | Example | Runtime | File |
 | --- | --- | --- |
@@ -120,7 +120,7 @@ Fallback:
 
 ## Console restore
 
-Both scripts save colours, cursor visibility, and Ctrl+C handling, then restore them in `finally`, including after errors and Ctrl+C. The 7.2 script also leaves the alternate screen buffer and shows the cursor again.
+Both scripts save colours, cursor visibility, Ctrl+C handling, and `[Console]::OutputEncoding`, then restore them in `finally`, including after errors and Ctrl+C. On start they switch output to UTF-8 when the host allows it. The 7.2 script also leaves the alternate screen buffer and shows the cursor again. If UTF-8 is unavailable, the 7.2 example falls back to ASCII progress blocks and Circle/Braille frames so `?` is not drawn.
 
 ## Tests
 
