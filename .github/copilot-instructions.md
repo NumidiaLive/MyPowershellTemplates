@@ -346,7 +346,7 @@ function Get-ProcessedData {
 - **Execute PSScriptAnalyzer** with zero-tolerance policy
 - **Generate test coverage** reports
 - **Build and package** module for releases
-- **Deploy to PowerShell Gallery** on tagged releases
+- **Deploy to PowerShell Gallery** only after a merge-commit release to `main` and an owner dispatch of `release.yml` (see `docs/RELEASE-GUIDE.md`)
 
 ### Quality Gates
 - All tests must pass

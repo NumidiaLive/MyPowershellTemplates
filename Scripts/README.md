@@ -2,40 +2,18 @@
 
 This directory contains build, test, utility, and release management scripts for the MyPowerShellTemplates project.
 
-## 🚀 Release Management
+## Release Management
 
-### New-Release.ps1
-Prepares a new release by updating version numbers, generating changelog entries, and creating git tags.
+Do **not** use `New-Release.ps1` to publish. `main` is protected, tags are created
+by `tag-from-manifest.yml` after a merge-commit release, and the Gallery workflow
+is dispatched by the owner from `main`.
 
-**Usage:**
-```powershell
-# Bump patch version (0.0.1 -> 0.0.2)
-.\Scripts\New-Release.ps1 -BumpType Patch
+Follow [docs/RELEASE-GUIDE.md](../docs/RELEASE-GUIDE.md). Current status is in
+[docs/RELEASE-STATUS.md](../docs/RELEASE-STATUS.md).
 
-# Bump minor version (0.1.0 -> 0.2.0)
-.\Scripts\New-Release.ps1 -BumpType Minor
-
-# Bump major version (1.0.0 -> 2.0.0)  
-.\Scripts\New-Release.ps1 -BumpType Major
-
-# Set specific version
-.\Scripts\New-Release.ps1 -Version "1.2.3"
-
-# Create pre-release
-.\Scripts\New-Release.ps1 -Version "1.2.3-beta1"
-```
-
-### Release Process
-
-1. **Prepare Release**: Run `New-Release.ps1` to update version and create tag
-2. **Validate**: The script automatically runs tests and validations  
-3. **Push**: Push the changes and tag to trigger automated release
-4. **Monitor**: Check GitHub Actions for release progress
-
-**Automated Release Workflow:**
-- **Trigger**: Push a version tag (e.g., `v1.0.0`) to main branch
-- **Process**: Tests → Build → Publish to PowerShell Gallery → Create GitHub Release
-- **Manual**: Use GitHub web interface for manual releases
+`New-Release.ps1` remains in this folder as a historical helper. Its push-to-`main`
+and manual-tag steps are blocked by branch protection and are not the supported
+release path.
 
 ## 🧪 Pre-Commit Validation
 

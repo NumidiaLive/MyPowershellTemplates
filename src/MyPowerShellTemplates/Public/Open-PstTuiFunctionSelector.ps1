@@ -12,8 +12,10 @@ function Open-PstTuiFunctionSelector {
         Basic, Standard, or Advanced runs that command with -UseGenerator and
         -Complexity. Press Enter at the Complexity prompt to keep template mode.
         An invalid Complexity value is rejected and the prompt is shown again.
+        New-PstTuiScript is listed and prompts for Name, Path, Template, and PSVersion.
         Prompts are limited to parameters those commands actually define.
-        New-PstModuleManifest is not offered; its defaults rewrite the module's own files.
+        New-PstModuleManifest, Show-PstTuiShowcase, and the automation-mode helpers
+        are not offered. New-PstModuleManifest defaults rewrite the module's own files.
 
         Runs on all platforms (Windows, Linux, macOS) without any GUI dependency.
         Cannot be used in automation/CI mode - use individual functions directly instead.

@@ -9,7 +9,7 @@
     # Script module or binary module file associated with this manifest.
     RootModule        = 'MyPowerShellTemplates.psm1'
     # Version number of this module.
-    ModuleVersion     = '1.5.0'
+    ModuleVersion     = '1.6.0'
     # Supported PSEditions
     # CompatiblePSEditions = @()
     # ID used to uniquely identify this module
@@ -48,7 +48,8 @@
     # NestedModules = @()
     # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
     FunctionsToExport = 'New-PstFunction', 'New-PstModule', 'New-PstModuleManifest',
-    'New-PstScript', 'Open-PstTuiFunctionSelector', 'Set-PstAutomationMode', 'Get-PstAutomationMode'
+    'New-PstScript', 'New-PstTuiScript', 'Open-PstTuiFunctionSelector', 'Show-PstTuiShowcase',
+    'Set-PstAutomationMode', 'Get-PstAutomationMode'
     # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.
     CmdletsToExport   = @()
     # Variables to export from this module
@@ -74,6 +75,17 @@
             IconUri     = 'https://raw.githubusercontent.com/NumidiaLive/MyPowershellTemplates/main/docs/icon.png'
             # ReleaseNotes of this module
             ReleaseNotes = @'
+## v1.6.0 (2026-12-30)
+- Interactive widget gallery `Show-PstTuiShowcase` (`-Style Terminal|Classic|Modern|Auto`, `-Demo`, `-ListDemos`, `-Ascii`)
+- `New-PstTuiScript` scaffolds self-contained Basic or Interactive TUI scripts for PowerShell 5.1 or 7 (`-Name`, `-Path`, `-Template`, `-PSVersion`, `-Force`, `-WhatIf`)
+- `New-PstFunction -Template Tui|InteractiveTui` and `-PSVersion 5.1|7` write a self-contained TUI function
+- `-Style Auto` (the default) uses the Terminal theme and keeps the host background; Classic blue is opt-in; Modern uses PowerShell 7 `$PSStyle`/ANSI when VT is available
+- Flicker-free rendering: off-screen frame buffer, dirty-row writes, and PowerShell 7 synchronized output
+- Live Theme preview, reverse-video selection, and immediate/coalesced key handling
+- Showcase, generated TUI scripts, and InteractiveTui examples restore colours, leave the alternate buffer, switch to UTF-8 when possible, and fall back to ASCII spinner frames
+- Repo samples in `Examples/InteractiveTui/` (not exported, not packaged for the PowerShell Gallery)
+- Documentation: `docs/TUI-DEVELOPMENT.md`, `docs/INTERACTIVE-TUI.md`, and `docs/COMMAND-REFERENCE.md`
+
 ## v1.5.0 (2026-11-12)
 - Cross-platform console TUI (`Open-PstTuiFunctionSelector`) replaces the WPF/XAML function selector on Windows, Linux, and macOS
 - Compatibility alias `Open-PstGuiFunctionSelector` launches the TUI
@@ -116,11 +128,13 @@
 - Automation mode detection for CI/CD environments
 
 ## Features
-- New-PstFunction: Generate PowerShell functions from templates with complexity levels
+- New-PstFunction: Generate PowerShell functions from templates, the code generator, or a TUI template (`-Template Tui|InteractiveTui`)
 - New-PstModule: Scaffold complete PowerShell modules
 - New-PstScript: Create PowerShell scripts with complexity levels
+- New-PstTuiScript: Scaffold self-contained TUI scripts (`-Template Basic|Interactive`, `-PSVersion 5.1|7`)
 - New-PstModuleManifest: Generate module manifests
 - Open-PstTuiFunctionSelector: Interactive template selection TUI (console, cross-platform)
+- Show-PstTuiShowcase: Interactive widget gallery (`-Style`, `-Demo`, `-ListDemos`, `-Ascii`)
 - Get/Set-PstAutomationMode: Automation environment detection
 
 ## Requirements

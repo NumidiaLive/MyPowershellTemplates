@@ -39,6 +39,7 @@ function Get-PstPublicFunction {
         $excludedFunctions = @(
             'Open-PstTuiFunctionSelector',
             'Open-PstGuiFunctionSelector',
+            'Show-PstTuiShowcase',
             'Get-PstAutomationMode',
             'Set-PstAutomationMode',
             'New-PstModuleManifest'

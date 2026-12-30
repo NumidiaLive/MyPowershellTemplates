@@ -6,25 +6,44 @@
 
 This guide defines the branch strategy for fixes and features so changes are validated consistently and merged safely.
 
+Related documents:
+
+- [RELEASE-GUIDE.md](RELEASE-GUIDE.md) — `dev` → `main` → PowerShell Gallery
+- [RELEASE-STATUS.md](RELEASE-STATUS.md) — current version snapshot
+- [PUBLIC-READINESS.md](PUBLIC-READINESS.md) — owner-only protection settings
+
 ## Branch Roles
 
-- `main`: Production-ready history only
-- `dev`: Integration branch for completed feature/fix work
-- `issue/*`, `feature/*`, `fix/*`, `hotfix/*`: Short-lived working branches
+- `main`: Protected production branch. A merge to `main` is what later allows a Gallery release.
+- `dev`: Integration branch for completed feature and fix work.
+- `issue/*`, `feature/*`, `fix/*`, `hotfix/*`, `cursor/*`: Short-lived working branches.
+
+## Owner rules
+
+- Work happens on `dev`. Feature branches open pull requests into `dev`.
+- `dev` → `main` goes through a reviewed pull request.
+- Every merge into `main` uses **Create a merge commit**. Never squash or rebase.
+  v1.5.0 pull request #24 was squash-merged by mistake.
+- Only the owner (`NumidiaLive` / Geoffrey) merges to `main` and dispatches releases.
 
 ## Branch Protection Requirements
 
-`dev` and `main` should be protected.
+`dev` and `main` are protected.
 
 Minimum settings:
-- Disable branch deletion (`allow_deletions: false`)
+
+- Disable branch deletion
 - Disable force pushes
-- Require pull request for changes
+- Require a pull request for changes
 - Require status checks before merge
+- On `main`, require the six `ci-cd.yml` checks listed in [RELEASE-GUIDE.md](RELEASE-GUIDE.md)
+- Do not require linear history; `main` uses merge commits
 
 Current status:
+
 - `dev` has branch protection enabled
-- `dev` deletion is blocked
+- `main` has branch protection enabled
+- Confirm required check names and merge-commit-only settings in [PUBLIC-READINESS.md](PUBLIC-READINESS.md)
 
 ## Daily Development Flow
 
@@ -44,7 +63,7 @@ git checkout -b issue/<short-topic>
 3. Implement changes and run local validation:
 
 ```powershell
-./build.ps1 -Task Test -TestOutputVerbosity Normal
+./build.ps1
 ```
 
 4. Push branch and open PR to `dev`:
@@ -70,8 +89,14 @@ git push origin --delete issue/<short-topic>
 
 1. Stabilize in `dev`.
 2. Open PR: `dev` -> `main`.
-3. Run full CI and release checks.
-4. Merge into `main`.
+3. Wait for the required checks, including `Security Scan`.
+4. The owner merges into `main` with a merge commit:
+
+```bash
+gh pr merge <number> --merge
+```
+
+5. Follow [RELEASE-GUIDE.md](RELEASE-GUIDE.md) to tag, dispatch, approve `production`, and verify the Gallery.
 
 ## Hotfix Flow
 
@@ -83,8 +108,11 @@ git pull --ff-only origin main
 git checkout -b hotfix/<short-topic>
 ```
 
-2. PR hotfix into `main`.
-3. Back-merge to `dev` so histories stay aligned.
+2. Land the fix on `dev` when that is safe. If `main` must be repaired immediately, the owner opens a reviewed pull request into `main`.
+3. Merge to `main` with a merge commit only.
+4. Back-merge `main` into `dev` so histories stay aligned.
+
+See the hotfix and rollback sections in [RELEASE-GUIDE.md](RELEASE-GUIDE.md).
 
 ## Guardrails for Linux/Cross-Platform Work
 
