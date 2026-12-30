@@ -113,6 +113,9 @@ InModuleScope 'MyPowerShellTemplates' {
             $text | Should -Match 'Working\.\.\.  Classic'
             $text | Should -Match 'Working\.\.\.  Circle'
             $text | Should -Match 'Working\.\.\.  Braille'
+            if ($script:DemoTheme.UseAscii) {
+                $text | Should -Match 'ASCII fallback'
+            }
             $text | Should -Match '\|'
         }
 
@@ -207,6 +210,29 @@ InModuleScope 'MyPowerShellTemplates' {
             }
             $average = ($samples | Measure-Object -Average).Average
             $average | Should -BeLessThan 50
+        }
+    }
+
+    Describe 'TUI output encoding' -Tag 'Unit' {
+        It 'Should save and restore console output encoding' {
+            $original = [Console]::OutputEncoding
+            $saved = Save-PstTuiConsoleState
+            $saved.OutputEncoding | Should -Not -BeNullOrEmpty
+            $saved.OutputEncoding.CodePage | Should -Be $original.CodePage
+
+            $switched = Enable-PstTuiUtf8Output
+            if ($switched) {
+                [Console]::OutputEncoding.CodePage | Should -Be 65001
+            }
+
+            $script:PstTuiConsoleWriteLog = New-Object System.Collections.ArrayList
+            Restore-PstTuiConsoleState -SavedState $saved
+            $exit = $script:PstTuiConsoleWriteLog[0]
+            $exit.OutputEncoding.CodePage | Should -Be $original.CodePage
+            $script:PstTuiConsoleWriteLog = $null
+
+            Restore-PstTuiConsoleState -SavedState $saved
+            [Console]::OutputEncoding.CodePage | Should -Be $original.CodePage
         }
     }
 

@@ -14,9 +14,14 @@ function Show-PstTuiShowcase {
 
         Non-interactive or redirected hosts print a short message and exit.
         Use -ListDemos to print the catalog without opening the UI.
+        On start the showcase saves the console output encoding and switches
+        to UTF-8 when the host allows it. Use -Ascii to force ASCII glyphs.
 
     .PARAMETER Style
         Terminal, Classic, Modern, or Auto. Auto selects Terminal.
+
+    .PARAMETER Ascii
+        Force ASCII boxes, progress bars, and spinner frames.
 
     .PARAMETER Demo
         Jump straight to one demo by name. See -ListDemos.
@@ -54,7 +59,10 @@ function Show-PstTuiShowcase {
         [string]$Demo,
 
         [Parameter(Mandatory = $false)]
-        [switch]$ListDemos
+        [switch]$ListDemos,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Ascii
     )
 
     begin {
@@ -85,8 +93,8 @@ function Show-PstTuiShowcase {
             try { $hostFg = [Console]::ForegroundColor } catch { $hostFg = [ConsoleColor]::Gray }
             try { $hostBg = [Console]::BackgroundColor } catch { $hostBg = [ConsoleColor]::Black }
 
-            $theme = Get-PstTuiTheme -Style $Style -UseVirtualTerminal $useVt -UseTrueColor $useTrueColor -HostForeground $hostFg -HostBackground $hostBg
-            Invoke-PstTuiShowcase -Theme $theme -Demo $Demo
+            $theme = Get-PstTuiTheme -Style $Style -UseVirtualTerminal $useVt -UseTrueColor $useTrueColor -HostForeground $hostFg -HostBackground $hostBg -ForceAscii:$Ascii
+            Invoke-PstTuiShowcase -Theme $theme -Demo $Demo -Ascii:$Ascii
         }
         catch {
             if ($_.Exception -and $_.Exception.Message) {

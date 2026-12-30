@@ -9,6 +9,7 @@ Describe 'Show-PstTuiShowcase' -Tag 'Unit' {
             $command.Parameters.Keys | Should -Contain 'Style'
             $command.Parameters.Keys | Should -Contain 'Demo'
             $command.Parameters.Keys | Should -Contain 'ListDemos'
+            $command.Parameters.Keys | Should -Contain 'Ascii'
         }
 
         It 'Should write demo names and descriptions as objects' {

@@ -152,6 +152,8 @@ Describe 'How to scaffold a TUI script with New-PstTuiScript' -Tag 'E2E' {
             $source | Should -Match 'finally'
             $source | Should -Match 'ForegroundColor = \$SavedState.ForegroundColor'
             $source | Should -Match 'BackgroundColor = \$SavedState.BackgroundColor'
+            $source | Should -Match 'OutputEncoding'
+            $source | Should -Match 'UTF8Encoding'
             if ($PSVersion -eq '5.1') {
                 $source | Should -Match '\[Console\]::Clear\(\)'
             }

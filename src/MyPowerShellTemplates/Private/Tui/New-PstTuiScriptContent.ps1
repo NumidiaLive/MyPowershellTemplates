@@ -143,12 +143,20 @@ function Get-PstTuiScriptContent {
     [void]$sb.AppendLine(($indent + '    if ($Percent -gt 100) { $Percent = 100 }'))
     [void]$sb.AppendLine(($indent + '    if ($Width -lt 4) { $Width = 4 }'))
     if ($PSVersion -eq '7') {
-        [void]$sb.AppendLine(($indent + '    $fullBlock = [string][char]0x2588'))
-        [void]$sb.AppendLine(($indent + '    $emptyBlock = [string][char]0x2591'))
+        [void]$sb.AppendLine(($indent + '    $useUnicode = $false'))
+        [void]$sb.AppendLine(($indent + '    try { if ([Console]::OutputEncoding.CodePage -eq 65001) { $useUnicode = $true } } catch { $useUnicode = $false }'))
+        [void]$sb.AppendLine(($indent + '    if ($useUnicode) {'))
+        [void]$sb.AppendLine(($indent + '        $fullBlock = [string][char]0x2588'))
+        [void]$sb.AppendLine(($indent + '        $emptyBlock = [string][char]0x2591'))
+        [void]$sb.AppendLine(($indent + '        $filled = [int][Math]::Floor(($Percent / 100.0) * $Width)'))
+        [void]$sb.AppendLine(($indent + '        if ($filled -gt $Width) { $filled = $Width }'))
+        [void]$sb.AppendLine(($indent + '        $bar = ($fullBlock * $filled) + ($emptyBlock * ($Width - $filled))'))
+        [void]$sb.AppendLine(($indent + '        return (''{0} {1,3}%'' -f $bar, $Percent)'))
+        [void]$sb.AppendLine(($indent + '    }'))
         [void]$sb.AppendLine(($indent + '    $filled = [int][Math]::Floor(($Percent / 100.0) * $Width)'))
         [void]$sb.AppendLine(($indent + '    if ($filled -gt $Width) { $filled = $Width }'))
-        [void]$sb.AppendLine(($indent + '    $bar = ($fullBlock * $filled) + ($emptyBlock * ($Width - $filled))'))
-        [void]$sb.AppendLine(($indent + '    return (''{0} {1,3}%'' -f $bar, $Percent)'))
+        [void]$sb.AppendLine(($indent + '    $bar = (''#'' * $filled) + (''-'' * ($Width - $filled))'))
+        [void]$sb.AppendLine(($indent + '    return (''[{0}] {1,3}%'' -f $bar, $Percent)'))
     }
     else {
         [void]$sb.AppendLine(($indent + '    $filled = [int][Math]::Floor(($Percent / 100.0) * $Width)'))
@@ -167,7 +175,14 @@ function Get-PstTuiScriptContent {
     [void]$sb.AppendLine(($indent + '    )'))
     [void]$sb.AppendLine('')
     if ($PSVersion -eq '7') {
-        [void]$sb.AppendLine(($indent + '    $frames = @([string][char]0x25D0, [string][char]0x25D3, [string][char]0x25D1, [string][char]0x25D2)'))
+        [void]$sb.AppendLine(($indent + '    $useUnicode = $false'))
+        [void]$sb.AppendLine(($indent + '    try { if ([Console]::OutputEncoding.CodePage -eq 65001) { $useUnicode = $true } } catch { $useUnicode = $false }'))
+        [void]$sb.AppendLine(($indent + '    if ($useUnicode) {'))
+        [void]$sb.AppendLine(($indent + '        $frames = @([string][char]0x25D0, [string][char]0x25D3, [string][char]0x25D1, [string][char]0x25D2)'))
+        [void]$sb.AppendLine(($indent + '    }'))
+        [void]$sb.AppendLine(($indent + '    else {'))
+        [void]$sb.AppendLine(($indent + '        $frames = @(''.'', ''o'', ''O'', ''o'')'))
+        [void]$sb.AppendLine(($indent + '    }'))
     }
     else {
         [void]$sb.AppendLine(($indent + '    $frames = @(''|'', ''/'', ''-'', ''\'')'))
@@ -190,7 +205,8 @@ function Get-PstTuiScriptContent {
     [void]$sb.AppendLine(($indent + '    )'))
     [void]$sb.AppendLine('')
     if ($PSVersion -eq '7') {
-        [void]$sb.AppendLine(($indent + '    $glyph = [string][char]0x2713'))
+        [void]$sb.AppendLine(($indent + '    $glyph = ''[OK]'''))
+        [void]$sb.AppendLine(($indent + '    try { if ([Console]::OutputEncoding.CodePage -eq 65001) { $glyph = [string][char]0x2713 } } catch { $glyph = ''[OK]'' }'))
     }
     else {
         [void]$sb.AppendLine(($indent + '    $glyph = ''[OK]'''))
@@ -269,6 +285,7 @@ function Get-PstTuiScriptContent {
     [void]$sb.AppendLine(($indent + '        TreatControlCAsInput = $false'))
     [void]$sb.AppendLine(($indent + '        UsedAlternateBuffer  = $false'))
     [void]$sb.AppendLine(($indent + '        UsedVirtualTerminal  = $false'))
+    [void]$sb.AppendLine(($indent + '        OutputEncoding       = $null'))
     [void]$sb.AppendLine(($indent + '    }'))
     [void]$sb.AppendLine(($indent + '    try { $saved.ForegroundColor = [Console]::ForegroundColor } catch { $saved.ForegroundColor = [ConsoleColor]::Gray }'))
     [void]$sb.AppendLine(($indent + '    try { $saved.BackgroundColor = [Console]::BackgroundColor } catch { $saved.BackgroundColor = [ConsoleColor]::Black }'))
@@ -276,6 +293,7 @@ function Get-PstTuiScriptContent {
     [void]$sb.AppendLine(($indent + '    try { $saved.CursorLeft = [Console]::CursorLeft } catch { $saved.CursorLeft = 0 }'))
     [void]$sb.AppendLine(($indent + '    try { $saved.CursorTop = [Console]::CursorTop } catch { $saved.CursorTop = 0 }'))
     [void]$sb.AppendLine(($indent + '    try { $saved.TreatControlCAsInput = [Console]::TreatControlCAsInput } catch { $saved.TreatControlCAsInput = $false }'))
+    [void]$sb.AppendLine(($indent + '    try { $saved.OutputEncoding = [Console]::OutputEncoding } catch { $saved.OutputEncoding = $null }'))
     [void]$sb.AppendLine(($indent + '    return $saved'))
     [void]$sb.AppendLine(($indent + '}'))
     [void]$sb.AppendLine('')
@@ -298,6 +316,9 @@ function Get-PstTuiScriptContent {
     [void]$sb.AppendLine(($indent + '    try { [Console]::ForegroundColor = $SavedState.ForegroundColor } catch { try { [Console]::ResetColor() } catch { Write-Debug ''Foreground restore skipped.'' } }'))
     [void]$sb.AppendLine(($indent + '    try { [Console]::BackgroundColor = $SavedState.BackgroundColor } catch { try { [Console]::ResetColor() } catch { Write-Debug ''Background restore skipped.'' } }'))
     [void]$sb.AppendLine(($indent + '    try { [Console]::CursorVisible = [bool]$SavedState.CursorVisible } catch { Write-Debug ''Cursor restore skipped.'' }'))
+    [void]$sb.AppendLine(($indent + '    if ($SavedState.ContainsKey(''OutputEncoding'') -and $null -ne $SavedState.OutputEncoding) {'))
+    [void]$sb.AppendLine(($indent + '        try { [Console]::OutputEncoding = $SavedState.OutputEncoding } catch { Write-Debug ''OutputEncoding restore skipped.'' }'))
+    [void]$sb.AppendLine(($indent + '    }'))
     if ($PSVersion -eq '5.1') {
         [void]$sb.AppendLine(($indent + '    try {'))
         [void]$sb.AppendLine(($indent + '        [Console]::ForegroundColor = $SavedState.ForegroundColor'))
@@ -335,6 +356,7 @@ function Get-PstTuiScriptContent {
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine(($indent + '        try { [Console]::TreatControlCAsInput = $true } catch { Write-Debug ''TreatControlCAsInput enable skipped.'' }'))
     [void]$sb.AppendLine(($indent + '        try { [Console]::CursorVisible = $false } catch { Write-Debug ''Cursor hide skipped.'' }'))
+    [void]$sb.AppendLine(($indent + '        try { [Console]::OutputEncoding = (New-Object System.Text.UTF8Encoding $false) } catch { Write-Debug ''UTF-8 output encoding switch skipped.'' }'))
     if ($PSVersion -eq '7') {
         [void]$sb.AppendLine(($indent + '        $saved.UsedVirtualTerminal = $true'))
         [void]$sb.AppendLine(($indent + '        $saved.UsedAlternateBuffer = $true'))
@@ -424,13 +446,16 @@ function Get-PstTuiScriptContent {
     [void]$sb.AppendLine(($indent + ('                    $doneLine = Format-{0}SpinnerLine -Index 0 -Label ''Working...'' -Done' -f $prefix)))
     [void]$sb.AppendLine(($indent + '                    Write-Host ("`r" + $doneLine + "   ")'))
     if ($PSVersion -eq '7') {
-        [void]$sb.AppendLine(($indent + '                    $braille = @([string][char]0x280B, [string][char]0x2819, [string][char]0x2839, [string][char]0x2838, [string][char]0x283C, [string][char]0x2834, [string][char]0x2826, [string][char]0x2827, [string][char]0x2807, [string][char]0x280F)'))
+        [void]$sb.AppendLine(($indent + '                    $braille = @(''[=  ]'', ''[ = ]'', ''[  =]'', ''[ = ]'')'))
+        [void]$sb.AppendLine(($indent + '                    try { if ([Console]::OutputEncoding.CodePage -eq 65001) { $braille = @([string][char]0x280B, [string][char]0x2819, [string][char]0x2839, [string][char]0x2838, [string][char]0x283C, [string][char]0x2834, [string][char]0x2826, [string][char]0x2827, [string][char]0x2807, [string][char]0x280F) } } catch { Write-Debug ''Braille Unicode frames skipped.'' }'))
         [void]$sb.AppendLine(($indent + '                    for ($tick = 0; $tick -lt 16; $tick++) {'))
         [void]$sb.AppendLine(($indent + '                        $glyph = $braille[$tick % $braille.Count]'))
         [void]$sb.AppendLine(($indent + '                        Write-Host ("`r" + $glyph + "  Working...   ") -NoNewline'))
         [void]$sb.AppendLine(($indent + '                        Start-Sleep -Milliseconds 80'))
         [void]$sb.AppendLine(($indent + '                    }'))
-        [void]$sb.AppendLine(($indent + '                    Write-Host ("`r" + [string][char]0x2713 + "  Working...   ")'))
+        [void]$sb.AppendLine(($indent + '                    $doneMark = ''[OK]'''))
+        [void]$sb.AppendLine(($indent + '                    try { if ([Console]::OutputEncoding.CodePage -eq 65001) { $doneMark = [string][char]0x2713 } } catch { $doneMark = ''[OK]'' }'))
+        [void]$sb.AppendLine(($indent + '                    Write-Host ("`r" + $doneMark + "  Working...   ")'))
     }
     [void]$sb.AppendLine(($indent + '                    Write-Host ""'))
     [void]$sb.AppendLine(($indent + '                    Write-Host ''Progress'''))

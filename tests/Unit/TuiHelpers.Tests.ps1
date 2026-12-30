@@ -79,6 +79,21 @@ InModuleScope 'MyPowerShellTemplates' {
             Get-PstTuiSpinnerFrame -Index 0 -Style Braille | Should -Be ([string][char]0x280B)
         }
 
+        It 'Should return only ASCII spinner frames when ASCII mode is requested' {
+            foreach ($style in @('Classic', 'Circle', 'Braille')) {
+                for ($i = 0; $i -lt 8; $i++) {
+                    $frame = Get-PstTuiSpinnerFrame -Index $i -Style $style -Ascii
+                    $frame | Should -Not -BeNullOrEmpty
+                    foreach ($ch in $frame.ToCharArray()) {
+                        [int][char]$ch | Should -BeLessThan 128
+                    }
+                }
+            }
+            Get-PstTuiSpinnerFrame -Index 0 -Style Circle -Ascii | Should -Be '.'
+            Get-PstTuiSpinnerFrame -Index 2 -Style Circle -Ascii | Should -Be 'O'
+            Get-PstTuiSpinnerFrame -Index 0 -Style Braille -Ascii | Should -Be '[=  ]'
+        }
+
         It 'Should format a spinner line as a single line with cycling frames' {
             $first = Format-PstTuiSpinnerLine -Index 0 -Style Classic -Label 'Working...'
             $second = Format-PstTuiSpinnerLine -Index 1 -Style Classic -Label 'Working...'
@@ -128,7 +143,12 @@ InModuleScope 'MyPowerShellTemplates' {
             $theme.ProgressStyle | Should -Be 'Classic'
             $theme.SpinnerStyle | Should -Be 'Classic'
             $theme.TitleForeground | Should -Be ([ConsoleColor]::Cyan)
-            $theme.Box.TopLeft | Should -Be '+'
+            if (Test-PstTuiUnicodeAvailable) {
+                $theme.Box.TopLeft | Should -Not -BeNullOrEmpty
+            }
+            else {
+                $theme.Box.TopLeft | Should -Be '+'
+            }
         }
 
         It 'Should enable Modern only on PowerShell 7 with virtual terminal' -Skip:($PSVersionTable.PSVersion.Major -lt 7) {

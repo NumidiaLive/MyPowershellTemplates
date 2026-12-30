@@ -20,6 +20,7 @@ Show-PstTuiShowcase -Style Terminal
 Show-PstTuiShowcase -Style Classic
 Show-PstTuiShowcase -Style Modern
 Show-PstTuiShowcase -Demo Progress
+Show-PstTuiShowcase -Demo Spinner -Ascii
 ```
 
 `-Style Auto` (the default) uses the **Terminal** theme. Terminal keeps the host's own background and only colours text, borders, and selection. Selected rows use reverse video (`ESC[7m`) when VT is available. On Windows PowerShell 5.1 the selection swaps the console's current foreground and background so the highlight stays readable on a dark or light host. **Classic** is the solid blue retro look. **Modern** is the PowerShell 7 `$PSStyle`/ANSI look and falls back to Terminal when virtual terminal support is missing.
@@ -115,7 +116,7 @@ Interactive widget loops are skipped when the host is not a real console.
 | `#Requires` | 5.1 | 7.2 |
 | Colour | `[Console]::ForegroundColor` / `ConsoleColor` | `$PSStyle` and ANSI when VT works |
 | Progress | `[#####-----]  50%` | Block glyphs, with ASCII fallback |
-| Spinner | `\| / - \` rewritten in place with `` `r `` | Circle `◐◓◑◒` and braille, rewritten in place |
+| Spinner | `\| / - \` rewritten in place with `` `r ``. Circle and Braille use Unicode when UTF-8 works, otherwise `. o O o` and `[=  ]` | Circle `◐◓◑◒` and braille, rewritten in place |
 | Screen | Clear and redraw | Alternate screen buffer when VT works |
 | Syntax in shared module code | No `??`, `?.`, or ternary | Those features stay behind runtime checks |
 
@@ -133,6 +134,8 @@ Shared module helpers in `Private/Tui/` stay on PowerShell 5.1 syntax. PowerShel
 | macOS / Linux terminals | Use PowerShell 7 | Yes, when `pwsh` has a TTY |
 
 If `$Host.UI.SupportsVirtualTerminal` is false, or output is redirected, Modern falls back to Classic colours and ASCII-friendly drawing.
+
+Windows PowerShell 5.1 often starts with an OEM code page, so Unicode spinner glyphs become `?`. The showcase saves `[Console]::OutputEncoding` and `$OutputEncoding`, switches to UTF-8 without BOM when the host allows it, and restores the original encoding in `finally`. Unicode is treated as available only when the output encoding is UTF-8 / code page 65001 and the glyphs round-trip. Fonts cannot be detected reliably. If a host still cannot draw Circle or Braille, pass `-Ascii` to force ASCII frames (`. o O o` and a `[=  ]` bounce). The Spinner demo labels those rows `Circle (ASCII fallback)` and `Braille (ASCII fallback)`. The same encoding switch, restore, and ASCII fallback apply to generated TUI scripts and the InteractiveTui examples.
 
 ## Reusable rendering layer
 

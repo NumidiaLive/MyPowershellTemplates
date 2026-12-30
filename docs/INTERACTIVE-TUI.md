@@ -120,7 +120,7 @@ Fallback:
 
 ## Console restore
 
-Both scripts save colours, cursor visibility, and Ctrl+C handling, then restore them in `finally`, including after errors and Ctrl+C. The 7.2 script also leaves the alternate screen buffer and shows the cursor again.
+Both scripts save colours, cursor visibility, Ctrl+C handling, and `[Console]::OutputEncoding`, then restore them in `finally`, including after errors and Ctrl+C. On start they switch output to UTF-8 when the host allows it. The 7.2 script also leaves the alternate screen buffer and shows the cursor again. If UTF-8 is unavailable, the 7.2 example falls back to ASCII progress blocks and Circle/Braille frames so `?` is not drawn.
 
 ## Tests
 

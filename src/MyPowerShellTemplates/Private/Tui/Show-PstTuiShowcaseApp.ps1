@@ -42,8 +42,14 @@ function Format-PstTuiShowcaseDemoFrame {
         'Spinner' {
             Set-PstTuiFrameText -Frame $frame -Left 2 -Top 3 -Text 'Each glyph rewrites the same line. This is not a progress bar.' -ForegroundColor $Theme.TextForeground -BackgroundColor $Theme.Background
             $row = 5
+            $ascii = $false
+            if ($Theme.ContainsKey('UseAscii')) { $ascii = [bool]$Theme.UseAscii }
             foreach ($style in @('Classic', 'Circle', 'Braille')) {
-                $line = Format-PstTuiSpinnerLine -Index $Tick -Style $style -Label ('Working...  ' + $style)
+                $label = $style
+                if ($ascii -and $style -ne 'Classic') {
+                    $label = $style + ' (ASCII fallback)'
+                }
+                $line = Format-PstTuiSpinnerLine -Index $Tick -Style $style -Label ('Working...  ' + $label) -Ascii:$ascii
                 Set-PstTuiFrameText -Frame $frame -Left 2 -Top $row -Text $line -ForegroundColor $Theme.AccentForeground -BackgroundColor $Theme.Background
                 $row++
             }
@@ -59,7 +65,9 @@ function Format-PstTuiShowcaseDemoFrame {
             Set-PstTuiFrameText -Frame $frame -Left 2 -Top 11 -Text '  Unselected row' -ForegroundColor $Theme.TextForeground -BackgroundColor $Theme.Background
             $bar = Format-PstTuiProgressBar -Percent 50 -Width 20 -Style Classic
             Set-PstTuiFrameText -Frame $frame -Left 2 -Top 13 -Text ('Progress  ' + $bar) -ForegroundColor $Theme.AccentForeground -BackgroundColor $Theme.Background
-            $spin = Format-PstTuiSpinnerLine -Index $Tick -Style $Theme.SpinnerStyle -Label 'Working...'
+            $themeAscii = $false
+            if ($Theme.ContainsKey('UseAscii')) { $themeAscii = [bool]$Theme.UseAscii }
+            $spin = Format-PstTuiSpinnerLine -Index $Tick -Style $Theme.SpinnerStyle -Label 'Working...' -Ascii:$themeAscii
             Set-PstTuiFrameText -Frame $frame -Left 2 -Top 14 -Text ('Spinner   ' + $spin) -ForegroundColor $Theme.TextForeground -BackgroundColor $Theme.Background
             Set-PstTuiFrameText -Frame $frame -Left 2 -Top 16 -Text ('VT: False   Truecolour: False   Style: ' + $Theme.Style) -ForegroundColor $Theme.TextForeground -BackgroundColor $Theme.Background
         }
@@ -113,10 +121,12 @@ function Show-PstTuiShowcaseDemo {
             for ($percent = 0; $percent -le 100; $percent += 10) {
                 Show-PstTuiFrameChrome -Theme $Theme -Title 'Progress demo' -Breadcrumb ('Style: ' + $Theme.ProgressStyle) -StatusHint 'Any key skips  |  wait for the bar'
                 $ascii = ($Theme.ProgressStyle -eq 'Classic')
+                if ($Theme.ContainsKey('UseAscii') -and $Theme.UseAscii) { $ascii = $true }
                 $bar = Format-PstTuiProgressBar -Percent $percent -Width 24 -Style $Theme.ProgressStyle -Ascii:$ascii
                 Write-PstTuiAt -Left 2 -Top 4 -Text (Format-PstTuiPad -Text $bar -Width $width) -AnsiPrefix $Theme.BarAnsi -ForegroundColor $Theme.AccentForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
                 $classic = Format-PstTuiProgressBar -Percent $percent -Width 24 -Style Classic
-                $modern = Format-PstTuiProgressBar -Percent $percent -Width 24 -Style Modern -Ascii:($Theme.Style -eq 'Classic')
+                $modernAscii = ($Theme.Style -eq 'Classic') -or ($Theme.ContainsKey('UseAscii') -and $Theme.UseAscii)
+                $modern = Format-PstTuiProgressBar -Percent $percent -Width 24 -Style Modern -Ascii:$modernAscii
                 Write-PstTuiAt -Left 2 -Top 6 -Text (Format-PstTuiPad -Text ('Classic: ' + $classic) -Width $width) -AnsiPrefix $Theme.TextAnsi -ForegroundColor $Theme.TextForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
                 Write-PstTuiAt -Left 2 -Top 7 -Text (Format-PstTuiPad -Text ('Modern:  ' + $modern) -Width $width) -AnsiPrefix $Theme.TextAnsi -ForegroundColor $Theme.TextForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
                 [void](Complete-PstTuiFrame)
@@ -129,6 +139,8 @@ function Show-PstTuiShowcaseDemo {
         }
         'Spinner' {
             $styles = @('Classic', 'Circle', 'Braille')
+            $ascii = $false
+            if ($Theme.ContainsKey('UseAscii')) { $ascii = [bool]$Theme.UseAscii }
             $tick = 0
             $started = Get-Date
             $finished = $false
@@ -138,7 +150,11 @@ function Show-PstTuiShowcaseDemo {
                 Write-PstTuiAt -Left 2 -Top 3 -Text (Format-PstTuiPad -Text 'Each glyph rewrites the same line. This is not a progress bar.' -Width $width) -AnsiPrefix $Theme.TextAnsi -ForegroundColor $Theme.TextForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
                 $row = 5
                 foreach ($style in $styles) {
-                    $line = Format-PstTuiSpinnerLine -Index $tick -Style $style -Label ('Working...  ' + $style) -Elapsed $elapsed
+                    $label = $style
+                    if ($ascii -and $style -ne 'Classic') {
+                        $label = $style + ' (ASCII fallback)'
+                    }
+                    $line = Format-PstTuiSpinnerLine -Index $tick -Style $style -Label ('Working...  ' + $label) -Elapsed $elapsed -Ascii:$ascii
                     Write-PstTuiAt -Left 2 -Top $row -Text (Format-PstTuiPad -Text $line -Width $width) -AnsiPrefix $Theme.AccentAnsi -ForegroundColor $Theme.AccentForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
                     $row++
                 }
@@ -152,7 +168,11 @@ function Show-PstTuiShowcaseDemo {
             Show-PstTuiFrameChrome -Theme $Theme -Title 'Spinner demo' -Breadcrumb 'In-place spinners' -StatusHint 'Any key returns'
             $row = 5
             foreach ($style in $styles) {
-                $done = Format-PstTuiSpinnerLine -Index 0 -Style $style -Label ('Working...  ' + $style) -Done
+                $label = $style
+                if ($ascii -and $style -ne 'Classic') {
+                    $label = $style + ' (ASCII fallback)'
+                }
+                $done = Format-PstTuiSpinnerLine -Index 0 -Style $style -Label ('Working...  ' + $label) -Done -Ascii:$ascii
                 Write-PstTuiAt -Left 2 -Top $row -Text (Format-PstTuiPad -Text $done -Width $width) -AnsiPrefix $Theme.TextAnsi -ForegroundColor $Theme.TextForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
                 $row++
             }
@@ -212,7 +232,9 @@ function Show-PstTuiShowcaseDemo {
                 $hostBg = [ConsoleColor]::Black
                 if ($Theme.ContainsKey('HostForeground')) { $hostFg = $Theme.HostForeground }
                 if ($Theme.ContainsKey('HostBackground')) { $hostBg = $Theme.HostBackground }
-                $preview = Get-PstTuiTheme -Style $previewStyle -UseVirtualTerminal $useVt -UseTrueColor $useTrueColor -HostForeground $hostFg -HostBackground $hostBg
+                $forceAscii = $false
+                if ($Theme.ContainsKey('UseAscii')) { $forceAscii = [bool]$Theme.UseAscii }
+                $preview = Get-PstTuiTheme -Style $previewStyle -UseVirtualTerminal $useVt -UseTrueColor $useTrueColor -HostForeground $hostFg -HostBackground $hostBg -ForceAscii:$forceAscii
                 $note = ''
                 if ($previewStyle -eq 'Modern' -and $preview.Style -ne 'Modern') {
                     $note = 'Modern requested, fell back to Terminal (VT unavailable)'
@@ -255,13 +277,16 @@ function Show-PstTuiShowcaseDemo {
                 $row++
 
                 $ascii = ($preview.ProgressStyle -eq 'Classic')
+                if ($preview.ContainsKey('UseAscii') -and $preview.UseAscii) { $ascii = $true }
                 $bar = Format-PstTuiProgressBar -Percent 50 -Width 20 -Style $preview.ProgressStyle -Ascii:$ascii
                 if ($row -lt ($size.Height - 3)) {
                     Write-PstTuiAt -Left 2 -Top $row -Text (Format-PstTuiPad -Text ('Progress  ' + $bar) -Width $width) -AnsiPrefix $preview.BarAnsi -ForegroundColor $preview.AccentForeground -BackgroundColor $preview.Background -UseVirtualTerminal $preview.UseVirtualTerminal
                     $row++
                 }
 
-                $spin = Format-PstTuiSpinnerLine -Index $tick -Style $preview.SpinnerStyle -Label 'Working...'
+                $previewAscii = $false
+                if ($preview.ContainsKey('UseAscii')) { $previewAscii = [bool]$preview.UseAscii }
+                $spin = Format-PstTuiSpinnerLine -Index $tick -Style $preview.SpinnerStyle -Label 'Working...' -Ascii:$previewAscii
                 if ($row -lt ($size.Height - 3)) {
                     Write-PstTuiAt -Left 2 -Top $row -Text (Format-PstTuiPad -Text ('Spinner   ' + $spin) -Width $width) -AnsiPrefix $preview.TextAnsi -ForegroundColor $preview.TextForeground -BackgroundColor $preview.Background -UseVirtualTerminal $preview.UseVirtualTerminal
                     $row++
@@ -334,7 +359,10 @@ function Invoke-PstTuiShowcase {
         [hashtable]$Theme,
 
         [Parameter(Mandatory = $false)]
-        [string]$Demo
+        [string]$Demo,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Ascii
     )
 
     $saved = $null
@@ -343,6 +371,15 @@ function Invoke-PstTuiShowcase {
 
     try {
         $saved = Enter-PstTuiSession -Theme $Theme
+        $hostFg = [ConsoleColor]::Gray
+        $hostBg = [ConsoleColor]::Black
+        $useVt = $false
+        $useTrueColor = $false
+        if ($Theme.ContainsKey('HostForeground')) { $hostFg = $Theme.HostForeground }
+        if ($Theme.ContainsKey('HostBackground')) { $hostBg = $Theme.HostBackground }
+        if ($Theme.ContainsKey('UseVirtualTerminal')) { $useVt = [bool]$Theme.UseVirtualTerminal }
+        if ($Theme.ContainsKey('UseTrueColor')) { $useTrueColor = [bool]$Theme.UseTrueColor }
+        $Theme = Get-PstTuiTheme -Style $Theme.Style -UseVirtualTerminal $useVt -UseTrueColor $useTrueColor -HostForeground $hostFg -HostBackground $hostBg -ForceAscii:$Ascii
 
         if (-not [string]::IsNullOrWhiteSpace($Demo)) {
             Show-PstTuiShowcaseDemo -Name $Demo -Theme $Theme

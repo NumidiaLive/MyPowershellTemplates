@@ -67,6 +67,56 @@ function Get-PstTuiBoxDrawingSet {
     }
 }
 
+function Test-PstTuiUnicodeAvailable {
+    <#
+    .SYNOPSIS
+        Returns true when console output encoding is UTF-8 and can round-trip TUI glyphs.
+        Fonts cannot be detected reliably; callers can force ASCII with -ForceAscii.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param (
+        [Parameter(Mandatory = $false)]
+        [switch]$ForceAscii
+    )
+
+    if ($ForceAscii) {
+        return $false
+    }
+
+    try {
+        $encoding = [Console]::OutputEncoding
+        $isUtf8 = $false
+        if ($encoding.CodePage -eq 65001) {
+            $isUtf8 = $true
+        }
+        elseif ($encoding.WebName -eq 'utf-8') {
+            $isUtf8 = $true
+        }
+        if (-not $isUtf8) {
+            return $false
+        }
+
+        $glyphs = @(
+            (Get-PstTuiGlyph -CodePoint 0x25D0),
+            (Get-PstTuiGlyph -CodePoint 0x280B),
+            (Get-PstTuiGlyph -CodePoint 0x2500),
+            (Get-PstTuiGlyph -CodePoint 0x2588),
+            (Get-PstTuiGlyph -CodePoint 0x2713)
+        )
+        foreach ($glyph in $glyphs) {
+            $roundTrip = $encoding.GetString($encoding.GetBytes($glyph))
+            if ($roundTrip -ne $glyph) {
+                return $false
+            }
+        }
+        return $true
+    }
+    catch {
+        return $false
+    }
+}
+
 function Format-PstTuiPad {
     [CmdletBinding()]
     [OutputType([string])]
@@ -246,30 +296,43 @@ function Get-PstTuiSpinnerFrame {
 
         [Parameter(Mandatory = $false)]
         [ValidateSet('Classic', 'Circle', 'Braille')]
-        [string]$Style = 'Classic'
+        [string]$Style = 'Classic',
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Ascii
     )
 
     if ($Style -eq 'Braille') {
-        $frames = @(
-            (Get-PstTuiGlyph -CodePoint 0x280B),
-            (Get-PstTuiGlyph -CodePoint 0x2819),
-            (Get-PstTuiGlyph -CodePoint 0x2839),
-            (Get-PstTuiGlyph -CodePoint 0x2838),
-            (Get-PstTuiGlyph -CodePoint 0x283C),
-            (Get-PstTuiGlyph -CodePoint 0x2834),
-            (Get-PstTuiGlyph -CodePoint 0x2826),
-            (Get-PstTuiGlyph -CodePoint 0x2827),
-            (Get-PstTuiGlyph -CodePoint 0x2807),
-            (Get-PstTuiGlyph -CodePoint 0x280F)
-        )
+        if ($Ascii) {
+            $frames = @('[=  ]', '[ = ]', '[  =]', '[ = ]')
+        }
+        else {
+            $frames = @(
+                (Get-PstTuiGlyph -CodePoint 0x280B),
+                (Get-PstTuiGlyph -CodePoint 0x2819),
+                (Get-PstTuiGlyph -CodePoint 0x2839),
+                (Get-PstTuiGlyph -CodePoint 0x2838),
+                (Get-PstTuiGlyph -CodePoint 0x283C),
+                (Get-PstTuiGlyph -CodePoint 0x2834),
+                (Get-PstTuiGlyph -CodePoint 0x2826),
+                (Get-PstTuiGlyph -CodePoint 0x2827),
+                (Get-PstTuiGlyph -CodePoint 0x2807),
+                (Get-PstTuiGlyph -CodePoint 0x280F)
+            )
+        }
     }
     elseif ($Style -eq 'Circle') {
-        $frames = @(
-            (Get-PstTuiGlyph -CodePoint 0x25D0),
-            (Get-PstTuiGlyph -CodePoint 0x25D3),
-            (Get-PstTuiGlyph -CodePoint 0x25D1),
-            (Get-PstTuiGlyph -CodePoint 0x25D2)
-        )
+        if ($Ascii) {
+            $frames = @('.', 'o', 'O', 'o')
+        }
+        else {
+            $frames = @(
+                (Get-PstTuiGlyph -CodePoint 0x25D0),
+                (Get-PstTuiGlyph -CodePoint 0x25D3),
+                (Get-PstTuiGlyph -CodePoint 0x25D1),
+                (Get-PstTuiGlyph -CodePoint 0x25D2)
+            )
+        }
     }
     else {
         $frames = @('|', '/', '-', '\')
@@ -309,7 +372,10 @@ function Format-PstTuiSpinnerLine {
         [switch]$Done,
 
         [Parameter(Mandatory = $false)]
-        [string]$DoneMarker = ''
+        [string]$DoneMarker = '',
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Ascii
     )
 
     if ([string]::IsNullOrWhiteSpace($Label)) {
@@ -318,7 +384,7 @@ function Format-PstTuiSpinnerLine {
 
     $marker = $DoneMarker
     if ([string]::IsNullOrWhiteSpace($marker)) {
-        if ($Style -eq 'Classic') {
+        if ($Style -eq 'Classic' -or $Ascii) {
             $marker = '[OK]'
         }
         else {
@@ -328,7 +394,7 @@ function Format-PstTuiSpinnerLine {
 
     $glyph = $marker
     if (-not $Done) {
-        $glyph = Get-PstTuiSpinnerFrame -Index $Index -Style $Style
+        $glyph = Get-PstTuiSpinnerFrame -Index $Index -Style $Style -Ascii:$Ascii
     }
 
     $line = '{0}  {1}' -f $glyph, $Label
@@ -785,16 +851,18 @@ function Get-PstTuiTheme {
     $useModern = ($resolved -eq 'Modern')
     $useTerminal = ($resolved -eq 'Terminal')
     $useVt = $UseVirtualTerminal -and (Test-PstTuiPowerShell7) -and ($useModern -or $useTerminal)
-    $box = Get-PstTuiBoxDrawingSet -ForceAscii:($ForceAscii -or -not $useVt)
+    $useAscii = [bool]$ForceAscii -or -not (Test-PstTuiUnicodeAvailable)
+    $box = Get-PstTuiBoxDrawingSet -ForceAscii:$useAscii
 
     $theme = @{
         Style               = $resolved
         UseVirtualTerminal  = $useVt
         UseTrueColor        = ($useVt -and $UseTrueColor)
         PreserveBackground  = $useTerminal
+        UseAscii            = $useAscii
         Box                 = $box
-        ProgressStyle       = $(if ($useModern) { 'Modern' } else { 'Classic' })
-        SpinnerStyle        = $(if ($useVt) { 'Circle' } else { 'Classic' })
+        ProgressStyle       = $(if ($useModern -and -not $useAscii) { 'Modern' } else { 'Classic' })
+        SpinnerStyle        = $(if ($useVt -and -not $useAscii) { 'Circle' } else { 'Classic' })
         TitleForeground     = [ConsoleColor]::Cyan
         TextForeground      = [ConsoleColor]::White
         AccentForeground    = [ConsoleColor]::Yellow
@@ -879,6 +947,7 @@ function Get-PstTuiTheme {
             $theme.PreserveBackground = $true
             $theme.ProgressStyle = 'Classic'
             $theme.SpinnerStyle = 'Classic'
+            $theme.UseAscii = $true
             $theme.Box = Get-PstTuiBoxDrawingSet -ForceAscii
             $pair = Get-PstTuiContrastPair -HostForeground $HostForeground -HostBackground $HostBackground
             $theme.SelectForeground = $pair.Foreground

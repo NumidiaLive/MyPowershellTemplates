@@ -90,6 +90,8 @@ function Save-PstTuiConsoleState {
         UsedVirtualTerminal     = $false
         UsedSynchronizedOutput  = $false
         PaintedSolidBackground  = $false
+        OutputEncoding          = $null
+        PipelineOutputEncoding  = $null
     }
 
     try { $saved.ForegroundColor = [Console]::ForegroundColor } catch { $saved.ForegroundColor = [ConsoleColor]::Gray }
@@ -98,7 +100,32 @@ function Save-PstTuiConsoleState {
     try { $saved.CursorLeft = [Console]::CursorLeft } catch { $saved.CursorLeft = 0 }
     try { $saved.CursorTop = [Console]::CursorTop } catch { $saved.CursorTop = 0 }
     try { $saved.TreatControlCAsInput = [Console]::TreatControlCAsInput } catch { $saved.TreatControlCAsInput = $false }
+    try { $saved.OutputEncoding = [Console]::OutputEncoding } catch { $saved.OutputEncoding = $null }
+    try { $saved.PipelineOutputEncoding = $OutputEncoding } catch { $saved.PipelineOutputEncoding = $null }
     return $saved
+}
+
+function Enable-PstTuiUtf8Output {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Switches console output encoding for the current TUI session and does not change system state.')]
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param ()
+
+    try {
+        $utf8 = New-Object System.Text.UTF8Encoding $false
+        [Console]::OutputEncoding = $utf8
+        try {
+            Set-Variable -Name OutputEncoding -Value $utf8 -Scope Global -ErrorAction Stop
+        }
+        catch {
+            Write-Debug 'Pipeline OutputEncoding switch skipped.'
+        }
+        return $true
+    }
+    catch {
+        Write-Debug 'UTF-8 output encoding switch skipped.'
+        return $false
+    }
 }
 
 function Restore-PstTuiConsoleState {
@@ -121,6 +148,8 @@ function Restore-PstTuiConsoleState {
             UsedVirtualTerminal     = $false
             UsedSynchronizedOutput  = $false
             PaintedSolidBackground  = $false
+            OutputEncoding          = $null
+            PipelineOutputEncoding  = $null
         }
     }
 
@@ -156,6 +185,7 @@ function Restore-PstTuiConsoleState {
                 CursorVisible     = [bool]$SavedState.CursorVisible
                 Cleared           = $clearAfter
                 UsedAlternateBuffer = [bool]$SavedState.UsedAlternateBuffer
+                OutputEncoding    = $(if ($SavedState.ContainsKey('OutputEncoding')) { $SavedState.OutputEncoding } else { $null })
             })
     }
 
@@ -180,6 +210,12 @@ function Restore-PstTuiConsoleState {
         try { [Console]::ResetColor() } catch { Write-Debug 'Background restore skipped.' }
     }
     try { [Console]::CursorVisible = [bool]$SavedState.CursorVisible } catch { Write-Debug 'Cursor restore skipped.' }
+    if ($SavedState.ContainsKey('OutputEncoding') -and $null -ne $SavedState.OutputEncoding) {
+        try { [Console]::OutputEncoding = $SavedState.OutputEncoding } catch { Write-Debug 'OutputEncoding restore skipped.' }
+    }
+    if ($SavedState.ContainsKey('PipelineOutputEncoding') -and $null -ne $SavedState.PipelineOutputEncoding) {
+        try { Set-Variable -Name OutputEncoding -Value $SavedState.PipelineOutputEncoding -Scope Global -ErrorAction Stop } catch { Write-Debug 'Pipeline OutputEncoding restore skipped.' }
+    }
 
     if ($clearAfter) {
         try {
@@ -523,6 +559,7 @@ function Enter-PstTuiSession {
 
     try { [Console]::TreatControlCAsInput = $true } catch { Write-Debug 'TreatControlCAsInput enable skipped.' }
     try { [Console]::CursorVisible = $false } catch { Write-Debug 'Cursor hide skipped.' }
+    [void](Enable-PstTuiUtf8Output)
 
     $useVt = $false
     if ($Theme.ContainsKey('UseVirtualTerminal')) {

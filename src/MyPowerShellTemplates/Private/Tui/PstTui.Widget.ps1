@@ -295,7 +295,9 @@ function Show-PstTuiBusy {
     $left = [int](($size.Width - $width) / 2)
     $top = [int](($size.Height - 5) / 2)
     Write-PstTuiBox -Left $left -Top $top -Width $width -Height 5 -Title 'Working' -Theme $Theme
-    $line = Format-PstTuiSpinnerLine -Index $Tick -Style $Theme.SpinnerStyle -Label $Message
+    $ascii = $false
+    if ($Theme.ContainsKey('UseAscii')) { $ascii = [bool]$Theme.UseAscii }
+    $line = Format-PstTuiSpinnerLine -Index $Tick -Style $Theme.SpinnerStyle -Label $Message -Ascii:$ascii
     Write-PstTuiAt -Left ($left + 2) -Top ($top + 2) -Text (Format-PstTuiPad -Text (' ' + $line) -Width ($width - 4)) -AnsiPrefix $Theme.TextAnsi -ForegroundColor $Theme.TextForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
     if ($Percent -ge 0) {
         Write-Debug ("Busy overlay ignores determinate percent {0}; use the progress demo for bars." -f $Percent)
