@@ -1,0 +1,59 @@
+name: PSScriptAnalyzer
+
+on:
+  push:
+    branches: [ main, dev ]
+  pull_request:
+    branches: [ main, dev ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  POWERSHELL_TELEMETRY_OPTOUT: 1
+
+jobs:
+  psscriptanalyzer:
+    name: PSScriptAnalyzer SARIF
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      with:
+        persist-credentials: false
+
+    - name: Run PSScriptAnalyzer
+      uses: microsoft/psscriptanalyzer-action@6b2948b1944407914a58661c49941824d149734f # v1.1
+      with:
+        path: .\src
+        recurse: true
+        settings: .\PSScriptAnalyzerSettings.psd1
+        output: results.sarif
+        enableExit: false
+
+    - name: Upload SARIF artifact
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: psscriptanalyzer-sarif
+        path: results.sarif
+        retention-days: 5
+        if-no-files-found: warn
+
+    # Code scanning is free for public repositories. Private repositories without
+    # GitHub Advanced Security cannot ingest SARIF, so skip the upload until the
+    # repository is public. continue-on-error keeps a missing code-scanning
+    # feature from failing this job.
+    - name: Upload SARIF to GitHub code scanning
+      if: always() && github.event.repository.visibility == 'public'
+      continue-on-error: true
+      uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      with:
+        sarif_file: results.sarif
+        category: psscriptanalyzer

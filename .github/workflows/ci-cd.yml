@@ -36,7 +36,7 @@ jobs:
     
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       
     - name: Use Windows PowerShell 5.1
       if: matrix.psversion == '5.1' && runner.os == 'Windows'
@@ -233,7 +233,7 @@ jobs:
         }
         
     - name: Upload test results
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
       if: always()
       with:
         name: test-results-${{ matrix.os }}-ps${{ matrix.psversion }}
@@ -261,7 +261,7 @@ jobs:
     
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       
     - name: Build module
       shell: pwsh
@@ -269,7 +269,7 @@ jobs:
         .\build.ps1 -Task Build -Configuration Release
         
     - name: Upload build artifacts
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
       with:
         name: module-build
         path: build/
@@ -284,7 +284,7 @@ jobs:
     
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       
     - name: Run security scan
       shell: pwsh

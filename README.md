@@ -1,6 +1,14 @@
 # MyPowerShellTemplates
 
+[![CI](https://github.com/NumidiaLive/MyPowershellTemplates/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/NumidiaLive/MyPowershellTemplates/actions/workflows/ci-cd.yml)
+[![PowerShell Gallery Version](https://img.shields.io/powershellgallery/v/MyPowerShellTemplates)](https://www.powershellgallery.com/packages/MyPowerShellTemplates)
+[![PowerShell Gallery Downloads](https://img.shields.io/powershellgallery/dt/MyPowerShellTemplates)](https://www.powershellgallery.com/packages/MyPowerShellTemplates)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/NumidiaLive/MyPowershellTemplates/badge)](https://scorecard.dev/viewer/?uri=github.com/NumidiaLive/MyPowershellTemplates)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 PowerShell module development toolkit focused on template generation, module scaffolding, testing, and maintainable PowerShell practices.
+
+The CI, Scorecard, and Gallery badges populate after the matching public workflows and Gallery metadata are available. Scorecard publishing and code scanning alerts require a public repository. See [docs/PUBLIC-READINESS.md](docs/PUBLIC-READINESS.md).
 
 Current module version: **1.6.0**
 
@@ -18,6 +26,8 @@ Get-Command -Module MyPowerShellTemplates
 - [Testing Guide](docs/TESTING-GUIDE.md)
 - [Release Guide](docs/RELEASE-GUIDE.md)
 - [Release Status](docs/RELEASE-STATUS.md)
+- [Public readiness](docs/PUBLIC-READINESS.md)
+- [Security policy](SECURITY.md)
 - [Linux Setup](docs/LINUX-SETUP.md)
 - [Version Control Flow](docs/VERSION-CONTROL-FLOW.md)
 - [Interactive TUI examples](docs/INTERACTIVE-TUI.md)

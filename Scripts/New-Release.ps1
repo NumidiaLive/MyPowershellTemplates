@@ -42,7 +42,10 @@
     Version:        1.0.0
     Author:         NumidiaLive
     Creation Date:  2024-09-14
-    Purpose:        Release automation for MyPowerShellTemplates
+    Purpose:        Historical release helper. Do not use this script to publish.
+                    main is protected. Follow docs/RELEASE-GUIDE.md: bump the
+                    version on dev, merge to main with a merge commit, wait for
+                    tag-from-manifest.yml, then dispatch the Gallery workflow.
 
 .LINK
     https://github.com/NumidiaLive/MyPowershellTemplates

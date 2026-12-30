@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Public-readiness documentation: detailed [docs/RELEASE-GUIDE.md](docs/RELEASE-GUIDE.md) and owner checklist [docs/PUBLIC-READINESS.md](docs/PUBLIC-READINESS.md)
+- `SECURITY.md`, `CODEOWNERS`, issue templates, and a pull request template
+- PSScriptAnalyzer SARIF workflow and OpenSSF Scorecard workflow (Scorecard publishing and code scanning alerts apply after the repository is public)
+- Dependabot updates for GitHub Actions, targeting `dev`
+- README badges for CI, PowerShell Gallery version and downloads, OpenSSF Scorecard, and license
+
+### Changed
+- GitHub Actions in existing workflows are pinned to commit SHAs
+- Release, version-control, contributing, and script docs now describe the protected `dev` → `main` merge-commit flow
+
 ## [1.6.0] - 2026-12-30
 
 ### Added
@@ -262,4 +273,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [PowerShell Gallery](https://www.powershellgallery.com/packages/MyPowerShellTemplates)
 - [GitHub Repository](https://github.com/NumidiaLive/MyPowershellTemplates)
 - [Release Guide](docs/RELEASE-GUIDE.md)
-- [Contributing Guide](docs/CONTRIBUTING.md)
+- [Contributing Guide](CONTRIBUTING.md)
+- [Public readiness](docs/PUBLIC-READINESS.md)
+- [Security policy](SECURITY.md)

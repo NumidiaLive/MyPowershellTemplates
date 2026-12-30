@@ -14,7 +14,9 @@ Welcome to the MyPowerShellTemplates documentation hub. This project provides a 
 - [TESTING-GUIDE](TESTING-GUIDE.md) - Testing standards and Pester integration
 - [RELEASE-GUIDE](RELEASE-GUIDE.md) - Release process documentation
 - [RELEASE-STATUS](RELEASE-STATUS.md) - Current release readiness snapshot
+- [PUBLIC-READINESS](PUBLIC-READINESS.md) - Owner-only GitHub settings before going public
 - [VERSION-CONTROL-FLOW](VERSION-CONTROL-FLOW.md) - Branching, PR, and merge strategy
+- [SECURITY](../SECURITY.md) - Supported versions and private vulnerability reporting
 
 ## 🎯 Quick Start
 
