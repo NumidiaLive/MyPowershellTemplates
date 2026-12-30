@@ -32,6 +32,10 @@ pushes `main`. Branch protection blocks that path. Use this guide instead.
 
 ## Branch protection and required checks
 
+The exact settings currently applied to `main`, `dev`, and `production`, with
+commands to check and re-apply them, are in
+[BRANCH-PROTECTION.md](BRANCH-PROTECTION.md).
+
 `main` is protected. Direct pushes are blocked. The required status checks,
 enforced for everyone, come from `.github/workflows/ci-cd.yml` and must keep
 these exact job names:

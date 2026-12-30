@@ -47,6 +47,10 @@ These observations can go stale. Re-check them before going public.
 
 ## 1. Protect `main`
 
+The exact settings currently applied to `main`, `dev`, and `production`, with
+commands to check and re-apply them, are in
+[BRANCH-PROTECTION.md](BRANCH-PROTECTION.md).
+
 Use a ruleset or classic branch protection. Required outcome:
 
 - Require a pull request before merging
