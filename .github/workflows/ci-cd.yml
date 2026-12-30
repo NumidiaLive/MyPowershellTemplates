@@ -22,6 +22,8 @@ jobs:
       actions: write
       checks: write
       pull-requests: write
+    env:
+      PST_SKIP_PERF_TESTS: ${{ matrix.skipPerfTests }}
     strategy:
       fail-fast: false
       matrix:
@@ -38,10 +40,13 @@ jobs:
           # Before making this repo public, switch Ubuntu back to ubuntu-latest and remove the self-hosted runner.
           - os: windows-latest
             runner: windows-latest
+            skipPerfTests: 'false'
           - os: macos-latest
             runner: macos-latest
+            skipPerfTests: 'false'
           - os: ubuntu-latest
             runner: [self-hosted, linux, tower-media]
+            skipPerfTests: 'true'
     
     steps:
     - name: Checkout repository

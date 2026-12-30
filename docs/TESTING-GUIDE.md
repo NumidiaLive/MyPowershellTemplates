@@ -452,6 +452,12 @@ jobs:
         path: TestResults.xml
 ```
 
+#### Performance tests on the self-hosted runner
+
+The PowerShell 7.x Ubuntu test job in `.github/workflows/ci-cd.yml` runs on the self-hosted Tower-Media runner, which shares 2 CPU threads with other runners. On that runner, the TUI menu performance test failed because it took longer than its threshold.
+
+That job therefore sets `PST_SKIP_PERF_TESTS=true`, and the timing test in `tests/Unit/TuiFrame.Tests.ps1` is skipped there. The threshold is unchanged. GitHub-hosted runners and local runs still run this test. Any new timing-based test in this repository should use the same `-Skip:($env:PST_SKIP_PERF_TESTS -eq 'true')` condition. If the Ubuntu job moves back to a GitHub-hosted runner, set its `skipPerfTests` value to `'false'`.
+
 ## Test Execution
 
 ### Local Testing

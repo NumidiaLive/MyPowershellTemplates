@@ -188,7 +188,8 @@ InModuleScope 'MyPowerShellTemplates' {
             $tops | Should -Contain 4
         }
 
-        It 'Should render and diff an 80x30 menu move under 50 ms on average' {
+        # The self-hosted runner is slower and shared. CI sets PST_SKIP_PERF_TESTS only there.
+        It 'Should render and diff an 80x30 menu move under 50 ms on average' -Skip:($env:PST_SKIP_PERF_TESTS -eq 'true') {
             $theme = Get-PstTuiTheme -Style Terminal -UseVirtualTerminal $false
             $samples = New-Object 'System.Collections.Generic.List[double]'
             $before = New-PstTuiFrame -Width 80 -Height 30 -Theme $theme
