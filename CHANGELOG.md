@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2027-01-01
+
 ### Added
+- Template complexity levels, already shipped in 1.2.0 and kept for 2.0.0: `New-PstFunction -ComplexityLevel Basic|Moderate|Complex` (default `Complex`) and `New-PstScript -ComplexityLevel` (default `Moderate`)
+- [docs/MIGRATION-2.0.md](docs/MIGRATION-2.0.md) for the 2.0 breaking changes
 - Inline TUI mode that stays in the current scrollback: `Show-PstTuiShowcase -Mode Inline`, `Read-PstInlineMenu`, `Read-PstInlineCheckbox`, `Read-PstInlineConfirm`, `Write-PstInlineSpinner`, and `Write-PstInlineProgress`
 - Inline gallery demos for spinner styles, progress variants, task lists, radio, input, tables, panels, messages, status, countdown, log tail, and typewriter, documented in `docs/INLINE-GALLERY.md`
 - Inline and display-mode widgets: `Read-PstInlineRadio`, `Read-PstInlineInput`, `Show-PstInlineMessage`, `Show-PstInlineTable`, `Read-PstUiRadio`, `Read-PstUiInput`, and `Show-PstUiMessage`
@@ -23,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dependabot updates for GitHub Actions, targeting `dev`
 - README badges for CI, PowerShell Gallery version and downloads, OpenSSF Scorecard, and license
 
+### Removed
+- Compatibility alias `Open-PstGuiFunctionSelector`. Use `Open-PstTuiFunctionSelector`
+
 ### Fixed
 - Fullscreen menu, checkbox, radio, confirm, input, spinner, progress, and theme fast paths now flush the rewritten rows. In-place updates were mutating the last painted frame and then diffing that frame against itself, so the highlight stayed on the first item until a full redraw
 - Interactive detection no longer treats `-Command` as non-interactive. Cursor, VS Code, Windows Terminal, and `Start-Process ... -NoExit -Command` sessions with a real console can open the showcase again. Redirected streams, CI, `-NonInteractive`, and non-console hosts still skip the UI
@@ -35,6 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Module import no longer writes to the success stream, so a RequiredModule consumer can emit JSON safely
 - GitHub Actions in existing workflows are pinned to commit SHAs
 - Release, version-control, contributing, and script docs now describe the protected `dev` → `main` merge-commit flow
+- `ModuleVersion` is `2.0.0`. The display-mode UI API is stable in 2.x. Consumers should pin `ModuleVersion '2.0.0'` and `MaximumVersion '2.99.99'`
+- The leftover `feature/complexity-levels` branch was reviewed against current `dev`. Its templates and `-ComplexityLevel` behaviour are already on `dev`, with later cross-platform sample fixes kept
 
 ## [1.6.0] - 2026-12-30
 

@@ -342,6 +342,16 @@ Enable any remaining code-scanning defaults the UI offers. CodeQL is optional
 for this PowerShell repository; PSScriptAnalyzer SARIF is the language-specific
 scan.
 
+## Go-public checklist
+
+Do these in order. This pull request does not perform them.
+
+1. Remove the Tower-Media self-hosted runner for this repository. On Tower-Media run `tower-runner.sh remove NumidiaLive/MyPowershellTemplates`, and remove this repository from that runner's PAT. Confirm no workflow uses a `self-hosted` or `tower-media` label.
+2. The owner switches repository visibility to public.
+3. Apply `production` environment protection: required reviewer `NumidiaLive`, `prevent_self_review` false, `can_admins_bypass` false, and deployment branches limited to `main`.
+4. Enable Scorecard and confirm the Scorecard workflow can publish.
+5. Open the `dev` → `main` release pull request for 2.0.0, wait for the required checks, and merge with a merge commit.
+
 ## 10. Final pre-public sweep
 
 Do this immediately before changing visibility.
