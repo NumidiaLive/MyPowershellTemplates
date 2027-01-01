@@ -9,6 +9,10 @@ Welcome to the MyPowerShellTemplates documentation hub. This project provides a 
 - [LINUX-SETUP](LINUX-SETUP.md) - Linux system install and first-run test prep
 - [INTERACTIVE-TUI](INTERACTIVE-TUI.md) - Retro keyboard-driven TUI examples for PowerShell 5.1 and 7.2+
 - [TUI-DEVELOPMENT](TUI-DEVELOPMENT.md) - Showcase, TUI script generation, and end-to-end testing
+- [TUI-RENDERING](TUI-RENDERING.md) - Fullscreen versus inline drawing, trade-offs, and benchmarks
+- [INLINE-GALLERY](INLINE-GALLERY.md) - Every inline showcase demo and a copy-paste snippet
+- [COMPATIBILITY](COMPATIBILITY.md) - SemVer promise and RequiredModule pinning for the UI API
+- [MIGRATION-2.0](MIGRATION-2.0.md) - Breaking changes when moving from 1.x to 2.0.0
 - [POWERSHELL-COMPLEXITY-LEVELS](POWERSHELL-COMPLEXITY-LEVELS.md) - Complexity levels and patterns
 - [PROJECT-RESTRUCTURE-PLAN](PROJECT-RESTRUCTURE-PLAN.md) - Complete restructuring plan and roadmap
 - [TESTING-GUIDE](TESTING-GUIDE.md) - Testing standards and Pester integration
@@ -96,12 +100,17 @@ MyPowerShellTemplates/
 
 See [COMMAND-REFERENCE.md](COMMAND-REFERENCE.md) for every exported function and parameter.
 
-- `New-PstFunction` — templates, generator, or `-Template Tui|InteractiveTui`
+- `New-PstFunction` — templates, generator, or `-Template Tui|InteractiveTui|InlineTui`
 - `New-PstScript` — script templates or generator
-- `New-PstTuiScript` — self-contained TUI scripts
+- `New-PstTuiScript` — self-contained TUI scripts, including `-Template Inline`
 - `New-PstModule` / `New-PstModuleManifest` — module scaffolding
 - `Open-PstTuiFunctionSelector` — numbered template menu
-- `Show-PstTuiShowcase` — widget gallery (`-Style`, `-Demo`, `-ListDemos`, `-Ascii`)
+- `Show-PstTuiShowcase` — widget gallery (`-Style`, `-Mode`, `-Demo`, `-ListDemos`, `-Ascii`)
+- `Read-PstInlineMenu` / `Read-PstInlineRadio` / `Read-PstInlineCheckbox` / `Read-PstInlineConfirm` / `Read-PstInlineInput` — inline prompts
+- `Write-PstInlineSpinner` / `Write-PstInlineProgress` / `Show-PstInlineTable` / `Show-PstInlineMessage` — inline display widgets
+- `Measure-PstTuiRender` — fullscreen versus inline benchmark
+- `Get-PstUiCapability` / `Read-PstUiMenu` / `Read-PstUiCheckbox` / `Read-PstUiConfirm` — display-mode UI API
+- `Show-PstUiList` / `Show-PstUiTable` / `Write-PstUiSpinner` / `Write-PstUiProgress` — display-mode output helpers
 - `Get-PstAutomationMode` / `Set-PstAutomationMode` — automation detection
 
 ## 🔄 Recent Updates

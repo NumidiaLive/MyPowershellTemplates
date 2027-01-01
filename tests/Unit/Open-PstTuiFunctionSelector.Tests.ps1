@@ -41,6 +41,10 @@ InModuleScope 'MyPowerShellTemplates' {
                 $names | Should -Not -Contain 'Set-PstAutomationMode'
                 $names | Should -Not -Contain 'New-PstModuleManifest'
                 $names | Should -Not -Contain 'Show-PstTuiShowcase'
+                $names | Should -Not -Contain 'Read-PstInlineMenu'
+                $names | Should -Not -Contain 'Measure-PstTuiRender'
+                $names | Should -Not -Contain 'Get-PstUiCapability'
+                $names | Should -Not -Contain 'Read-PstUiMenu'
             }
 
             It 'Should include the core template functions' {
@@ -436,25 +440,14 @@ Describe 'Open-PstTuiFunctionSelector' {
 }
 
 # ---------------------------------------------------------------------------
-# Open-PstGuiFunctionSelector — compatibility alias for the removed WPF selector
+# Open-PstGuiFunctionSelector was removed in 2.0.0
 # ---------------------------------------------------------------------------
-Describe 'Open-PstGuiFunctionSelector compatibility alias' {
-    It 'Should be an exported alias for Open-PstTuiFunctionSelector' {
-        $command = Get-Command -Name 'Open-PstGuiFunctionSelector' -ErrorAction Stop
-        $command.CommandType | Should -Be 'Alias'
-        $command.Definition | Should -Be 'Open-PstTuiFunctionSelector'
-    }
-
-    Context 'When the alias is called in automation mode' {
-        BeforeEach {
-            $Global:PstAutomationMode = $true
-        }
-        AfterEach {
-            $Global:PstAutomationMode = $false
-        }
-
-        It 'Should call through to the TUI' {
-            { Open-PstGuiFunctionSelector } | Should -Throw -ExpectedMessage '*Open-PstTuiFunctionSelector cannot run in automation/CI mode*'
-        }
+Describe 'Open-PstGuiFunctionSelector removal' {
+    It 'Should not export the retired GUI alias' {
+        $manifestPath = Join-Path (Join-Path (Join-Path (Join-Path $PSScriptRoot '..') '..') 'src/MyPowerShellTemplates') 'MyPowerShellTemplates.psd1'
+        $manifest = Import-PowerShellDataFile -Path $manifestPath
+        @($manifest.AliasesToExport) | Should -Not -Contain 'Open-PstGuiFunctionSelector'
+        Get-Command -Name 'Open-PstGuiFunctionSelector' -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
+        Get-Command -Name 'Open-PstTuiFunctionSelector' -ErrorAction Stop | Should -Not -BeNullOrEmpty
     }
 }

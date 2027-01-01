@@ -28,7 +28,7 @@ function Get-PstTuiScriptContent {
         [string]$Name,
 
         [Parameter(Mandatory = $false)]
-        [ValidateSet('Basic', 'Interactive')]
+        [ValidateSet('Basic', 'Interactive', 'Inline')]
         [string]$Template = 'Basic',
 
         [Parameter(Mandatory = $false)]
@@ -41,6 +41,10 @@ function Get-PstTuiScriptContent {
         [Parameter(Mandatory = $false)]
         [string]$FunctionName
     )
+
+    if ($Template -eq 'Inline') {
+        return (Get-PstInlineTuiScriptContent -Name $Name -PSVersion $PSVersion -AsFunction:$AsFunction -FunctionName $FunctionName)
+    }
 
     $prefix = Get-PstTuiScriptHelperPrefix -Name $Name
     if ($AsFunction -and [string]::IsNullOrWhiteSpace($FunctionName)) {

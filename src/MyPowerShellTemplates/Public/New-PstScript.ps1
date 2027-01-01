@@ -15,7 +15,8 @@ function New-PstScript {
     - Standard: Script with CmdletBinding, parameter validation, and error handling
     - Advanced: Full script features including ShouldProcess, comprehensive error handling
 
-    Legacy ComplexityLevel values (Basic, Moderate, Complex) are automatically mapped to the new system.
+    Template mode uses -ComplexityLevel (Basic, Moderate, Complex) and defaults to Moderate.
+    Generator mode uses -Complexity (Basic, Standard, Advanced). The two parameters are separate.
 .PARAMETER Name
     (Required) The name for the new script file.
 .PARAMETER Complexity

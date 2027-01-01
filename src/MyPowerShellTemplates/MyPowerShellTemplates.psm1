@@ -55,9 +55,7 @@ try {
             Write-Verbose "dot sourcing '$($_.FullName )'"
             . $_.FullName
         }
-        # Retired WPF selector name. Calls the console TUI.
-        Set-Alias -Name 'Open-PstGuiFunctionSelector' -Value 'Open-PstTuiFunctionSelector'
-        Export-ModuleMember -Function (Get-ChildItem -Path "$($Script:PublicPath)\*.ps1").BaseName -Alias 'Open-PstGuiFunctionSelector'
+        Export-ModuleMember -Function (Get-ChildItem -Path "$($Script:PublicPath)\*.ps1").BaseName
     } else {
         Write-Warning "'$($Script:PublicPath)' does not contain any .ps1 files."
     }
@@ -77,7 +75,7 @@ try {
     foreach ($Resource in $Resources) {
         Set-Variable -Name $Resource.Name -Value $(Get-FileHashtable -Path $Resource.FullName)
     }
-    Write-Output "'$($Script:ModuleRootFileName)' imported successfuly at '$(Get-Date)'"
+    Write-Verbose -Message ("'{0}' imported successfully at '{1}'" -f $Script:ModuleRootFileName, (Get-Date))
 } catch {
     if ($_.Exception -and $_.Exception.Message) {
         Write-Error "An error occurred: $($_.Exception.Message)"
