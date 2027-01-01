@@ -119,6 +119,17 @@ InModuleScope 'MyPowerShellTemplates' {
             $tail[-1] | Should -Be 'e'
             $tail | Should -Not -Contain 'a'
 
+            $padded = @(Format-PstInlineLogTail -Line @('one') -Count 4)
+            $padded | Should -Contain ''
+            $script:PstInlineWriteLog = New-Object 'System.Collections.Generic.List[object]'
+            $script:PstInlineRegion = $null
+            $script:PstInlineVirtualTerminal = $true
+            { Write-PstInlineBlock -Line $padded } | Should -Not -Throw
+            [int]$script:PstInlineRegion.Height | Should -Be 5
+            $script:PstInlineWriteLog = $null
+            $script:PstInlineRegion = $null
+            $script:PstInlineVirtualTerminal = $null
+
             Format-PstInlineTypewriter -Text 'Hello' -Visible 2 | Should -Be 'He_'
             Format-PstInlineCountdown -Remaining 2 | Should -Match '2'
             Format-PstInlineStatusBar -Text 'Working' -Tick 0 -Ascii | Should -Match 'Working'
