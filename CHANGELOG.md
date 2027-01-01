@@ -8,13 +8,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Inline TUI mode that stays in the current scrollback: `Show-PstTuiShowcase -Mode Inline`, `Read-PstInlineMenu`, `Read-PstInlineCheckbox`, `Read-PstInlineConfirm`, `Write-PstInlineSpinner`, and `Write-PstInlineProgress`
+- Inline gallery demos for spinner styles, progress variants, task lists, radio, input, tables, panels, messages, status, countdown, log tail, and typewriter, documented in `docs/INLINE-GALLERY.md`
+- Inline and display-mode widgets: `Read-PstInlineRadio`, `Read-PstInlineInput`, `Show-PstInlineMessage`, `Show-PstInlineTable`, `Read-PstUiRadio`, `Read-PstUiInput`, and `Show-PstUiMessage`
+- `New-PstTuiScript -Template Inline` and `New-PstFunction -Template InlineTui` for PowerShell 5.1 or 7
+- `Open-PstTuiFunctionSelector -Inline` arrow-key menu; the default numbered menu is unchanged
+- `Measure-PstTuiRender` benchmark comparing fullscreen and inline render cost
+- `docs/TUI-RENDERING.md` and `Examples/InlineTui/` samples for PowerShell 5.1 and 7
+- Display-mode UI API for consumers: `Get-PstUiCapability`, `Read-PstUiMenu`, `Read-PstUiCheckbox`, `Read-PstUiConfirm`, `Show-PstUiList`, `Show-PstUiTable`, `Write-PstUiSpinner`, and `Write-PstUiProgress` with `-DisplayMode Auto|Cli|Inline|Fullscreen`
+- `docs/COMPATIBILITY.md` SemVer promise for the exported UI API
 - Public-readiness documentation: detailed [docs/RELEASE-GUIDE.md](docs/RELEASE-GUIDE.md) and owner checklist [docs/PUBLIC-READINESS.md](docs/PUBLIC-READINESS.md)
 - `SECURITY.md`, `CODEOWNERS`, issue templates, and a pull request template
 - PSScriptAnalyzer SARIF workflow and OpenSSF Scorecard workflow (Scorecard publishing and code scanning alerts apply after the repository is public)
 - Dependabot updates for GitHub Actions, targeting `dev`
 - README badges for CI, PowerShell Gallery version and downloads, OpenSSF Scorecard, and license
 
+### Fixed
+- Fullscreen menu, checkbox, radio, confirm, input, spinner, progress, and theme fast paths now flush the rewritten rows. In-place updates were mutating the last painted frame and then diffing that frame against itself, so the highlight stayed on the first item until a full redraw
+- Interactive detection no longer treats `-Command` as non-interactive. Cursor, VS Code, Windows Terminal, and `Start-Process ... -NoExit -Command` sessions with a real console can open the showcase again. Redirected streams, CI, `-NonInteractive`, and non-console hosts still skip the UI
+- Inline menus, checkboxes, and confirm prompts rewrite their block in place. The previous painter saved an absolute cursor row, so a block drawn near the bottom of the buffer scrolled and the next key printed a second copy underneath. Redraws now move up by the previous physical height, including wrapped lines, and collapse to the summary when the widget finishes
+
 ### Changed
+- Fullscreen TUI frame create, copy, and menu-key paths clone cached rows and update selection in place instead of walking every cell in PowerShell
+- Spinner, progress, confirm, input, and theme ticks rewrite only the lines that changed
+- Virtual terminal output is used whenever the host supports it, including Windows PowerShell 5.1
+- Module import no longer writes to the success stream, so a RequiredModule consumer can emit JSON safely
 - GitHub Actions in existing workflows are pinned to commit SHAs
 - Release, version-control, contributing, and script docs now describe the protected `dev` → `main` merge-commit flow
 

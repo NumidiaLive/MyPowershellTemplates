@@ -1,10 +1,12 @@
 # Off-screen frame buffer and dirty-region diff. No console I/O in the pure helpers.
 # Rows store parallel arrays and a cached line key so diffs compare whole lines.
+# Allocation and copy use array clones so a keypress does not walk every cell in PowerShell.
 
 $script:PstTuiActiveFrame = $null
 $script:PstTuiPreviousFrame = $null
 $script:PstTuiFrameWriteLog = $null
 $script:PstTuiBlankLineCache = @{}
+$script:PstTuiBlankRowCache = @{}
 
 function Get-PstTuiBlankLine {
     [CmdletBinding()]
@@ -24,6 +26,73 @@ function Get-PstTuiBlankLine {
     return $blank
 }
 
+function Get-PstTuiBlankRowTemplate {
+    [CmdletBinding()]
+    [OutputType([hashtable])]
+    param (
+        [Parameter(Mandatory = $true)]
+        [int]$Width,
+
+        [Parameter(Mandatory = $true)]
+        [ConsoleColor]$FillForeground,
+
+        [Parameter(Mandatory = $false)]
+        [AllowNull()]
+        $FillBackground = $null
+    )
+
+    if ($Width -lt 1) { $Width = 1 }
+    $bgKey = ''
+    if ($null -ne $FillBackground) {
+        $bgKey = [string]$FillBackground
+    }
+    $key = '{0}|{1}|{2}' -f $Width, $FillForeground, $bgKey
+    if ($script:PstTuiBlankRowCache.ContainsKey($key)) {
+        return $script:PstTuiBlankRowCache[$key]
+    }
+
+    $blankText = Get-PstTuiBlankLine -Width $Width
+    $chars = $blankText.ToCharArray()
+    $fgs = New-Object 'object[]' $Width
+    $bgs = New-Object 'object[]' $Width
+    $ansis = New-Object 'string[]' $Width
+    for ($x = 0; $x -lt $Width; $x++) {
+        $fgs[$x] = $FillForeground
+        $bgs[$x] = $FillBackground
+        $ansis[$x] = ''
+    }
+
+    $row = @{
+        Chars = $chars
+        Fg    = $fgs
+        Bg    = $bgs
+        Ansi  = $ansis
+        Text  = $blankText
+        Key   = ''
+    }
+    Update-PstTuiFrameRowCache -Row $row
+    $script:PstTuiBlankRowCache[$key] = $row
+    return $row
+}
+
+function Copy-PstTuiFrameRow {
+    [CmdletBinding()]
+    [OutputType([hashtable])]
+    param (
+        [Parameter(Mandatory = $true)]
+        [hashtable]$Row
+    )
+
+    return @{
+        Chars = [char[]]$Row.Chars.Clone()
+        Fg    = [object[]]$Row.Fg.Clone()
+        Bg    = [object[]]$Row.Bg.Clone()
+        Ansi  = [string[]]$Row.Ansi.Clone()
+        Text  = [string]$Row.Text
+        Key   = [string]$Row.Key
+    }
+}
+
 function Update-PstTuiFrameRowCache {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Updates an in-memory frame row cache and does not change system state.')]
     [CmdletBinding()]
@@ -32,22 +101,8 @@ function Update-PstTuiFrameRowCache {
         [hashtable]$Row
     )
 
-    $width = $Row.Chars.Length
-    $text = New-Object System.Text.StringBuilder $width
-    $key = New-Object System.Text.StringBuilder ($width * 4)
-    for ($x = 0; $x -lt $width; $x++) {
-        [void]$text.Append($Row.Chars[$x])
-        [void]$key.Append($Row.Chars[$x])
-        [void]$key.Append([char]31)
-        [void]$key.Append([string]$Row.Fg[$x])
-        [void]$key.Append([char]31)
-        [void]$key.Append([string]$Row.Bg[$x])
-        [void]$key.Append([char]31)
-        [void]$key.Append([string]$Row.Ansi[$x])
-        [void]$key.Append([char]30)
-    }
-    $Row.Text = $text.ToString()
-    $Row.Key = $key.ToString()
+    $Row.Text = -join $Row.Chars
+    $Row.Key = $Row.Text + [char]31 + ($Row.Fg -join ',') + [char]31 + ($Row.Bg -join ',') + [char]31 + ($Row.Ansi -join ',')
 }
 
 function New-PstTuiFrame {
@@ -83,29 +138,10 @@ function New-PstTuiFrame {
         }
     }
 
-    $blankText = Get-PstTuiBlankLine -Width $Width
+    $template = Get-PstTuiBlankRowTemplate -Width $Width -FillForeground $fillFg -FillBackground $fillBg
     $rows = New-Object 'object[]' $Height
     for ($y = 0; $y -lt $Height; $y++) {
-        $chars = New-Object 'char[]' $Width
-        $fgs = New-Object 'object[]' $Width
-        $bgs = New-Object 'object[]' $Width
-        $ansis = New-Object 'string[]' $Width
-        for ($x = 0; $x -lt $Width; $x++) {
-            $chars[$x] = [char]' '
-            $fgs[$x] = $fillFg
-            $bgs[$x] = $fillBg
-            $ansis[$x] = ''
-        }
-        $row = @{
-            Chars = $chars
-            Fg    = $fgs
-            Bg    = $bgs
-            Ansi  = $ansis
-            Text  = $blankText
-            Key   = ''
-        }
-        Update-PstTuiFrameRowCache -Row $row
-        $rows[$y] = $row
+        $rows[$y] = Copy-PstTuiFrameRow -Row $template
     }
 
     return @{
@@ -125,20 +161,18 @@ function Copy-PstTuiFrame {
         [hashtable]$Frame
     )
 
-    $copy = New-PstTuiFrame -Width $Frame.Width -Height $Frame.Height -Theme $Frame.Theme
+    $rows = New-Object 'object[]' $Frame.Height
     for ($y = 0; $y -lt $Frame.Height; $y++) {
-        $src = $Frame.Rows[$y]
-        $dst = $copy.Rows[$y]
-        for ($x = 0; $x -lt $Frame.Width; $x++) {
-            $dst.Chars[$x] = $src.Chars[$x]
-            $dst.Fg[$x] = $src.Fg[$x]
-            $dst.Bg[$x] = $src.Bg[$x]
-            $dst.Ansi[$x] = $src.Ansi[$x]
-        }
-        $dst.Text = $src.Text
-        $dst.Key = $src.Key
+        $rows[$y] = Copy-PstTuiFrameRow -Row $Frame.Rows[$y]
     }
-    return $copy
+
+    return @{
+        Width              = $Frame.Width
+        Height             = $Frame.Height
+        Rows               = $rows
+        Theme              = $Frame.Theme
+        PreserveBackground = $Frame.PreserveBackground
+    }
 }
 
 function Set-PstTuiFrameText {
@@ -411,7 +445,34 @@ function Complete-PstTuiFrame {
         }
     }
 
-    $runs = @(Compare-PstTuiFrame -Previous $script:PstTuiPreviousFrame -Current $current -Row $Row)
+    # In-place fast paths mutate the last painted frame, so Previous and Current
+    # can be the same object. Diffing that object against itself sees no change
+    # and would skip the console flush. Write the requested rows instead.
+    $sameFrame = $false
+    if ($null -ne $script:PstTuiPreviousFrame) {
+        $sameFrame = [object]::ReferenceEquals($script:PstTuiPreviousFrame, $current)
+    }
+
+    if ($sameFrame) {
+        $runs = New-Object System.Collections.ArrayList
+        if ($Row -and $Row.Count -gt 0) {
+            for ($i = 0; $i -lt $Row.Count; $i++) {
+                $y = [int]$Row[$i]
+                if ($y -lt 0 -or $y -ge $current.Height) { continue }
+                Add-PstTuiFrameLineRun -Run $runs -Row $current.Rows[$y] -Top $y -Width $current.Width
+            }
+        }
+        else {
+            for ($y = 0; $y -lt $current.Height; $y++) {
+                Add-PstTuiFrameLineRun -Run $runs -Row $current.Rows[$y] -Top $y -Width $current.Width
+            }
+        }
+        $runs = @($runs)
+    }
+    else {
+        $runs = @(Compare-PstTuiFrame -Previous $script:PstTuiPreviousFrame -Current $current -Row $Row)
+    }
+
     Write-PstTuiFrameRun -Run $runs -Theme $current.Theme -FullRedraw:($null -eq $script:PstTuiPreviousFrame)
     $script:PstTuiPreviousFrame = $current
     $script:PstTuiActiveFrame = $null
@@ -427,16 +488,81 @@ function Reset-PstTuiFrameHistory {
     $script:PstTuiPreviousFrame = $null
 }
 
-function Update-PstTuiMenuSelectionRow {
+function Update-PstTuiPreviousFrameRow {
     <#
     .SYNOPSIS
-        Redraws only the previous and current selected menu rows on the last painted frame.
+        Rewrites selected rows on the last painted frame and flushes only those rows.
     #>
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Updates an in-memory frame and console rows; does not change system state.')]
     [CmdletBinding()]
     [OutputType([bool])]
     param (
         [Parameter(Mandatory = $true)]
+        [int[]]$Top,
+
+        [Parameter(Mandatory = $true)]
+        [string[]]$Text,
+
+        [Parameter(Mandatory = $true)]
+        [hashtable]$Theme,
+
+        [Parameter(Mandatory = $false)]
+        [int]$Left = 2,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$KeepBackground,
+
+        [Parameter(Mandatory = $false)]
+        [ConsoleColor]$ForegroundColor = [ConsoleColor]::Gray,
+
+        [Parameter(Mandatory = $false)]
+        [AllowNull()]
+        $BackgroundColor = $null,
+
+        [Parameter(Mandatory = $false)]
+        [string]$AnsiPrefix = ''
+    )
+
+    if ($null -eq $script:PstTuiPreviousFrame) {
+        return $false
+    }
+    if (@($Top).Count -ne @($Text).Count) {
+        return $false
+    }
+
+    $frame = $script:PstTuiPreviousFrame
+    $targets = New-Object 'System.Collections.Generic.List[int]'
+    for ($i = 0; $i -lt @($Top).Count; $i++) {
+        $rowTop = [int]$Top[$i]
+        if ($rowTop -lt 0 -or $rowTop -ge $frame.Height) { continue }
+        if ($KeepBackground) {
+            Set-PstTuiFrameText -Frame $frame -Left $Left -Top $rowTop -Text $Text[$i] -ForegroundColor $ForegroundColor -BackgroundColor $BackgroundColor -AnsiPrefix $AnsiPrefix -KeepBackground
+        }
+        else {
+            Set-PstTuiFrameText -Frame $frame -Left $Left -Top $rowTop -Text $Text[$i] -ForegroundColor $ForegroundColor -BackgroundColor $BackgroundColor -AnsiPrefix $AnsiPrefix
+        }
+        if (-not $targets.Contains($rowTop)) {
+            [void]$targets.Add($rowTop)
+        }
+    }
+
+    $script:PstTuiActiveFrame = $frame
+    [void](Complete-PstTuiFrame -Row $targets.ToArray())
+    return $true
+}
+
+function Update-PstTuiMenuSelectionRow {
+    <#
+    .SYNOPSIS
+        Redraws only the previous and current selected menu rows on the last painted frame.
+        The last frame is updated in place so a keypress does not copy the whole screen.
+    #>
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Updates an in-memory frame and console rows; does not change system state.')]
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param (
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
         [string[]]$Line,
 
         [Parameter(Mandatory = $true)]
@@ -456,7 +582,7 @@ function Update-PstTuiMenuSelectionRow {
         return $false
     }
 
-    $frame = Copy-PstTuiFrame -Frame $script:PstTuiPreviousFrame
+    $frame = $script:PstTuiPreviousFrame
     $count = @($Line).Count
     $targets = New-Object 'System.Collections.Generic.List[int]'
     $indexes = @($PreviousIndex, $SelectedIndex)

@@ -12,6 +12,10 @@ function Show-PstTuiShowcase {
         solid blue retro look. Modern uses PowerShell 7 $PSStyle/ANSI when the
         host supports virtual terminal sequences, and falls back to Terminal.
 
+        -Mode Inline keeps the gallery in the current scrollback. It prints only
+        the lines each widget needs, uses the terminal default colours, and
+        collapses those lines when a demo finishes.
+
         Non-interactive or redirected hosts print a short message and exit.
         Use -ListDemos to print the catalog without opening the UI.
         On start the showcase saves the console output encoding and switches
@@ -25,6 +29,10 @@ function Show-PstTuiShowcase {
 
     .PARAMETER Demo
         Jump straight to one demo by name. See -ListDemos.
+
+    .PARAMETER Mode
+        Fullscreen takes over the screen. Inline draws in the current scrollback.
+        Defaults to Fullscreen.
 
     .PARAMETER ListDemos
         Write demo names and descriptions as objects and return.
@@ -45,6 +53,10 @@ function Show-PstTuiShowcase {
         Show-PstTuiShowcase -Style Terminal -Demo Spinner -Ascii
         Opens the spinner demo in the Terminal theme with ASCII glyphs.
 
+    .EXAMPLE
+        Show-PstTuiShowcase -Mode Inline -Demo Menu
+        Opens the inline arrow-key menu without taking over the screen.
+
     .NOTES
         Version:        1.0
         Author:         numidia
@@ -59,7 +71,10 @@ function Show-PstTuiShowcase {
         [string]$Style = 'Auto',
 
         [Parameter(Mandatory = $false)]
-        [ValidateSet('Menu', 'SubMenu', 'Checkbox', 'Radio', 'Progress', 'Spinner', 'Table', 'Input', 'Confirm', 'Message', 'StatusBar', 'Theme')]
+        [ValidateSet('Fullscreen', 'Inline')]
+        [string]$Mode = 'Fullscreen',
+
+        [Parameter(Mandatory = $false)]
         [string]$Demo,
 
         [Parameter(Mandatory = $false)]
@@ -76,8 +91,37 @@ function Show-PstTuiShowcase {
     process {
         try {
             if ($ListDemos) {
-                Write-Output @(Get-PstTuiShowcaseCatalog)
+                if ($Mode -eq 'Inline') {
+                    Write-Output @(Get-PstInlineShowcaseCatalog)
+                }
+                else {
+                    Write-Output @(Get-PstTuiShowcaseCatalog)
+                }
                 return
+            }
+
+            if ($Mode -eq 'Inline') {
+                if (-not [string]::IsNullOrWhiteSpace($Demo)) {
+                    $inlineNames = @((Get-PstInlineShowcaseCatalog).Name)
+                    if ($inlineNames -notcontains $Demo) {
+                        Write-Error ("Unknown inline demo '{0}'. Use -ListDemos -Mode Inline." -f $Demo)
+                        return
+                    }
+                }
+                if (-not (Test-PstInlineInteractiveHost) -and [string]::IsNullOrWhiteSpace($Demo)) {
+                    Write-Output 'Show-PstTuiShowcase -Mode Inline requires an interactive console. Use -ListDemos to list demos. See docs/TUI-RENDERING.md.'
+                    return
+                }
+                Invoke-PstInlineShowcase -Demo $Demo -Ascii:$Ascii
+                return
+            }
+
+            if (-not [string]::IsNullOrWhiteSpace($Demo)) {
+                $fullNames = @((Get-PstTuiShowcaseCatalog).Name)
+                if ($fullNames -notcontains $Demo) {
+                    Write-Error ("Unknown demo '{0}'. Use -ListDemos." -f $Demo)
+                    return
+                }
             }
 
             if (-not (Test-PstTuiInteractiveHost)) {
@@ -85,10 +129,9 @@ function Show-PstTuiShowcase {
                 return
             }
 
-            $useVt = $false
+            $useVt = Test-PstTuiVirtualTerminal
             $useTrueColor = $false
             if (Test-PstTuiPowerShell7) {
-                $useVt = Test-PstTuiVirtualTerminal
                 $useTrueColor = Test-PstTuiTrueColor
             }
 
