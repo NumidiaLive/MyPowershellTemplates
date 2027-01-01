@@ -445,7 +445,34 @@ function Complete-PstTuiFrame {
         }
     }
 
-    $runs = @(Compare-PstTuiFrame -Previous $script:PstTuiPreviousFrame -Current $current -Row $Row)
+    # In-place fast paths mutate the last painted frame, so Previous and Current
+    # can be the same object. Diffing that object against itself sees no change
+    # and would skip the console flush. Write the requested rows instead.
+    $sameFrame = $false
+    if ($null -ne $script:PstTuiPreviousFrame) {
+        $sameFrame = [object]::ReferenceEquals($script:PstTuiPreviousFrame, $current)
+    }
+
+    if ($sameFrame) {
+        $runs = New-Object System.Collections.ArrayList
+        if ($Row -and $Row.Count -gt 0) {
+            for ($i = 0; $i -lt $Row.Count; $i++) {
+                $y = [int]$Row[$i]
+                if ($y -lt 0 -or $y -ge $current.Height) { continue }
+                Add-PstTuiFrameLineRun -Run $runs -Row $current.Rows[$y] -Top $y -Width $current.Width
+            }
+        }
+        else {
+            for ($y = 0; $y -lt $current.Height; $y++) {
+                Add-PstTuiFrameLineRun -Run $runs -Row $current.Rows[$y] -Top $y -Width $current.Width
+            }
+        }
+        $runs = @($runs)
+    }
+    else {
+        $runs = @(Compare-PstTuiFrame -Previous $script:PstTuiPreviousFrame -Current $current -Row $Row)
+    }
+
     Write-PstTuiFrameRun -Run $runs -Theme $current.Theme -FullRedraw:($null -eq $script:PstTuiPreviousFrame)
     $script:PstTuiPreviousFrame = $current
     $script:PstTuiActiveFrame = $null

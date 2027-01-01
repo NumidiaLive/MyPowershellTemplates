@@ -188,6 +188,53 @@ InModuleScope 'MyPowerShellTemplates' {
             $tops | Should -Contain 4
         }
 
+        It 'Should flush the new highlight and clear the old one after a <Style> menu move' -ForEach @(
+            @{ Style = 'Terminal' }
+            @{ Style = 'Classic' }
+        ) {
+            $theme = Get-PstTuiTheme -Style $Style -UseVirtualTerminal $false
+            $script:PstTuiFrameWriteLog = New-Object System.Collections.ArrayList
+            Reset-PstTuiFrameHistory
+
+            $items = @('Menu', 'SubMenu', 'Checkbox', 'Message')
+            $script:PstTuiActiveFrame = New-PstTuiFrame -Width 79 -Height 24 -Theme $theme
+            $firstLines = @(Format-PstTuiMenu -Item $items -SelectedIndex 0 -Width 74)
+            for ($i = 0; $i -lt $firstLines.Count; $i++) {
+                if ($i -eq 0) {
+                    Set-PstTuiFrameText -Frame $script:PstTuiActiveFrame -Left 2 -Top (3 + $i) -Text $firstLines[$i] -ForegroundColor $theme.SelectForeground -BackgroundColor $theme.SelectBackground -KeepBackground
+                }
+                else {
+                    Set-PstTuiFrameText -Frame $script:PstTuiActiveFrame -Left 2 -Top (3 + $i) -Text $firstLines[$i] -ForegroundColor $theme.TextForeground -BackgroundColor $theme.Background
+                }
+            }
+            [void](Complete-PstTuiFrame)
+
+            $script:PstTuiFrameWriteLog = New-Object System.Collections.ArrayList
+            $movedLines = @(Format-PstTuiMenu -Item $items -SelectedIndex 1 -Width 74)
+            $moved = Update-PstTuiMenuSelectionRow -Line $movedLines -PreviousIndex 0 -SelectedIndex 1 -Top 3 -Theme $theme
+            $moved | Should -BeTrue
+
+            $flushed = @($script:PstTuiFrameWriteLog | Where-Object { $_.PSObject.Properties.Name -contains 'Top' })
+            $flushed.Count | Should -BeGreaterThan 0
+            $oldRow = (($flushed | Where-Object { $_.Top -eq 3 } | ForEach-Object { $_.Text }) -join '')
+            $newRow = (($flushed | Where-Object { $_.Top -eq 4 } | ForEach-Object { $_.Text }) -join '')
+            $oldRow | Should -Match 'Menu'
+            $oldRow | Should -Not -Match '>'
+            $newRow | Should -Match '>'
+            $newRow | Should -Match 'SubMenu'
+
+            $script:PstTuiFrameWriteLog = New-Object System.Collections.ArrayList
+            $updated = Update-PstTuiPreviousFrameRow -Top @(6) -Text @(' /  Working...') -Theme $theme -ForegroundColor $theme.AccentForeground -BackgroundColor $theme.Background
+            $updated | Should -BeTrue
+            $partial = @($script:PstTuiFrameWriteLog | Where-Object { $_.PSObject.Properties.Name -contains 'Top' })
+            $partial.Count | Should -BeGreaterThan 0
+            (($partial | ForEach-Object { $_.Text }) -join '') | Should -Match 'Working'
+            @($partial | Select-Object -ExpandProperty Top -Unique) | Should -Contain 6
+
+            $script:PstTuiFrameWriteLog = $null
+            Reset-PstTuiFrameHistory
+        }
+
         # The self-hosted runner is slower and shared. CI sets PST_SKIP_PERF_TESTS only there.
         It 'Should render and diff an 80x30 menu move under 50 ms on average' -Skip:($env:PST_SKIP_PERF_TESTS -eq 'true') {
             $theme = Get-PstTuiTheme -Style Terminal -UseVirtualTerminal $false

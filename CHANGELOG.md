@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dependabot updates for GitHub Actions, targeting `dev`
 - README badges for CI, PowerShell Gallery version and downloads, OpenSSF Scorecard, and license
 
+### Fixed
+- Fullscreen menu, checkbox, radio, confirm, input, spinner, progress, and theme fast paths now flush the rewritten rows. In-place updates were mutating the last painted frame and then diffing that frame against itself, so the highlight stayed on the first item until a full redraw
+
 ### Changed
 - Fullscreen TUI frame create, copy, and menu-key paths clone cached rows and update selection in place instead of walking every cell in PowerShell
 - Spinner, progress, confirm, input, and theme ticks rewrite only the lines that changed
