@@ -14,6 +14,7 @@ function Show-PstInlineStaticBlock {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
         [string[]]$Line,
 
         [Parameter(Mandatory = $false)]

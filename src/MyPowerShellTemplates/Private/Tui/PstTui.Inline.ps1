@@ -217,6 +217,7 @@ function Get-PstInlinePhysicalHeight {
     param (
         [Parameter(Mandatory = $true)]
         [AllowEmptyCollection()]
+        [AllowEmptyString()]
         [string[]]$Line,
 
         [Parameter(Mandatory = $false)]
@@ -513,6 +514,7 @@ function Get-PstInlineRenderRow {
     param (
         [Parameter(Mandatory = $true)]
         [AllowEmptyCollection()]
+        [AllowEmptyString()]
         [string[]]$Line
     )
 
@@ -541,6 +543,7 @@ function Write-PstInlineBlock {
     param (
         [Parameter(Mandatory = $true)]
         [AllowEmptyCollection()]
+        [AllowEmptyString()]
         [string[]]$Line
     )
 

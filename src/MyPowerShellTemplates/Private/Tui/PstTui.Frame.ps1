@@ -562,6 +562,7 @@ function Update-PstTuiMenuSelectionRow {
     [OutputType([bool])]
     param (
         [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
         [string[]]$Line,
 
         [Parameter(Mandatory = $true)]

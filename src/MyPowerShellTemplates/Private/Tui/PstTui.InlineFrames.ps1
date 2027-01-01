@@ -513,6 +513,7 @@ function Format-PstInlineLogTail {
     param (
         [Parameter(Mandatory = $true)]
         [AllowEmptyCollection()]
+        [AllowEmptyString()]
         [string[]]$Line,
 
         [Parameter(Mandatory = $false)]

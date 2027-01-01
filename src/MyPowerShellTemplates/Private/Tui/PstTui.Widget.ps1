@@ -33,6 +33,7 @@ function Write-PstTuiMenuLine {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
         [string[]]$Line,
 
         [Parameter(Mandatory = $true)]
