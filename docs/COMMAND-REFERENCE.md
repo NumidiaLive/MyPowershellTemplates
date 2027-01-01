@@ -156,7 +156,7 @@ Show-PstTuiShowcase -Mode Inline
 Show-PstTuiShowcase -Mode Inline -ListDemos
 ```
 
-See [TUI-DEVELOPMENT.md](TUI-DEVELOPMENT.md) and [TUI-RENDERING.md](TUI-RENDERING.md).
+See [TUI-DEVELOPMENT.md](TUI-DEVELOPMENT.md), [TUI-RENDERING.md](TUI-RENDERING.md), and [INLINE-GALLERY.md](INLINE-GALLERY.md).
 
 ## Read-PstInlineMenu
 
@@ -197,6 +197,38 @@ Yes/No confirm in the current scrollback.
 
 ```powershell
 Read-PstInlineConfirm -Prompt 'Continue?'
+```
+
+## Read-PstInlineRadio
+
+Single-select radio list in the current scrollback.
+
+```powershell
+Read-PstInlineRadio -Item @('Stable', 'Preview') -Title 'Channel'
+```
+
+## Read-PstInlineInput
+
+Text input that rewrites one prompt block. `-Validate` receives the text and returns `$true` when it is valid. Non-interactive hosts return `-Default`.
+
+```powershell
+Read-PstInlineInput -Prompt 'Module name' -Default 'MyModule'
+```
+
+## Show-PstInlineMessage
+
+Info, warning, or error box. `-Kind` is `Info`, `Warn`, or `Error`.
+
+```powershell
+Show-PstInlineMessage -Message 'Settings saved.' -Kind Info
+```
+
+## Show-PstInlineTable
+
+Boxed table in the current scrollback. Returns the original rows.
+
+```powershell
+Show-PstInlineTable -InputObject $rows -Property Name, Amount
 ```
 
 ## Write-PstInlineSpinner
@@ -309,6 +341,30 @@ Yes/No prompt. Non-interactive hosts return `$false` unless `-DefaultYes` is set
 
 ```powershell
 Read-PstUiConfirm -Prompt 'Continue?' -DisplayMode Auto
+```
+
+## Read-PstUiRadio
+
+Single-select prompt with the same display modes as `Read-PstUiMenu`. Non-interactive hosts return `-DefaultIndex`.
+
+```powershell
+Read-PstUiRadio -Item @('Stable', 'Preview') -DisplayMode Inline
+```
+
+## Read-PstUiInput
+
+Text input. Non-interactive hosts return `-Default`.
+
+```powershell
+Read-PstUiInput -Prompt 'Module name' -Default 'MyModule' -DisplayMode Inline
+```
+
+## Show-PstUiMessage
+
+Info, warning, or error message. Non-interactive hosts write plain text.
+
+```powershell
+Show-PstUiMessage -Message 'Settings saved.' -Kind Info -DisplayMode Auto
 ```
 
 ## Show-PstUiList

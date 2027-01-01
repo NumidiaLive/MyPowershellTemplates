@@ -4,21 +4,30 @@
     PowerShell 7 inline TUI example using MyPowerShellTemplates.
 
 .DESCRIPTION
-    Same inline widgets as the 5.1 example, with Unicode spinner and progress
-    glyphs when the console encoding can round-trip them. This script is an
+    Opens the inline showcase gallery: spinner styles, progress bars, task list,
+    prompts, tables, messages, and the extra animations. This script is an
     example. It is not exported by the module.
 
 .PARAMETER SkipInteractive
     Print a short message and return. Used by automated tests.
 
+.PARAMETER Demo
+    Run one inline demo by name. See Show-PstTuiShowcase -Mode Inline -ListDemos.
+
 .EXAMPLE
     Import-Module ./src/MyPowerShellTemplates/MyPowerShellTemplates.psd1 -Force
     ./Examples/InlineTui/Show-PstInlineTui72.ps1
+
+.EXAMPLE
+    ./Examples/InlineTui/Show-PstInlineTui72.ps1 -Demo Spinner
 #>
 [CmdletBinding()]
 param (
     [Parameter(Mandatory = $false)]
-    [switch]$SkipInteractive
+    [switch]$SkipInteractive,
+
+    [Parameter(Mandatory = $false)]
+    [string]$Demo
 )
 
 $modulePath = Join-Path (Join-Path (Join-Path $PSScriptRoot '..') '..') 'src/MyPowerShellTemplates/MyPowerShellTemplates.psd1'
@@ -30,14 +39,9 @@ if ($SkipInteractive) {
 }
 
 Write-Output 'Inline TUI example for PowerShell 7'
-Write-PstInlineSpinner -Label 'Preparing example' -DurationMilliseconds 640
-0..5 | ForEach-Object { Write-PstInlineProgress -Percent ($_ * 20) -Label 'Loading' }
-
-$choice = Read-PstInlineMenu -Item @('Run tests', 'Open docs', 'Quit') -Title 'Inline menu'
-if ($choice -lt 0 -or $choice -eq 2) {
-    return
+if ([string]::IsNullOrWhiteSpace($Demo)) {
+    Show-PstTuiShowcase -Mode Inline
 }
-
-$flags = Read-PstInlineCheckbox -Item @('Public', 'Tests', 'Docs') -Checked @($true, $true, $false) -Title 'Include'
-$ok = Read-PstInlineConfirm -Prompt 'Continue with the selected items?'
-Write-Output ('Menu index: {0}; Confirm: {1}; Flags: {2}' -f $choice, $ok, ($flags -join ','))
+else {
+    Show-PstTuiShowcase -Mode Inline -Demo $Demo
+}

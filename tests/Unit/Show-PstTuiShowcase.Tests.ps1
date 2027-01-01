@@ -48,6 +48,15 @@ Describe 'Show-PstTuiShowcase' -Tag 'Unit' {
             @($demos.Name) | Should -Contain 'Menu'
             @($demos.Name) | Should -Contain 'Checkbox'
             @($demos.Name) | Should -Contain 'Confirm'
+            @($demos.Name) | Should -Contain 'TaskList'
+            @($demos.Name) | Should -Contain 'Radio'
+            @($demos.Name) | Should -Contain 'Typewriter'
+        }
+
+        It 'Should print a finished inline spinner snapshot when the host is not interactive' -Skip:(-not [Console]::IsInputRedirected -and [Environment]::UserInteractive -and $env:CI -ne 'true') {
+            $output = @(Show-PstTuiShowcase -Mode Inline -Demo Spinner -Ascii)
+            ($output -join "`n") | Should -Match 'Classic'
+            ($output -join "`n") | Should -Match '\[OK\]'
         }
 
         It 'Should print a clear message for inline mode when the console is not interactive' {

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Inline TUI mode that stays in the current scrollback: `Show-PstTuiShowcase -Mode Inline`, `Read-PstInlineMenu`, `Read-PstInlineCheckbox`, `Read-PstInlineConfirm`, `Write-PstInlineSpinner`, and `Write-PstInlineProgress`
+- Inline gallery demos for spinner styles, progress variants, task lists, radio, input, tables, panels, messages, status, countdown, log tail, and typewriter, documented in `docs/INLINE-GALLERY.md`
+- Inline and display-mode widgets: `Read-PstInlineRadio`, `Read-PstInlineInput`, `Show-PstInlineMessage`, `Show-PstInlineTable`, `Read-PstUiRadio`, `Read-PstUiInput`, and `Show-PstUiMessage`
 - `New-PstTuiScript -Template Inline` and `New-PstFunction -Template InlineTui` for PowerShell 5.1 or 7
 - `Open-PstTuiFunctionSelector -Inline` arrow-key menu; the default numbered menu is unchanged
 - `Measure-PstTuiRender` benchmark comparing fullscreen and inline render cost

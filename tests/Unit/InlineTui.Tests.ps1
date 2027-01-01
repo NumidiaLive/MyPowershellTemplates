@@ -5,10 +5,14 @@ Describe 'Inline TUI public surface' -Tag 'Unit' {
     It 'Should export the inline commands' {
         foreach ($name in @(
                 'Read-PstInlineMenu',
+                'Read-PstInlineRadio',
                 'Read-PstInlineCheckbox',
                 'Read-PstInlineConfirm',
+                'Read-PstInlineInput',
                 'Write-PstInlineSpinner',
                 'Write-PstInlineProgress',
+                'Show-PstInlineMessage',
+                'Show-PstInlineTable',
                 'Measure-PstTuiRender'
             )) {
             $command = Get-Command -Name $name -ErrorAction Stop
@@ -54,6 +58,77 @@ InModuleScope 'MyPowerShellTemplates' {
 
             $done = Format-PstInlineSpinnerLine -Index 0 -Label 'Working...' -Done -Ascii
             $done | Should -Match '\[OK\]'
+        }
+    }
+
+    Describe 'Inline gallery frames' -Tag 'Unit' {
+        It 'Should expose at least twelve spinner styles with a frame and an ASCII fallback' {
+            $styles = @(Get-PstInlineSpinnerStyle)
+            $styles.Count | Should -BeGreaterThan 11
+            foreach ($style in $styles) {
+                $unicode = Get-PstInlineSpinnerFrame -Index 1 -Style $style
+                $ascii = Get-PstInlineSpinnerFrame -Index 1 -Style $style -Ascii
+                $unicode | Should -Not -BeNullOrEmpty
+                $ascii | Should -Not -BeNullOrEmpty
+                $unicode | Should -Not -Match '[\r\n]'
+                $ascii | Should -Not -Match '[\r\n]'
+            }
+        }
+
+        It 'Should render one gallery line per spinner style' {
+            $lines = @(Format-PstInlineSpinnerGallery -Index 2 -Elapsed '1.0s' -Ascii)
+            $lines.Count | Should -Be ((Get-PstInlineSpinnerStyle).Count + 2)
+            ($lines -join "`n") | Should -Match 'Classic'
+            ($lines -join "`n") | Should -Match 'Bounce'
+            ($lines -join "`n") | Should -Match 'Toggle'
+        }
+
+        It 'Should format each progress variant on one line' {
+            foreach ($style in @('Block', 'Smooth', 'Gradient', 'Percent', 'Eta', 'Bounce')) {
+                $line = Format-PstInlineProgressVariant -Percent 40 -Style $style -Label $style -Detail '1.0s left' -Tick 3 -Ascii
+                $line | Should -Match $style
+                $line | Should -Not -Match '[\r\n]'
+            }
+            $bounce = Format-PstInlineProgressVariant -Percent 0 -Style Bounce -Tick 4 -Ascii
+            $bounce | Should -Match '\['
+        }
+
+        It 'Should mark running, done, and failed task rows' {
+            $lines = @(Format-PstInlineTaskList -Name @('Restore', 'Test', 'Publish') -Status @('Done', 'Running', 'Failed') -Tick 1 -Ascii)
+            ($lines -join "`n") | Should -Match '\[OK\]\s+Restore'
+            ($lines -join "`n") | Should -Match 'Test'
+            ($lines -join "`n") | Should -Match '\[X\]\s+Publish'
+        }
+
+        It 'Should format radio, input, message, panel, log tail, and typewriter frames' {
+            $radio = @(Format-PstInlineRadio -Item @('Stable', 'Preview') -SelectedIndex 1 -Title 'Channel' -Width 40)
+            ($radio -join "`n") | Should -Match '\(\*\) Preview'
+
+            $input = @(Format-PstInlineInput -Prompt 'Name' -Value 'My' -Width 40)
+            ($input -join "`n") | Should -Match '> My_'
+
+            $message = @(Format-PstInlineMessage -Message 'Saved' -Kind Warn -Width 32 -Ascii)
+            ($message -join "`n") | Should -Match 'WARN'
+            ($message -join "`n") | Should -Match 'Saved'
+
+            $panel = @(Format-PstInlinePanel -Title 'Build' -Value @{ Version = '1.6.0' })
+            ($panel -join "`n") | Should -Match 'Version'
+
+            $tail = @(Format-PstInlineLogTail -Line @('a', 'b', 'c', 'd', 'e') -Count 3)
+            $tail.Count | Should -Be 4
+            $tail[-1] | Should -Be 'e'
+            $tail | Should -Not -Contain 'a'
+
+            Format-PstInlineTypewriter -Text 'Hello' -Visible 2 | Should -Be 'He_'
+            Format-PstInlineCountdown -Remaining 2 | Should -Match '2'
+            Format-PstInlineStatusBar -Text 'Working' -Tick 0 -Ascii | Should -Match 'Working'
+        }
+
+        It 'Should list the expanded inline showcase catalog' {
+            $names = @((Get-PstInlineShowcaseCatalog).Name)
+            foreach ($name in @('Spinner', 'Progress', 'TaskList', 'Radio', 'Input', 'Table', 'Panel', 'Message', 'StatusBar', 'Countdown', 'LogTail', 'Typewriter', 'Navigation')) {
+                $names | Should -Contain $name
+            }
         }
     }
 
@@ -170,7 +245,16 @@ Describe 'Inline TUI non-interactive fallback' -Tag 'Unit' {
         Read-PstInlineConfirm -Prompt 'Continue?' -DefaultYes | Should -BeTrue
     }
 
-    It 'Should print a finished spinner and progress line without animating' {
+        It 'Should return radio, input, message, and table defaults when the host is not interactive' {
+            Read-PstInlineRadio -Item @('Stable', 'Preview') -DefaultIndex 1 | Should -Be 1
+            Read-PstInlineInput -Prompt 'Name' -Default 'MyModule' | Should -Be 'MyModule'
+            { Show-PstInlineMessage -Message 'Saved' -Kind Info } | Should -Not -Throw
+            $rows = @([PSCustomObject]@{ Name = 'Accounts'; Amount = 3 })
+            $shown = @(Show-PstInlineTable -InputObject $rows -Property Name, Amount)
+            $shown.Count | Should -Be 1
+        }
+
+        It 'Should print a finished spinner and progress line without animating' {
         $spin = Write-PstInlineSpinner -Label 'Working...' -DurationMilliseconds 10 -Ascii
         $spin | Should -BeNullOrEmpty
         { Write-PstInlineProgress -Percent 100 -Label 'Copy' -Ascii } | Should -Not -Throw

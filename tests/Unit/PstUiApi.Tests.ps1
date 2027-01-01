@@ -10,6 +10,9 @@ Describe 'Public UI API surface' -Tag 'Unit' {
                 'Read-PstUiMenu',
                 'Read-PstUiCheckbox',
                 'Read-PstUiConfirm',
+                'Read-PstUiRadio',
+                'Read-PstUiInput',
+                'Show-PstUiMessage',
                 'Show-PstUiList',
                 'Show-PstUiTable',
                 'Write-PstUiSpinner',
@@ -62,6 +65,9 @@ Describe 'Public UI helpers in a non-interactive host' -Tag 'Unit' {
     It 'Should return the default menu index without hanging' {
         Read-PstUiMenu -Item @('Build', 'Test') -DefaultIndex 1 -DisplayMode Fullscreen | Should -Be 1
         Read-PstUiMenu -Item @('Build', 'Test') -NonInteractive | Should -Be 0
+        Read-PstUiRadio -Item @('Stable', 'Preview') -DefaultIndex 1 -NonInteractive | Should -Be 1
+        Read-PstUiInput -Prompt 'Name' -Default 'MyModule' -NonInteractive | Should -Be 'MyModule'
+        { Show-PstUiMessage -Message 'Saved' -Kind Info -NonInteractive } | Should -Not -Throw
         Read-PstInlineMenu -Item @('Build', 'Test') -DefaultIndex 1 -NonInteractive | Should -Be 1
     }
 

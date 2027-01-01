@@ -22,6 +22,9 @@ These exported commands are the supported consumer surface for display mode:
 | `Read-PstUiMenu` | Single choice |
 | `Read-PstUiCheckbox` | Multi-select |
 | `Read-PstUiConfirm` | Yes/No |
+| `Read-PstUiRadio` | Single-select radio list |
+| `Read-PstUiInput` | Text input |
+| `Show-PstUiMessage` | Info, warning, or error message |
 | `Show-PstUiList` | List display |
 | `Show-PstUiTable` | Table display |
 | `Write-PstUiSpinner` | Busy indicator |
@@ -29,7 +32,7 @@ These exported commands are the supported consumer surface for display mode:
 
 Each prompt or display command accepts `-DisplayMode Auto|Cli|Inline|Fullscreen` and `-NonInteractive`.
 
-The earlier inline helpers (`Read-PstInlineMenu`, `Read-PstInlineCheckbox`, `Read-PstInlineConfirm`, `Write-PstInlineSpinner`, `Write-PstInlineProgress`) remain exported and are the Inline implementation used by the display-mode commands.
+The inline helpers (`Read-PstInlineMenu`, `Read-PstInlineRadio`, `Read-PstInlineCheckbox`, `Read-PstInlineConfirm`, `Read-PstInlineInput`, `Write-PstInlineSpinner`, `Write-PstInlineProgress`, `Show-PstInlineTable`, `Show-PstInlineMessage`) remain exported. The display-mode commands call the matching inline helper when `-DisplayMode Inline` is selected. `Show-PstUiTable -DisplayMode Inline` still writes the plain consumer table.
 
 ## SemVer promise
 

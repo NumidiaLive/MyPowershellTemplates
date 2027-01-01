@@ -108,7 +108,7 @@ function Show-PstTuiShowcase {
                         return
                     }
                 }
-                if (-not (Test-PstInlineInteractiveHost)) {
+                if (-not (Test-PstInlineInteractiveHost) -and [string]::IsNullOrWhiteSpace($Demo)) {
                     Write-Output 'Show-PstTuiShowcase -Mode Inline requires an interactive console. Use -ListDemos to list demos. See docs/TUI-RENDERING.md.'
                     return
                 }

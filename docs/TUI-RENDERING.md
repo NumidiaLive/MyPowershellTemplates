@@ -81,6 +81,8 @@ Re-run the benchmark on the machine you care about. Absolute times vary by host.
 | Keep the user's colour scheme and scrollback | Inline |
 | Teach both styles | `Show-PstTuiShowcase` and `Show-PstTuiShowcase -Mode Inline` |
 
+Every inline demo, with a short snippet, is listed in [INLINE-GALLERY.md](INLINE-GALLERY.md).
+
 ## Inline commands
 
 ```powershell

@@ -4,21 +4,30 @@
     PowerShell 5.1 inline TUI example using MyPowerShellTemplates.
 
 .DESCRIPTION
-    Demonstrates single-line spinner and progress, plus arrow-key menu, checkbox,
-    and confirm widgets that stay in the current scrollback. This script is an
-    example. It is not exported by the module.
+    Opens the inline showcase gallery with ASCII glyphs: spinner styles, progress
+    bars, task list, prompts, tables, messages, and the extra animations.
+    This script is an example. It is not exported by the module.
 
 .PARAMETER SkipInteractive
     Print a short message and return. Used by automated tests.
 
+.PARAMETER Demo
+    Run one inline demo by name. See Show-PstTuiShowcase -Mode Inline -ListDemos.
+
 .EXAMPLE
     Import-Module ./src/MyPowerShellTemplates/MyPowerShellTemplates.psd1 -Force
     ./Examples/InlineTui/Show-PstInlineTui51.ps1
+
+.EXAMPLE
+    ./Examples/InlineTui/Show-PstInlineTui51.ps1 -Demo Progress
 #>
 [CmdletBinding()]
 param (
     [Parameter(Mandatory = $false)]
-    [switch]$SkipInteractive
+    [switch]$SkipInteractive,
+
+    [Parameter(Mandatory = $false)]
+    [string]$Demo
 )
 
 $modulePath = Join-Path (Join-Path (Join-Path $PSScriptRoot '..') '..') 'src/MyPowerShellTemplates/MyPowerShellTemplates.psd1'
@@ -30,14 +39,9 @@ if ($SkipInteractive) {
 }
 
 Write-Output 'Inline TUI example for Windows PowerShell 5.1'
-Write-PstInlineSpinner -Label 'Preparing example' -DurationMilliseconds 640 -Ascii
-0..5 | ForEach-Object { Write-PstInlineProgress -Percent ($_ * 20) -Label 'Loading' -Ascii }
-
-$choice = Read-PstInlineMenu -Item @('Run tests', 'Open docs', 'Quit') -Title 'Inline menu'
-if ($choice -lt 0 -or $choice -eq 2) {
-    return
+if ([string]::IsNullOrWhiteSpace($Demo)) {
+    Show-PstTuiShowcase -Mode Inline -Ascii
 }
-
-$flags = Read-PstInlineCheckbox -Item @('Public', 'Tests', 'Docs') -Checked @($true, $true, $false) -Title 'Include'
-$ok = Read-PstInlineConfirm -Prompt 'Continue with the selected items?'
-Write-Output ('Menu index: {0}; Confirm: {1}; Flags: {2}' -f $choice, $ok, ($flags -join ','))
+else {
+    Show-PstTuiShowcase -Mode Inline -Demo $Demo -Ascii
+}

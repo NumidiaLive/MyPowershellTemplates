@@ -93,6 +93,58 @@ function Read-PstUiCliCheckbox {
     return [bool[]]$state
 }
 
+function Read-PstUiCliRadio {
+    [CmdletBinding()]
+    [OutputType([int])]
+    param (
+        [Parameter(Mandatory = $true)]
+        [string[]]$Item,
+
+        [Parameter(Mandatory = $false)]
+        [string]$Title = 'Choose one',
+
+        [Parameter(Mandatory = $false)]
+        [int]$DefaultIndex = 0,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Interactive
+    )
+
+    return (Read-PstUiCliMenu -Item $Item -Title $Title -DefaultIndex $DefaultIndex -Interactive:$Interactive)
+}
+
+function Read-PstUiCliInput {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '', Justification = 'CLI input writes the prompt to the host.')]
+    [CmdletBinding()]
+    [OutputType([string])]
+    param (
+        [Parameter(Mandatory = $true)]
+        [string]$Prompt,
+
+        [Parameter(Mandatory = $false)]
+        [string]$Default = '',
+
+        [Parameter(Mandatory = $false)]
+        [scriptblock]$Validate,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Interactive
+    )
+
+    if (-not $Interactive) {
+        return $Default
+    }
+
+    $raw = Read-Host $Prompt
+    if ([string]::IsNullOrWhiteSpace($raw)) {
+        $raw = $Default
+    }
+    if ($Validate -and -not [bool](& $Validate $raw)) {
+        return $Default
+    }
+    return $raw
+}
+
 function Read-PstUiCliConfirm {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '', Justification = 'CLI confirm writes the prompt to the host.')]
     [CmdletBinding()]
