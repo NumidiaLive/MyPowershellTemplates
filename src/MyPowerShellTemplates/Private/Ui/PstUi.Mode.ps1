@@ -25,39 +25,100 @@ function Test-PstUiCommandLineSwitch {
     return $false
 }
 
+function Test-PstUiInteractiveState {
+    <#
+    .SYNOPSIS
+        Pure interactive-host decision used by Test-PstUiInteractiveHost.
+        -Command alone does not make a session non-interactive.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param (
+        [Parameter(Mandatory = $false)]
+        [bool]$Ci = $false,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$GitHubActions = $false,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$TfBuild = $false,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$AutomationMode = $false,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$UserInteractive = $true,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$NonInteractiveSwitch = $false,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$InputRedirected = $false,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$OutputRedirected = $false,
+
+        [Parameter(Mandatory = $false)]
+        [string]$HostName = 'ConsoleHost'
+    )
+
+    if ($Ci -or $GitHubActions -or $TfBuild) {
+        return $false
+    }
+    if ($AutomationMode) {
+        return $false
+    }
+    if (-not $UserInteractive) {
+        return $false
+    }
+    if ($NonInteractiveSwitch) {
+        return $false
+    }
+    if ($InputRedirected -or $OutputRedirected) {
+        return $false
+    }
+    if ($HostName -eq 'ServerRemoteHost' -or $HostName -eq 'Default Host') {
+        return $false
+    }
+    return $true
+}
+
 function Test-PstUiInteractiveHost {
     <#
     .SYNOPSIS
         Returns true only when a public UI helper may safely read keys or draw.
+        A real console stays interactive even when the process was started with -Command.
     #>
     [CmdletBinding()]
     [OutputType([bool])]
     param ()
 
-    if ($env:CI -eq 'true' -or $env:GITHUB_ACTIONS -eq 'true') {
-        return $false
-    }
-    if ($Global:PstAutomationMode -eq $true) {
-        return $false
-    }
-    if (-not [Environment]::UserInteractive) {
-        return $false
-    }
-    if (Test-PstUiCommandLineSwitch -Name @('-NonInteractive', '-Command', '-c', '-EncodedCommand', '-e')) {
-        return $false
-    }
+    $inputRedirected = $false
+    $outputRedirected = $false
     try {
-        if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected) {
-            return $false
-        }
+        $inputRedirected = [Console]::IsInputRedirected
+        $outputRedirected = [Console]::IsOutputRedirected
     }
     catch {
-        return $false
+        $inputRedirected = $true
+        $outputRedirected = $true
     }
-    if ($Host -and $Host.Name -eq 'ServerRemoteHost') {
-        return $false
+
+    $hostName = ''
+    if ($Host) {
+        $hostName = [string]$Host.Name
     }
-    return $true
+
+    return (Test-PstUiInteractiveState `
+            -Ci:($env:CI -eq 'true') `
+            -GitHubActions:($env:GITHUB_ACTIONS -eq 'true') `
+            -TfBuild:($env:TF_BUILD -eq 'True' -or $env:TF_BUILD -eq 'true') `
+            -AutomationMode:($Global:PstAutomationMode -eq $true) `
+            -UserInteractive:([Environment]::UserInteractive) `
+            -NonInteractiveSwitch:(Test-PstUiCommandLineSwitch -Name @('-NonInteractive')) `
+            -InputRedirected:$inputRedirected `
+            -OutputRedirected:$outputRedirected `
+            -HostName:$hostName)
 }
 
 function Get-PstUiCapabilityCore {

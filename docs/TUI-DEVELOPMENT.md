@@ -130,7 +130,7 @@ Shared module helpers in `Private/Tui/` stay on PowerShell 5.1 syntax. PowerShel
 
 ## Terminal compatibility
 
-`[Console]::ReadKey` needs a real console. Pipes, redirected stdin, GitHub Actions, and other CI hosts skip the UI.
+`[Console]::ReadKey` needs a real console. A session stays interactive when that console is attached and stdin/stdout are not redirected, including VS Code, Cursor, Windows Terminal, conhost, and `-NoExit -Command` launches. Pipes, redirected stdin or stdout, `CI` / `GITHUB_ACTIONS` / `TF_BUILD`, `-NonInteractive`, and non-console hosts skip the UI. `-Command` alone does not skip the UI.
 
 | Host | Classic | Modern |
 | --- | --- | --- |

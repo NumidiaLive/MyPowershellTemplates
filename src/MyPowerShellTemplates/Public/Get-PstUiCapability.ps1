@@ -7,7 +7,8 @@ function Get-PstUiCapability {
         Returns a capability object with Interactive, Redirected, VirtualTerminal,
         SupportsCli, SupportsInline, SupportsFullscreen, and RecommendedMode.
         Auto mode on the Read-PstUi* and Write-PstUi* commands uses RecommendedMode.
-        Non-interactive, redirected, CI, and `pwsh -Command` sessions recommend Cli.
+        Redirected streams, CI, `-NonInteractive`, and non-console hosts recommend Cli.
+        A real console started with `-Command` or `-NoExit -Command` stays interactive.
 
     .EXAMPLE
         Get-PstUiCapability

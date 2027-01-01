@@ -60,7 +60,13 @@ RequiredModules = @(
 
 ## Non-interactive behaviour
 
-When input or output is redirected, the session is CI, the host is not interactive, or the process was started with `-Command` / `-NonInteractive`:
+A session is interactive when a real console is attached and stdin/stdout are not redirected. That includes Windows Terminal, conhost, VS Code, Cursor, and `-NoExit -Command` launches.
+
+Treat the session as non-interactive only when stdin or stdout is redirected, CI is set (`CI`, `GITHUB_ACTIONS`, or `TF_BUILD`), PowerShell was started with `-NonInteractive`, or the host is not a console host.
+
+`-Command` alone does not make the session non-interactive. `pwsh -NoProfile -Command "..."` with captured or redirected output is non-interactive because the streams are redirected.
+
+When the session is non-interactive:
 
 - UI helpers do not call `[Console]::ReadKey`
 - UI helpers do not emit ANSI or VT sequences

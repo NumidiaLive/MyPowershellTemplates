@@ -95,7 +95,7 @@ Write-PstInlineSpinner -Label 'Restoring packages'
 0..10 | ForEach-Object { Write-PstInlineProgress -Percent ($_ * 10) -Label 'Copying' }
 ```
 
-Non-interactive or redirected hosts do not call `ReadKey`. Menus return the first item, checkboxes keep their defaults, confirm returns `$false` unless `-DefaultYes` is set, and spinner/progress print a finished line.
+Non-interactive hosts do not call `ReadKey`. That means redirected stdin or stdout, CI, `-NonInteractive`, or a non-console host. A real console started with `-Command` stays interactive. Menus return the first item, checkboxes keep their defaults, confirm returns `$false` unless `-DefaultYes` is set, and spinner/progress print a finished line.
 
 Generate a self-contained inline script or function:
 
