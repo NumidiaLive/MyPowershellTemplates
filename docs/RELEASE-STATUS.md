@@ -5,28 +5,21 @@ Related documents:
 - [RELEASE-GUIDE.md](RELEASE-GUIDE.md) — full `dev` → `main` → Gallery procedure
 - [VERSION-CONTROL-FLOW.md](VERSION-CONTROL-FLOW.md) — branch roles
 - [PUBLIC-READINESS.md](PUBLIC-READINESS.md) — owner-only settings before going public
+- [MIGRATION-2.0.md](MIGRATION-2.0.md) — breaking changes in 2.0.0
 
 ## Current snapshot
 
-- Published version: **1.5.0** (tag `v1.5.0`, PowerShell Gallery)
-- Next version after the 1.6.0 prep lands on `dev`: **1.6.0**
-- `dev` contains PRs #27, #28, and #29 since the v1.5.0 tag:
-  - Interactive TUI examples in `Examples/InteractiveTui/`
-  - Public `Show-PstTuiShowcase` and `New-PstTuiScript`
-  - `New-PstFunction -Template Tui|InteractiveTui -PSVersion`
-  - Flicker-free TUI rendering, Terminal theme default, UTF-8/ASCII fallback, and exit cleanup
-- v1.5.0 pull request #24 was squash-merged to `main` by mistake. Future
-  `dev` → `main` merges must use **Create a merge commit**.
+- Published module version on `main`: **1.6.0**
+- Next version: **2.0.0**.
+- `dev` contains the fullscreen TUI speed-up, inline mode and the 16-demo gallery, the display-mode UI API, quiet import, and non-interactive detection from pull request #44.
+- This prep branch adds the 2.0.0 version bump, removes `Open-PstGuiFunctionSelector`, and records the complexity-level review.
 
-## What the 1.6.0 prep does
+## What the 2.0.0 prep does
 
-- Bumps `ModuleVersion` to `1.6.0`
-- Adds release notes and changelog entries
-- Documents every public command and parameter
-
-The public-readiness work (release guide, security workflows, badges, and
-owner settings checklist) is stacked on that prep and should merge to `dev`
-after the 1.6.0 prep pull request.
+- Bumps `ModuleVersion` to `2.0.0`
+- Removes the `Open-PstGuiFunctionSelector` alias
+- Adds release notes, changelog, migration notes, and the 2.x compatibility pin
+- Updates the public-readiness checklist for the go-public sequence
 
 ## What this prep does not do
 
@@ -34,22 +27,16 @@ after the 1.6.0 prep pull request.
 - Create a git tag
 - Publish to the PowerShell Gallery
 - Change repository visibility
-- Change branch protection or other repository settings
+- Change branch protection, environments, or runner registration
 
-## Release after the 1.6.0 prep is merged to `dev`
+## Release after the 2.0.0 prep is merged to `dev`
 
-Only the owner merges to `main` and dispatches the Gallery release.
+Only the owner merges to `main` and dispatches the Gallery release. Complete the go-public checklist in [PUBLIC-READINESS.md](PUBLIC-READINESS.md) first.
 
 1. Open a pull request from `dev` into `main`.
-2. Wait for the six required checks, including `Security Scan` (it runs
-   because the base is `main`).
-3. Merge with a merge commit: `gh pr merge <number> --merge`.
-4. `tag-from-manifest.yml` creates `v1.6.0` and then starts the Gallery
-   release automatically. Nothing to run.
-5. Watch it: `gh run list --workflow=release.yml --limit 3`.
+2. Wait for the six required checks, including `Security Scan` (it runs because the base is `main`).
+3. Merge with a merge commit.
+4. `tag-from-manifest.yml` creates `v2.0.0` and then starts the Gallery release.
+5. Approve the `production` environment, then verify with `Find-Module` and a clean-session `Install-Module`.
 
-6. Approve the `production` environment, then verify with `Find-Module` and a
-   clean-session `Install-Module`.
-
-See [RELEASE-GUIDE.md](RELEASE-GUIDE.md) for the full protected-branch flow,
-rollback, and hotfix steps.
+See [RELEASE-GUIDE.md](RELEASE-GUIDE.md) for the full protected-branch flow, rollback, and hotfix steps.

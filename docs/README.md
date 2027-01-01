@@ -12,6 +12,7 @@ Welcome to the MyPowerShellTemplates documentation hub. This project provides a 
 - [TUI-RENDERING](TUI-RENDERING.md) - Fullscreen versus inline drawing, trade-offs, and benchmarks
 - [INLINE-GALLERY](INLINE-GALLERY.md) - Every inline showcase demo and a copy-paste snippet
 - [COMPATIBILITY](COMPATIBILITY.md) - SemVer promise and RequiredModule pinning for the UI API
+- [MIGRATION-2.0](MIGRATION-2.0.md) - Breaking changes when moving from 1.x to 2.0.0
 - [POWERSHELL-COMPLEXITY-LEVELS](POWERSHELL-COMPLEXITY-LEVELS.md) - Complexity levels and patterns
 - [PROJECT-RESTRUCTURE-PLAN](PROJECT-RESTRUCTURE-PLAN.md) - Complete restructuring plan and roadmap
 - [TESTING-GUIDE](TESTING-GUIDE.md) - Testing standards and Pester integration

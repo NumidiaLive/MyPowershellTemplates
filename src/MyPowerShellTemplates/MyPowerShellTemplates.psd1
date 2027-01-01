@@ -9,7 +9,7 @@
     # Script module or binary module file associated with this manifest.
     RootModule        = 'MyPowerShellTemplates.psm1'
     # Version number of this module.
-    ModuleVersion     = '1.6.0'
+    ModuleVersion     = '2.0.0'
     # Supported PSEditions
     # CompatiblePSEditions = @()
     # ID used to uniquely identify this module
@@ -60,7 +60,7 @@
     # Variables to export from this module
     # VariablesToExport = @()
     # Aliases to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no aliases to export.
-    AliasesToExport   = @('Open-PstGuiFunctionSelector')
+    AliasesToExport   = @()
     # DSC resources to export from this module
     # DscResourcesToExport = @()
     # List of all modules packaged with this module
@@ -80,6 +80,17 @@
             IconUri     = 'https://raw.githubusercontent.com/NumidiaLive/MyPowershellTemplates/main/docs/icon.png'
             # ReleaseNotes of this module
             ReleaseNotes = @'
+## v2.0.0 (2027-01-01)
+- Faster fullscreen TUI: cached frame rows, in-place menu updates, and dirty-row writes
+- Inline TUI mode and a 16-demo gallery that stays in the current scrollback
+- Display-mode UI API: Get-PstUiCapability and Read/Show/Write helpers with -DisplayMode Auto|Cli|Inline|Fullscreen
+- Quiet import: Import-Module writes nothing to the success stream
+- Non-interactive hosts do not call ReadKey and do not emit ANSI
+- Template complexity levels remain available: New-PstFunction -ComplexityLevel Basic|Moderate|Complex (default Complex) and New-PstScript -ComplexityLevel (default Moderate)
+- Breaking: the Open-PstGuiFunctionSelector alias is removed. Use Open-PstTuiFunctionSelector
+- Breaking: sample files Script.ps1 and Function.ps1 were renamed to Script-Moderate.ps1 and Function-Complex.ps1 in 1.2.0. Callers that copy those old names must use the new names
+- See docs/MIGRATION-2.0.md
+
 ## v1.6.0 (2026-12-30)
 - Interactive widget gallery `Show-PstTuiShowcase` (`-Style Terminal|Classic|Modern|Auto`, `-Demo`, `-ListDemos`, `-Ascii`)
 - `New-PstTuiScript` scaffolds self-contained Basic or Interactive TUI scripts for PowerShell 5.1 or 7 (`-Name`, `-Path`, `-Template`, `-PSVersion`, `-Force`, `-WhatIf`)

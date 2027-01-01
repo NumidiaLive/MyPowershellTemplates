@@ -15,7 +15,8 @@ function New-PstFunction {
     - Standard: Function with CmdletBinding, begin/process/end blocks, pipeline support
     - Advanced: Full cmdlet features including ShouldProcess, parameter sets, comprehensive error handling
 
-    Legacy ComplexityLevel values (Basic, Moderate, Complex) are automatically mapped to the new system.
+    Template mode uses -ComplexityLevel (Basic, Moderate, Complex) and defaults to Complex.
+    Generator mode uses -Complexity (Basic, Standard, Advanced). The two parameters are separate.
 
     TUI templates (-Template Tui, InteractiveTui, or InlineTui) write a self-contained keyboard-driven
     function. Use -PSVersion 5.1 or 7 to pick the runtime variant. For a standalone script,

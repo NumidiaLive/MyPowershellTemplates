@@ -1,6 +1,6 @@
 # Command reference
 
-This page lists every public command exported by MyPowerShellTemplates 1.6.0, including the Unreleased 1.7.0 display-mode UI API, with parameters and examples. Comment-based help is the source of truth at runtime:
+This page lists every public command exported by MyPowerShellTemplates 2.0.0, including the display-mode UI API, with parameters and examples. Comment-based help is the source of truth at runtime:
 
 ```powershell
 Import-Module ./src/MyPowerShellTemplates/MyPowerShellTemplates.psd1 -Force
@@ -32,6 +32,8 @@ Creates a PowerShell function from a template, the intelligent code generator, o
 
 ```powershell
 New-PstFunction -Verb Get -Noun UserData
+New-PstFunction -Verb Get -Noun UserData -ComplexityLevel Basic
+New-PstFunction -Verb Set -Noun Configuration -ComplexityLevel Moderate
 New-PstFunction -Verb Get -Noun UserData -UseGenerator -Complexity Standard
 New-PstFunction -Verb Show -Noun BuildMenu -Template Tui -PSVersion 5.1
 New-PstFunction -Verb Show -Noun DeployUi -Template InteractiveTui -PSVersion 7
@@ -39,6 +41,8 @@ New-PstFunction -Verb Show -Noun DeployInline -Template InlineTui -PSVersion 5.1
 ```
 
 `Tui` scaffolds a Basic menu-and-progress function. `InteractiveTui` scaffolds the full keyboard-driven function. `InlineTui` scaffolds an inline scrollback function. For a standalone script, use `New-PstTuiScript`.
+
+Template mode copies `Function-Basic.ps1`, `Function-Moderate.ps1`, or `Function-Complex.ps1`. The default is `Complex`, which keeps the previous full-cmdlet template. `-ComplexityLevel` is ignored when `-UseGenerator` or a TUI `-Template` is set. See [POWERSHELL-COMPLEXITY-LEVELS.md](POWERSHELL-COMPLEXITY-LEVELS.md).
 
 ## New-PstScript
 
@@ -48,7 +52,7 @@ Creates a PowerShell script from a template or the code generator.
 | --- | --- | --- | --- |
 | `-Name` | Yes | | Script file name |
 | `-Complexity` | No | `Standard` | Used with `-UseGenerator` |
-| `-ComplexityLevel` | No | `Moderate` | Legacy template mode |
+| `-ComplexityLevel` | No | `Moderate` | Template mode: `Basic`, `Moderate`, or `Complex`. `Complex` copies `Script-Complex.ps1` |
 | `-Parameters` | No | `@()` | Generator parameters |
 | `-Synopsis` | No | | Generator help synopsis |
 | `-UseGenerator` | No | | Use the code generator |
@@ -59,6 +63,8 @@ Creates a PowerShell script from a template or the code generator.
 
 ```powershell
 New-PstScript -Name DailyMaintenance
+New-PstScript -Name QuickCheck -ComplexityLevel Basic
+New-PstScript -Name DataProcessor -ComplexityLevel Complex
 New-PstScript -Name DataProcessor -UseGenerator -Complexity Standard
 ```
 
@@ -119,7 +125,7 @@ New-PstModuleManifest -PublicFolderPath ./MyModule/Public -ManifestPath ./MyModu
 
 ## Open-PstTuiFunctionSelector
 
-Opens a numbered console menu of template commands, prompts for parameters, and runs the selected command. The compatibility alias `Open-PstGuiFunctionSelector` launches the same TUI.
+Opens a numbered console menu of template commands, prompts for parameters, and runs the selected command. The 1.x alias `Open-PstGuiFunctionSelector` is removed in 2.0.0.
 
 | Parameter | Required | Default | Notes |
 | --- | --- | --- | --- |
@@ -132,7 +138,6 @@ The menu includes `New-PstFunction`, `New-PstScript`, `New-PstTuiScript`, and `N
 ```powershell
 Open-PstTuiFunctionSelector
 Open-PstTuiFunctionSelector -Inline
-Open-PstGuiFunctionSelector
 ```
 
 ## Show-PstTuiShowcase

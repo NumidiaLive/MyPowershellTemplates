@@ -8,9 +8,11 @@
 
 PowerShell module development toolkit focused on template generation, module scaffolding, testing, and maintainable PowerShell practices.
 
+2.0.0 adds a faster fullscreen TUI, an inline scrollback gallery, and a display-mode UI API that stays quiet on import and safe when output is redirected. See [docs/MIGRATION-2.0.md](docs/MIGRATION-2.0.md) before upgrading from 1.x.
+
 The CI, Scorecard, and Gallery badges populate after the matching public workflows and Gallery metadata are available. Scorecard publishing and code scanning alerts require a public repository. See [docs/PUBLIC-READINESS.md](docs/PUBLIC-READINESS.md).
 
-Current module version: **1.6.0**
+Current module version: **2.0.0**
 
 ## Quick Start
 
@@ -34,6 +36,9 @@ Get-Command -Module MyPowerShellTemplates
 - [TUI development guide](docs/TUI-DEVELOPMENT.md)
 - [Fullscreen and inline TUI rendering](docs/TUI-RENDERING.md)
 - [Compatibility and SemVer](docs/COMPATIBILITY.md)
+- [Migrating to 2.0](docs/MIGRATION-2.0.md)
+- [Inline gallery](docs/INLINE-GALLERY.md)
+- [Complexity levels](docs/POWERSHELL-COMPLEXITY-LEVELS.md)
 
 ## Functions
 
@@ -44,7 +49,7 @@ Get-Command -Module MyPowerShellTemplates
 | `New-PstTuiScript` | Scaffold a self-contained TUI script | `-Name`, `-Path`, `-Template Basic\|Interactive\|Inline`, `-PSVersion 5.1\|7`, `-Force`, `-WhatIf` |
 | `New-PstModule` | Scaffold a module | `-Path`, `-Complexity`, `-UseGenerator`, `-IncludeProjectLayout`, `-GenerateDocs`, `-WhatIf` |
 | `New-PstModuleManifest` | Generate a module manifest | `-PublicFolderPath`, `-ManifestPath`, `-RootModule`, `-WhatIf` |
-| `Open-PstTuiFunctionSelector` | Numbered console menu of template commands (`Open-PstGuiFunctionSelector` alias) | `-Inline` |
+| `Open-PstTuiFunctionSelector` | Numbered console menu of template commands | `-Inline` |
 | `Show-PstTuiShowcase` | Interactive widget gallery | `-Style Terminal\|Classic\|Modern\|Auto`, `-Mode Fullscreen\|Inline`, `-Demo`, `-ListDemos`, `-Ascii` |
 | `Read-PstInlineMenu` | Arrow-key menu in the current scrollback | `-Item`, `-Title`, `-StartIndex` |
 | `Read-PstInlineCheckbox` | Multi-select checkbox list in the current scrollback | `-Item`, `-Checked`, `-Title` |
@@ -67,6 +72,8 @@ Get-Command -Module MyPowerShellTemplates
 
 ```powershell
 New-PstFunction -Verb Get -Noun UserData
+New-PstFunction -Verb Get -Noun UserData -ComplexityLevel Basic
+New-PstScript -Name DailyMaintenance -ComplexityLevel Moderate
 New-PstFunction -Verb Show -Noun BuildMenu -Template InteractiveTui -PSVersion 7
 New-PstTuiScript -Name DeployUi -Template Interactive -PSVersion 7 -Path ./scripts
 Show-PstTuiShowcase -ListDemos

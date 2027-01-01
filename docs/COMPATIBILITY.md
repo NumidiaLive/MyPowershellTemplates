@@ -5,12 +5,13 @@ This page is the compatibility promise for consumers such as MyBudgetPowerShellM
 Related reading:
 
 - [COMMAND-REFERENCE.md](COMMAND-REFERENCE.md) — public commands
+- [MIGRATION-2.0.md](MIGRATION-2.0.md) — breaking changes in 2.0.0
 - [RELEASE-GUIDE.md](RELEASE-GUIDE.md) — how versions are bumped and published
 - [TUI-RENDERING.md](TUI-RENDERING.md) — fullscreen versus inline drawing
 
 ## Current module version
 
-The published Gallery version on `main` is **1.6.0**. The display-mode UI API on this branch is intended for **1.7.0**. Feature work on `dev` keeps `ModuleVersion` at 1.6.0 until the release-prep pull request bumps it, as described in [RELEASE-GUIDE.md](RELEASE-GUIDE.md).
+The published Gallery version on `main` is **1.6.0**. This release-prep branch sets `ModuleVersion` to **2.0.0**. The owner publishes 2.0.0 only after the `dev` → `main` release pull request.
 
 ## Stable UI API
 
@@ -36,30 +37,30 @@ The inline helpers (`Read-PstInlineMenu`, `Read-PstInlineRadio`, `Read-PstInline
 
 ## SemVer promise
 
-Within **1.x**:
+Within **2.x**:
 
 - The exported UI API above stays backward compatible
 - New optional parameters may be added
 - Existing parameter names, return types, and non-interactive defaults stay the same
-- Breaking changes to this UI API happen only in **2.0.0**
+- Breaking changes to this UI API happen only in **3.0.0**
 
-Importing the module emits nothing on the success stream. That is part of the 1.x contract so a GUI can parse JSON from a RequiredModule consumer.
+Importing the module emits nothing on the success stream. That is part of the 2.x contract so a GUI can parse JSON from a RequiredModule consumer.
 
 ## How to pin
 
-After 1.7.0 is published, pin the first UI-API release and stay on 1.x:
+Pin the 2.0.0 release and stay on 2.x:
 
 ```powershell
 RequiredModules = @(
     @{
-        ModuleName    = 'MyPowerShellTemplates'
-        ModuleVersion = '1.7.0'
-        MaximumVersion = '1.99.99'
+        ModuleName     = 'MyPowerShellTemplates'
+        ModuleVersion  = '2.0.0'
+        MaximumVersion = '2.99.99'
     }
 )
 ```
 
-`ModuleVersion` is the minimum. `MaximumVersion` keeps the consumer on 1.x until a planned 2.0 migration.
+`ModuleVersion` is the minimum. `MaximumVersion` keeps the consumer on 2.x until a planned 3.0 migration.
 
 ## Non-interactive behaviour
 

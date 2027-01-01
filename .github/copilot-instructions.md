@@ -231,7 +231,7 @@ $processedContent = $templateContent -replace '\{\{(\w+)\}\}', {
 The interactive selector is `Open-PstTuiFunctionSelector`. It is a console menu with no
 WPF/XAML dependency and runs on Windows, Linux, and macOS.
 
-- `Open-PstGuiFunctionSelector` is a compatibility alias for the TUI. Do not add a new GUI.
+- `Open-PstGuiFunctionSelector` was removed in 2.0.0. Use `Open-PstTuiFunctionSelector`. Do not add a new GUI.
 - Keep both names out of the menu in `Get-PstPublicFunction`.
 - There is no `Resources/XAML` folder. Sample templates live in `Resources/Samples/`.
 
@@ -362,7 +362,7 @@ function Get-ProcessedData {
 - `New-PstModule` - Scaffolds new PowerShell modules
 - `New-PstScript` - Generates PowerShell scripts
 - `Open-PstTuiFunctionSelector` - Console TUI for template selection
-- `Open-PstGuiFunctionSelector` - Compatibility alias for the TUI
+- `Open-PstTuiFunctionSelector` - Console template selector. The old GUI alias is removed.
 
 ### Template System
 - Function templates with parameter substitution
