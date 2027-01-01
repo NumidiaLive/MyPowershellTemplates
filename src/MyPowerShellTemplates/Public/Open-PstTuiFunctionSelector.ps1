@@ -20,10 +20,21 @@ function Open-PstTuiFunctionSelector {
         Runs on all platforms (Windows, Linux, macOS) without any GUI dependency.
         Cannot be used in automation/CI mode - use individual functions directly instead.
 
+        -Inline uses an arrow-key menu in the current scrollback instead of the
+        numbered Read-Host menu. Parameter prompts still use Read-Host.
+
+    .PARAMETER Inline
+        Use the inline arrow-key menu. The default numbered menu is unchanged.
+
     .EXAMPLE
         Open-PstTuiFunctionSelector
 
         Launches the interactive console TUI. Navigate with numbers, quit with Q.
+
+    .EXAMPLE
+        Open-PstTuiFunctionSelector -Inline
+
+        Launches the selector with an inline arrow-key menu.
 
     .NOTES
         Version:        1.0
@@ -36,7 +47,10 @@ function Open-PstTuiFunctionSelector {
     #>
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '', Justification = 'TUI writes colour output to the interactive console; automation guard prevents non-interactive use.')]
     [CmdletBinding()]
-    param ()
+    param (
+        [Parameter(Mandatory = $false)]
+        [switch]$Inline
+    )
 
     begin {
         Write-Debug -Message "Begin '$($MyInvocation.MyCommand.Name)' at '$(Get-Date)'"
@@ -69,40 +83,56 @@ function Open-PstTuiFunctionSelector {
             $quit = $false
 
             while (-not $quit) {
-                Clear-Host
-                Write-Host '=======================================' -ForegroundColor DarkBlue
-                Write-Host '   MyPowerShellTemplates - TUI Menu   ' -ForegroundColor Cyan
-                Write-Host '=======================================' -ForegroundColor DarkBlue
-                Write-Host ''
-
-                # Numbered function list
-                $index = 1
-                foreach ($fn in $availableFunctions) {
-                    Write-Host ("  [{0}] {1,-30} {2}" -f $index, $fn.Name, $fn.Synopsis) -ForegroundColor White
-                    $index++
+                $selectedFunction = $null
+                if ($Inline) {
+                    $labels = @()
+                    foreach ($fn in $availableFunctions) {
+                        $labels += ('{0}  {1}' -f $fn.Name, $fn.Synopsis)
+                    }
+                    $labels += 'Quit'
+                    $choice = Read-PstInlineMenu -Item $labels -Title 'MyPowerShellTemplates'
+                    if ($choice -lt 0 -or $choice -eq ($labels.Count - 1)) {
+                        $quit = $true
+                        continue
+                    }
+                    $selectedFunction = $availableFunctions[$choice].Name
                 }
+                else {
+                    Clear-Host
+                    Write-Host '=======================================' -ForegroundColor DarkBlue
+                    Write-Host '   MyPowerShellTemplates - TUI Menu   ' -ForegroundColor Cyan
+                    Write-Host '=======================================' -ForegroundColor DarkBlue
+                    Write-Host ''
 
-                Write-Host ''
-                Write-Host '  [Q] Quit' -ForegroundColor Gray
-                Write-Host ''
+                    # Numbered function list
+                    $index = 1
+                    foreach ($fn in $availableFunctions) {
+                        Write-Host ("  [{0}] {1,-30} {2}" -f $index, $fn.Name, $fn.Synopsis) -ForegroundColor White
+                        $index++
+                    }
 
-                $selection = Read-Host 'Select a function'
+                    Write-Host ''
+                    Write-Host '  [Q] Quit' -ForegroundColor Gray
+                    Write-Host ''
 
-                if ($selection -eq 'Q' -or $selection -eq 'q') {
-                    $quit = $true
-                    continue
+                    $selection = Read-Host 'Select a function'
+
+                    if ($selection -eq 'Q' -or $selection -eq 'q') {
+                        $quit = $true
+                        continue
+                    }
+
+                    $selectionInt = 0
+                    if (-not [int]::TryParse($selection, [ref]$selectionInt) -or
+                        $selectionInt -lt 1 -or
+                        $selectionInt -gt $availableFunctions.Count) {
+                        Write-Host "  Invalid selection. Enter a number between 1 and $($availableFunctions.Count), or Q to quit." -ForegroundColor Yellow
+                        Start-Sleep -Seconds 1
+                        continue
+                    }
+
+                    $selectedFunction = $availableFunctions[$selectionInt - 1].Name
                 }
-
-                $selectionInt = 0
-                if (-not [int]::TryParse($selection, [ref]$selectionInt) -or
-                    $selectionInt -lt 1 -or
-                    $selectionInt -gt $availableFunctions.Count) {
-                    Write-Host "  Invalid selection. Enter a number between 1 and $($availableFunctions.Count), or Q to quit." -ForegroundColor Yellow
-                    Start-Sleep -Seconds 1
-                    continue
-                }
-
-                $selectedFunction = $availableFunctions[$selectionInt - 1].Name
 
                 Write-Host ''
                 Write-Host "  Selected: $selectedFunction" -ForegroundColor Cyan

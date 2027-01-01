@@ -5,6 +5,7 @@ This guide shows how to explore the module TUI widgets, scaffold a self-containe
 Related reading:
 
 - [INTERACTIVE-TUI.md](INTERACTIVE-TUI.md) — the standalone retro examples from PR #27
+- [TUI-RENDERING.md](TUI-RENDERING.md) — fullscreen versus inline drawing, trade-offs, and benchmarks
 - [TESTING-GUIDE.md](TESTING-GUIDE.md) — Pester and analyzer workflow
 
 ## Showcase
@@ -21,6 +22,8 @@ Show-PstTuiShowcase -Style Classic
 Show-PstTuiShowcase -Style Modern
 Show-PstTuiShowcase -Demo Progress
 Show-PstTuiShowcase -Demo Spinner -Ascii
+Show-PstTuiShowcase -Mode Inline
+Show-PstTuiShowcase -Mode Inline -Demo Menu
 ```
 
 `-Style Auto` (the default) uses the **Terminal** theme. Terminal keeps the host's own background and only colours text, borders, and selection. Selected rows use reverse video (`ESC[7m`) when VT is available. On Windows PowerShell 5.1 the selection swaps the console's current foreground and background so the highlight stays readable on a dark or light host. **Classic** is the solid blue retro look. **Modern** is the PowerShell 7 `$PSStyle`/ANSI look and falls back to Terminal when virtual terminal support is missing.
@@ -63,7 +66,7 @@ New-PstTuiScript -Name BuildMenu -WhatIf
 | --- | --- | --- |
 | `-Name` | identifier | File name without `.ps1` |
 | `-Path` | directory | Destination folder. Defaults to the current location |
-| `-Template` | `Basic`, `Interactive` | Basic is menu + progress. Interactive adds checkbox toggles, spinner, input check, and console restore |
+| `-Template` | `Basic`, `Interactive`, `Inline` | Basic is menu + progress. Interactive adds checkbox toggles, spinner, input check, and console restore. Inline stays in the current scrollback |
 | `-PSVersion` | `5.1`, `7` | 5.1 uses `#Requires -Version 5.1`, `ReadKey`, and `ConsoleColor`. 7 uses `#Requires -Version 7.2`, `$PSStyle`/ANSI, and the alternate screen buffer |
 | `-Force` | switch | Overwrite an existing file |
 | `-WhatIf` | switch | Show the target path and write nothing |
@@ -73,6 +76,8 @@ To scaffold a function instead of a script:
 ```powershell
 New-PstFunction -Verb Show -Noun BuildMenu -Template Tui -PSVersion 5.1
 New-PstFunction -Verb Show -Noun DeployUi -Template InteractiveTui -PSVersion 7
+New-PstTuiScript -Name DeployInline -Template Inline -PSVersion 5.1 -Path ./scratch
+New-PstFunction -Verb Show -Noun DeployInline -Template InlineTui -PSVersion 7
 ```
 
 `Open-PstTuiFunctionSelector` lists `New-PstTuiScript` and prompts for `Name`, `Path`, `Template`, and `PSVersion`.
@@ -125,7 +130,7 @@ Shared module helpers in `Private/Tui/` stay on PowerShell 5.1 syntax. PowerShel
 
 ## Terminal compatibility
 
-`[Console]::ReadKey` needs a real console. Pipes, redirected stdin, GitHub Actions, and other CI hosts skip the UI.
+`[Console]::ReadKey` needs a real console. A session stays interactive when that console is attached and stdin/stdout are not redirected, including VS Code, Cursor, Windows Terminal, conhost, and `-NoExit -Command` launches. Pipes, redirected stdin or stdout, `CI` / `GITHUB_ACTIONS` / `TF_BUILD`, `-NonInteractive`, and non-console hosts skip the UI. `-Command` alone does not skip the UI.
 
 | Host | Classic | Modern |
 | --- | --- | --- |
