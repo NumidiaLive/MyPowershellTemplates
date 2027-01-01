@@ -33,6 +33,7 @@ Get-Command -Module MyPowerShellTemplates
 - [Interactive TUI examples](docs/INTERACTIVE-TUI.md)
 - [TUI development guide](docs/TUI-DEVELOPMENT.md)
 - [Fullscreen and inline TUI rendering](docs/TUI-RENDERING.md)
+- [Compatibility and SemVer](docs/COMPATIBILITY.md)
 
 ## Functions
 
@@ -51,6 +52,14 @@ Get-Command -Module MyPowerShellTemplates
 | `Write-PstInlineSpinner` | Single-line in-place spinner | `-Label`, `-DurationMilliseconds`, `-ScriptBlock`, `-Ascii` |
 | `Write-PstInlineProgress` | Single-line in-place progress bar | `-Percent`, `-Label`, `-Completed`, `-Ascii` |
 | `Measure-PstTuiRender` | Benchmark fullscreen versus inline render cost | `-Iterations` |
+| `Get-PstUiCapability` | Host UI capabilities and recommended display mode | none |
+| `Read-PstUiMenu` | Display-mode menu | `-Item`, `-Title`, `-DisplayMode Auto\|Cli\|Inline\|Fullscreen`, `-DefaultIndex`, `-NonInteractive` |
+| `Read-PstUiCheckbox` | Display-mode multi-select | `-Item`, `-Checked`, `-Title`, `-DisplayMode`, `-NonInteractive` |
+| `Read-PstUiConfirm` | Display-mode yes/no | `-Prompt`, `-DisplayMode`, `-DefaultYes`, `-NonInteractive` |
+| `Show-PstUiList` | Display-mode list | `-Item`, `-Title`, `-DisplayMode`, `-NonInteractive` |
+| `Show-PstUiTable` | Display-mode table | `-InputObject`, `-Property`, `-Title`, `-DisplayMode`, `-NonInteractive` |
+| `Write-PstUiSpinner` | Display-mode spinner | `-Label`, `-DisplayMode`, `-DurationMilliseconds`, `-ScriptBlock`, `-Ascii`, `-NonInteractive` |
+| `Write-PstUiProgress` | Display-mode progress | `-Percent`, `-Label`, `-DisplayMode`, `-Completed`, `-Ascii`, `-NonInteractive` |
 | `Get-PstAutomationMode` | Read automation environment detection | `-Detailed` |
 | `Set-PstAutomationMode` | Override automation environment detection | `-Enabled`, `-PassThru`, `-WhatIf` |
 
@@ -66,6 +75,8 @@ Show-PstTuiShowcase -Mode Inline
 Measure-PstTuiRender
 Open-PstTuiFunctionSelector
 Open-PstTuiFunctionSelector -Inline
+Get-PstUiCapability
+Read-PstUiMenu -Item @('Build', 'Test', 'Quit') -DisplayMode Auto
 ```
 
 See [docs/COMMAND-REFERENCE.md](docs/COMMAND-REFERENCE.md) for parameter details and more examples.

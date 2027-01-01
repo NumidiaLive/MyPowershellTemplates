@@ -44,7 +44,10 @@ function Write-PstInlineProgress {
         [switch]$Completed,
 
         [Parameter(Mandatory = $false)]
-        [switch]$Ascii
+        [switch]$Ascii,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$NonInteractive
     )
 
     begin {
@@ -53,6 +56,10 @@ function Write-PstInlineProgress {
 
     process {
         try {
+            if ($NonInteractive) {
+                Write-Host (Format-PstInlineProgressLine -Percent $Percent -Label $Label -Ascii:$Ascii)
+                return
+            }
             Write-PstInlineProgressCore -Percent $Percent -Label $Label -Completed:$Completed -Ascii:$Ascii
         }
         catch {

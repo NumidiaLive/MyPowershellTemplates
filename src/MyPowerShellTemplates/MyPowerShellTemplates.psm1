@@ -77,7 +77,7 @@ try {
     foreach ($Resource in $Resources) {
         Set-Variable -Name $Resource.Name -Value $(Get-FileHashtable -Path $Resource.FullName)
     }
-    Write-Output "'$($Script:ModuleRootFileName)' imported successfuly at '$(Get-Date)'"
+    Write-Verbose -Message ("'{0}' imported successfully at '{1}'" -f $Script:ModuleRootFileName, (Get-Date))
 } catch {
     if ($_.Exception -and $_.Exception.Message) {
         Write-Error "An error occurred: $($_.Exception.Message)"

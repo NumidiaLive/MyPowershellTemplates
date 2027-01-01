@@ -48,7 +48,15 @@ function Get-PstPublicFunction {
             'Read-PstInlineConfirm',
             'Write-PstInlineSpinner',
             'Write-PstInlineProgress',
-            'Measure-PstTuiRender'
+            'Measure-PstTuiRender',
+            'Get-PstUiCapability',
+            'Read-PstUiMenu',
+            'Read-PstUiCheckbox',
+            'Read-PstUiConfirm',
+            'Show-PstUiList',
+            'Show-PstUiTable',
+            'Write-PstUiSpinner',
+            'Write-PstUiProgress'
         )
     }
 

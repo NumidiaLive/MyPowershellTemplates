@@ -50,7 +50,9 @@
     FunctionsToExport = 'New-PstFunction', 'New-PstModule', 'New-PstModuleManifest',
     'New-PstScript', 'New-PstTuiScript', 'Open-PstTuiFunctionSelector', 'Show-PstTuiShowcase',
     'Set-PstAutomationMode', 'Get-PstAutomationMode', 'Read-PstInlineMenu', 'Read-PstInlineCheckbox',
-    'Read-PstInlineConfirm', 'Write-PstInlineSpinner', 'Write-PstInlineProgress', 'Measure-PstTuiRender'
+    'Read-PstInlineConfirm', 'Write-PstInlineSpinner', 'Write-PstInlineProgress', 'Measure-PstTuiRender',
+    'Get-PstUiCapability', 'Read-PstUiMenu', 'Read-PstUiCheckbox', 'Read-PstUiConfirm',
+    'Show-PstUiList', 'Show-PstUiTable', 'Write-PstUiSpinner', 'Write-PstUiProgress'
     # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.
     CmdletsToExport   = @()
     # Variables to export from this module

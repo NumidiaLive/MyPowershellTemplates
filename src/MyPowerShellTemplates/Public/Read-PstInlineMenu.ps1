@@ -6,7 +6,7 @@ function Read-PstInlineMenu {
     .DESCRIPTION
         Prints only the menu lines, using the terminal's default colours.
         When the choice is made the menu collapses to one summary line.
-        Non-interactive or redirected hosts print the items and return the first index.
+        Non-interactive or redirected hosts return -DefaultIndex and do not call ReadKey.
 
     .PARAMETER Item
         Menu labels.
@@ -38,7 +38,13 @@ function Read-PstInlineMenu {
         [string]$Title = 'Select an item',
 
         [Parameter(Mandatory = $false)]
-        [int]$StartIndex = 0
+        [int]$StartIndex = 0,
+
+        [Parameter(Mandatory = $false)]
+        [int]$DefaultIndex = 0,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$NonInteractive
     )
 
     begin {
@@ -47,6 +53,13 @@ function Read-PstInlineMenu {
 
     process {
         try {
+            if ($NonInteractive -or -not (Test-PstInlineInteractiveHost)) {
+                $fallback = $DefaultIndex
+                if ($PSBoundParameters.ContainsKey('StartIndex') -and -not $PSBoundParameters.ContainsKey('DefaultIndex')) {
+                    $fallback = $StartIndex
+                }
+                return (Resolve-PstTuiRadioIndex -Index $fallback -Count @($Item).Count)
+            }
             return (Read-PstInlineMenuCore -Item $Item -Title $Title -StartIndex $StartIndex)
         }
         catch {

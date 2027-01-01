@@ -32,7 +32,10 @@ function Read-PstInlineConfirm {
         [string]$Prompt,
 
         [Parameter(Mandatory = $false)]
-        [switch]$DefaultYes
+        [switch]$DefaultYes,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$NonInteractive
     )
 
     begin {
@@ -41,6 +44,9 @@ function Read-PstInlineConfirm {
 
     process {
         try {
+            if ($NonInteractive -or -not (Test-PstInlineInteractiveHost)) {
+                return [bool]$DefaultYes
+            }
             return (Read-PstInlineConfirmCore -Prompt $Prompt -DefaultYes:$DefaultYes)
         }
         catch {

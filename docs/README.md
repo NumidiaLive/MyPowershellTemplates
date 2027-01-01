@@ -10,6 +10,7 @@ Welcome to the MyPowerShellTemplates documentation hub. This project provides a 
 - [INTERACTIVE-TUI](INTERACTIVE-TUI.md) - Retro keyboard-driven TUI examples for PowerShell 5.1 and 7.2+
 - [TUI-DEVELOPMENT](TUI-DEVELOPMENT.md) - Showcase, TUI script generation, and end-to-end testing
 - [TUI-RENDERING](TUI-RENDERING.md) - Fullscreen versus inline drawing, trade-offs, and benchmarks
+- [COMPATIBILITY](COMPATIBILITY.md) - SemVer promise and RequiredModule pinning for the UI API
 - [POWERSHELL-COMPLEXITY-LEVELS](POWERSHELL-COMPLEXITY-LEVELS.md) - Complexity levels and patterns
 - [PROJECT-RESTRUCTURE-PLAN](PROJECT-RESTRUCTURE-PLAN.md) - Complete restructuring plan and roadmap
 - [TESTING-GUIDE](TESTING-GUIDE.md) - Testing standards and Pester integration
@@ -106,6 +107,8 @@ See [COMMAND-REFERENCE.md](COMMAND-REFERENCE.md) for every exported function and
 - `Read-PstInlineMenu` / `Read-PstInlineCheckbox` / `Read-PstInlineConfirm` — inline selection widgets
 - `Write-PstInlineSpinner` / `Write-PstInlineProgress` — single-line inline progress
 - `Measure-PstTuiRender` — fullscreen versus inline benchmark
+- `Get-PstUiCapability` / `Read-PstUiMenu` / `Read-PstUiCheckbox` / `Read-PstUiConfirm` — display-mode UI API
+- `Show-PstUiList` / `Show-PstUiTable` / `Write-PstUiSpinner` / `Write-PstUiProgress` — display-mode output helpers
 - `Get-PstAutomationMode` / `Set-PstAutomationMode` — automation detection
 
 ## 🔄 Recent Updates

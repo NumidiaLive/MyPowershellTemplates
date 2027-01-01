@@ -38,7 +38,10 @@ function Read-PstInlineCheckbox {
         [bool[]]$Checked,
 
         [Parameter(Mandatory = $false)]
-        [string]$Title = 'Select items'
+        [string]$Title = 'Select items',
+
+        [Parameter(Mandatory = $false)]
+        [switch]$NonInteractive
     )
 
     begin {
@@ -47,6 +50,17 @@ function Read-PstInlineCheckbox {
 
     process {
         try {
+            if ($NonInteractive -or -not (Test-PstInlineInteractiveHost)) {
+                $state = @()
+                for ($i = 0; $i -lt @($Item).Count; $i++) {
+                    $value = $false
+                    if ($Checked -and $i -lt @($Checked).Count) {
+                        $value = [bool]$Checked[$i]
+                    }
+                    $state += $value
+                }
+                return [bool[]]$state
+            }
             return (Read-PstInlineCheckboxCore -Item $Item -Checked $Checked -Title $Title)
         }
         catch {

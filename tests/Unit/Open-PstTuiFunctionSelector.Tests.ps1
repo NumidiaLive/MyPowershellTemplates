@@ -43,6 +43,8 @@ InModuleScope 'MyPowerShellTemplates' {
                 $names | Should -Not -Contain 'Show-PstTuiShowcase'
                 $names | Should -Not -Contain 'Read-PstInlineMenu'
                 $names | Should -Not -Contain 'Measure-PstTuiRender'
+                $names | Should -Not -Contain 'Get-PstUiCapability'
+                $names | Should -Not -Contain 'Read-PstUiMenu'
             }
 
             It 'Should include the core template functions' {

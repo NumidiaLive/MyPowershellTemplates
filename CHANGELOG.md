@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Open-PstTuiFunctionSelector -Inline` arrow-key menu; the default numbered menu is unchanged
 - `Measure-PstTuiRender` benchmark comparing fullscreen and inline render cost
 - `docs/TUI-RENDERING.md` and `Examples/InlineTui/` samples for PowerShell 5.1 and 7
+- Display-mode UI API for consumers: `Get-PstUiCapability`, `Read-PstUiMenu`, `Read-PstUiCheckbox`, `Read-PstUiConfirm`, `Show-PstUiList`, `Show-PstUiTable`, `Write-PstUiSpinner`, and `Write-PstUiProgress` with `-DisplayMode Auto|Cli|Inline|Fullscreen`
+- `docs/COMPATIBILITY.md` SemVer promise for the exported UI API
 - Public-readiness documentation: detailed [docs/RELEASE-GUIDE.md](docs/RELEASE-GUIDE.md) and owner checklist [docs/PUBLIC-READINESS.md](docs/PUBLIC-READINESS.md)
 - `SECURITY.md`, `CODEOWNERS`, issue templates, and a pull request template
 - PSScriptAnalyzer SARIF workflow and OpenSSF Scorecard workflow (Scorecard publishing and code scanning alerts apply after the repository is public)
@@ -23,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fullscreen TUI frame create, copy, and menu-key paths clone cached rows and update selection in place instead of walking every cell in PowerShell
 - Spinner, progress, confirm, input, and theme ticks rewrite only the lines that changed
 - Virtual terminal output is used whenever the host supports it, including Windows PowerShell 5.1
+- Module import no longer writes to the success stream, so a RequiredModule consumer can emit JSON safely
 - GitHub Actions in existing workflows are pinned to commit SHAs
 - Release, version-control, contributing, and script docs now describe the protected `dev` → `main` merge-commit flow
 

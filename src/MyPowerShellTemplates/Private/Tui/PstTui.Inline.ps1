@@ -11,18 +11,7 @@ function Test-PstInlineInteractiveHost {
     [OutputType([bool])]
     param ()
 
-    if ($env:CI -eq 'true' -or $env:GITHUB_ACTIONS -eq 'true') {
-        return $false
-    }
-    if (-not [Environment]::UserInteractive) {
-        return $false
-    }
-    try {
-        if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected) {
-            return $false
-        }
-    }
-    catch {
+    if (-not (Test-PstUiInteractiveHost)) {
         return $false
     }
     try {

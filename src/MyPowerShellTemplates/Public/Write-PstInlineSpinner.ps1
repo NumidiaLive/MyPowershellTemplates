@@ -43,7 +43,10 @@ function Write-PstInlineSpinner {
         [scriptblock]$ScriptBlock,
 
         [Parameter(Mandatory = $false)]
-        [switch]$Ascii
+        [switch]$Ascii,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$NonInteractive
     )
 
     begin {
@@ -52,6 +55,11 @@ function Write-PstInlineSpinner {
 
     process {
         try {
+            if ($NonInteractive) {
+                Write-Host (Format-PstInlineSpinnerLine -Index 0 -Label $Label -Done -Ascii:$Ascii)
+                if ($ScriptBlock) { & $ScriptBlock }
+                return
+            }
             Write-PstInlineSpinnerCore -Label $Label -DurationMilliseconds $DurationMilliseconds -ScriptBlock $ScriptBlock -Ascii:$Ascii
         }
         catch {

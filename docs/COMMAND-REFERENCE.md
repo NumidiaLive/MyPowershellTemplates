@@ -1,6 +1,6 @@
 # Command reference
 
-This page lists every public command exported by MyPowerShellTemplates 1.6.0, with parameters and examples. Comment-based help is the source of truth at runtime:
+This page lists every public command exported by MyPowerShellTemplates 1.6.0, including the Unreleased 1.7.0 display-mode UI API, with parameters and examples. Comment-based help is the source of truth at runtime:
 
 ```powershell
 Import-Module ./src/MyPowerShellTemplates/MyPowerShellTemplates.psd1 -Force
@@ -270,3 +270,77 @@ Enables or disables automation mode so template commands skip interactive prompt
 Set-PstAutomationMode -Enabled $true
 Set-PstAutomationMode -Enabled $false -PassThru
 ```
+
+## Get-PstUiCapability
+
+Reports whether the host is interactive and which display mode the UI helpers recommend.
+
+```powershell
+Get-PstUiCapability
+```
+
+## Read-PstUiMenu
+
+Prompts for one choice. `-DisplayMode Auto` uses `Get-PstUiCapability`. Non-interactive hosts return `-DefaultIndex`.
+
+| Parameter | Required | Default | Notes |
+| --- | --- | --- | --- |
+| `-Item` | Yes | | Menu labels |
+| `-Title` | No | `Select an item` | Heading |
+| `-DisplayMode` | No | `Auto` | `Auto`, `Cli`, `Inline`, or `Fullscreen` |
+| `-DefaultIndex` | No | `0` | Returned when the host is not interactive |
+| `-NonInteractive` | No | | Force the default path |
+
+```powershell
+Read-PstUiMenu -Item @('Build', 'Test', 'Quit') -DisplayMode Inline
+```
+
+## Read-PstUiCheckbox
+
+Multi-select prompt with the same display modes. Non-interactive hosts keep `-Checked` defaults.
+
+```powershell
+Read-PstUiCheckbox -Item @('Public', 'Tests') -Checked @($true, $false) -DisplayMode Cli
+```
+
+## Read-PstUiConfirm
+
+Yes/No prompt. Non-interactive hosts return `$false` unless `-DefaultYes` is set.
+
+```powershell
+Read-PstUiConfirm -Prompt 'Continue?' -DisplayMode Auto
+```
+
+## Show-PstUiList
+
+Displays a list and returns the same items. Non-interactive hosts write plain text.
+
+```powershell
+Show-PstUiList -Item @('Accounts', 'Budgets') -Title 'Modules'
+```
+
+## Show-PstUiTable
+
+Displays objects as a table and returns the original rows.
+
+```powershell
+Show-PstUiTable -InputObject $rows -Property Name, Amount
+```
+
+## Write-PstUiSpinner
+
+Busy indicator. Returns a status object. Non-interactive hosts write one plain done line.
+
+```powershell
+Write-PstUiSpinner -Label 'Loading' -DisplayMode Inline
+```
+
+## Write-PstUiProgress
+
+Determinate progress. Returns a status object.
+
+```powershell
+Write-PstUiProgress -Percent 40 -Label 'Copying' -DisplayMode Inline
+```
+
+See [COMPATIBILITY.md](COMPATIBILITY.md) for the 1.x SemVer promise and RequiredModule pin.
