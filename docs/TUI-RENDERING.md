@@ -12,7 +12,7 @@ Related reading:
 
 **Fullscreen** (`Show-PstTuiShowcase`, generated Basic/Interactive scripts) takes over the window. It paints a box, a status bar, and the widget, then restores the previous screen on exit.
 
-**Inline** (`Show-PstTuiShowcase -Mode Inline`, `Read-PstInlineMenu`, generated Inline scripts) stays in the current scrollback. It prints only the lines a widget needs, uses the terminal's default colours, and collapses those lines to a short summary when the widget finishes.
+**Inline** (`Show-PstTuiShowcase -Mode Inline`, `Read-PstInlineMenu`, generated Inline scripts) stays in the current scrollback. It prints only the lines a widget needs, uses the terminal's default colours, and collapses those lines to a short summary when the widget finishes. A later key moves the cursor up by the previous block height, clears those rows, and redraws them. The height counts wrapped rows, so a block that starts near the bottom of the buffer still rewrites in place after the console scrolls.
 
 Notable CLI tools already work this way: a spinner or progress bar rewrites one line, and a selection menu prints the list in the user's own colour scheme.
 

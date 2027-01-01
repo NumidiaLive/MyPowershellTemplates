@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Fullscreen menu, checkbox, radio, confirm, input, spinner, progress, and theme fast paths now flush the rewritten rows. In-place updates were mutating the last painted frame and then diffing that frame against itself, so the highlight stayed on the first item until a full redraw
 - Interactive detection no longer treats `-Command` as non-interactive. Cursor, VS Code, Windows Terminal, and `Start-Process ... -NoExit -Command` sessions with a real console can open the showcase again. Redirected streams, CI, `-NonInteractive`, and non-console hosts still skip the UI
+- Inline menus, checkboxes, and confirm prompts rewrite their block in place. The previous painter saved an absolute cursor row, so a block drawn near the bottom of the buffer scrolled and the next key printed a second copy underneath. Redraws now move up by the previous physical height, including wrapped lines, and collapse to the summary when the widget finishes
 
 ### Changed
 - Fullscreen TUI frame create, copy, and menu-key paths clone cached rows and update selection in place instead of walking every cell in PowerShell

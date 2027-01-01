@@ -71,6 +71,86 @@ InModuleScope 'MyPowerShellTemplates' {
             $state[2] | Should -BeFalse
         }
     }
+
+    Describe 'Inline TUI in-place rewrite' -Tag 'Unit' {
+        BeforeEach {
+            $script:PstInlineWriteLog = New-Object 'System.Collections.Generic.List[object]'
+            $script:PstInlineRegion = $null
+            $script:PstInlineSimCursor = 4
+            $script:PstInlineColumnCount = 40
+            $script:PstInlineVtReady = $false
+        }
+
+        AfterEach {
+            $script:PstInlineWriteLog = $null
+            $script:PstInlineRegion = $null
+            $script:PstInlineVirtualTerminal = $null
+            $script:PstInlineColumnCount = $null
+            $script:PstInlineSimCursor = 0
+        }
+
+        It 'Should move the VT cursor up by the previous block height on the second render' {
+            $script:PstInlineVirtualTerminal = $true
+            Write-PstInlineBlock -Line @('Inline checkbox', '> [x] Public', '  [x] Private')
+            $firstHeight = [int]$script:PstInlineRegion.Height
+            $firstHeight | Should -Be 3
+
+            $script:PstInlineWriteLog.Clear()
+            Write-PstInlineBlock -Line @('Inline checkbox', '  [x] Public', '> [ ] Private')
+
+            $up = @($script:PstInlineWriteLog | Where-Object { $_.Kind -eq 'CursorUp' })
+            $up.Count | Should -Be 1
+            $up[0].Count | Should -Be $firstHeight
+            $up[0].Text | Should -Match '\[3A'
+            @($script:PstInlineWriteLog | Where-Object { $_.Kind -eq 'EraseLine' }).Count | Should -Be $firstHeight
+            @($script:PstInlineWriteLog | Where-Object { $_.Kind -eq 'Text' -and $_.Text -match 'Private' }).Count | Should -Be 1
+        }
+
+        It 'Should restore the start row on the second non-VT render' {
+            $script:PstInlineVirtualTerminal = $false
+            Write-PstInlineBlock -Line @('Menu', '> One', '  Two', '  Three')
+            $start = [int]$script:PstInlineRegion.Top
+            $start | Should -Be 4
+            [int]$script:PstInlineRegion.Height | Should -Be 4
+
+            $script:PstInlineWriteLog.Clear()
+            Write-PstInlineBlock -Line @('Menu', '  One', '> Two', '  Three')
+
+            $move = @($script:PstInlineWriteLog | Where-Object { $_.Kind -eq 'SetCursor' })
+            $move.Count | Should -Be 1
+            $move[0].Row | Should -Be $start
+            $move[0].Count | Should -Be 4
+            @($script:PstInlineWriteLog | Where-Object { $_.Kind -eq 'CursorUp' }).Count | Should -Be 0
+        }
+
+        It 'Should count wrapped lines in the block height' {
+            $script:PstInlineVirtualTerminal = $true
+            $script:PstInlineColumnCount = 10
+            Get-PstInlinePhysicalHeight -Line @('12345678901234567890') -Columns 10 | Should -Be 3
+
+            Write-PstInlineBlock -Line @('12345678901234567890', 'tail')
+            [int]$script:PstInlineRegion.Height | Should -Be 4
+
+            $script:PstInlineWriteLog.Clear()
+            Write-PstInlineBlock -Line @('12345678901234567890', 'next')
+            $up = @($script:PstInlineWriteLog | Where-Object { $_.Kind -eq 'CursorUp' })
+            $up.Count | Should -Be 1
+            $up[0].Count | Should -Be 4
+        }
+
+        It 'Should collapse a finished block back to the summary row' {
+            $script:PstInlineVirtualTerminal = $true
+            Write-PstInlineBlock -Line @('Pick', '> A', '  B')
+            $script:PstInlineWriteLog.Clear()
+            Complete-PstInlineBlock -Summary 'Pick: A'
+
+            $up = @($script:PstInlineWriteLog | Where-Object { $_.Kind -eq 'CursorUp' })
+            $up[0].Count | Should -Be 3
+            @($script:PstInlineWriteLog | Where-Object { $_.Kind -eq 'Text' -and $_.Text -match 'Pick: A' }).Count | Should -Be 1
+            $script:PstInlineRegion | Should -BeNullOrEmpty
+            $script:PstInlineSimCursor | Should -Be 5
+        }
+    }
 }
 
 Describe 'Inline TUI non-interactive fallback' -Tag 'Unit' {
@@ -110,6 +190,7 @@ Describe 'Inline TUI script generation' -Tag 'Unit' {
             @($errors).Count | Should -Be 0
             $source = Get-Content -Path $path -Raw
             $source | Should -Match 'inline TUI'
+            $source | Should -Match 'CursorTop - \$painted'
             $source | Should -Match 'Write-Host \("`r"'
             $source | Should -Not -Match '\[\?1049h'
             if ($version -eq '5.1') {

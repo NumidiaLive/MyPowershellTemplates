@@ -5,6 +5,10 @@ $script:PstInlineWriteLog = $null
 $script:PstInlineRegion = $null
 $script:PstInlineProgressActive = $false
 $script:PstInlineSpinnerActive = $false
+$script:PstInlineVirtualTerminal = $null
+$script:PstInlineVtReady = $false
+$script:PstInlineColumnCount = $null
+$script:PstInlineSimCursor = 0
 
 function Test-PstInlineInteractiveHost {
     [CmdletBinding()]
@@ -186,6 +190,285 @@ function Format-PstInlineSpinnerLine {
     return (Format-PstTuiSpinnerLine -Index $Index -Style $style -Label $Label -Done:$Done -Ascii:$Ascii)
 }
 
+function Get-PstInlineColumnCount {
+    [CmdletBinding()]
+    [OutputType([int])]
+    param ()
+
+    if ($null -ne $script:PstInlineColumnCount -and [int]$script:PstInlineColumnCount -gt 0) {
+        return [int]$script:PstInlineColumnCount
+    }
+
+    $columns = 80
+    try {
+        if ([Console]::WindowWidth -gt 1) {
+            $columns = [Console]::WindowWidth
+        }
+    }
+    catch {
+        $columns = 80
+    }
+    return $columns
+}
+
+function Get-PstInlinePhysicalHeight {
+    [CmdletBinding()]
+    [OutputType([int])]
+    param (
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyCollection()]
+        [string[]]$Line,
+
+        [Parameter(Mandatory = $false)]
+        [int]$Columns = 0
+    )
+
+    if ($Columns -le 0) {
+        $Columns = Get-PstInlineColumnCount
+    }
+    if ($Columns -le 0) {
+        $Columns = 80
+    }
+
+    $height = 0
+    foreach ($entry in @($Line)) {
+        $text = ''
+        if ($null -ne $entry) {
+            $text = [string]$entry
+        }
+        $chunk = $Columns - 1
+        if ($chunk -lt 1) {
+            $chunk = 1
+        }
+        if ($text.Length -le $chunk) {
+            $height++
+        }
+        else {
+            $height += [int][Math]::Ceiling($text.Length / [double]$chunk)
+        }
+    }
+    return $height
+}
+
+function Split-PstInlinePhysicalLine {
+    [CmdletBinding()]
+    [OutputType([string[]])]
+    param (
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
+        [string]$Text,
+
+        [Parameter(Mandatory = $true)]
+        [int]$Columns
+    )
+
+    if ($Columns -le 1) {
+        $Columns = 2
+    }
+    $chunk = $Columns - 1
+    if ([string]::IsNullOrEmpty($Text)) {
+        return [string[]]@('')
+    }
+    if ($Text.Length -le $chunk) {
+        return [string[]]@($Text)
+    }
+
+    $rows = New-Object 'System.Collections.Generic.List[string]'
+    for ($offset = 0; $offset -lt $Text.Length; $offset += $chunk) {
+        $length = [Math]::Min($chunk, $Text.Length - $offset)
+        [void]$rows.Add($Text.Substring($offset, $length))
+    }
+    return [string[]]$rows.ToArray()
+}
+
+function Test-PstInlineVirtualTerminal {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param ()
+
+    if ($null -ne $script:PstInlineVirtualTerminal) {
+        return [bool]$script:PstInlineVirtualTerminal
+    }
+    if (Test-PstTuiVirtualTerminal) {
+        return $true
+    }
+    return [bool]$script:PstInlineVtReady
+}
+
+function Enable-PstInlineVirtualTerminal {
+    [CmdletBinding()]
+    param ()
+
+    if ($script:PstInlineVtReady) {
+        return
+    }
+    if (Test-PstTuiVirtualTerminal) {
+        $script:PstInlineVtReady = $true
+        return
+    }
+    if ($env:OS -ne 'Windows_NT') {
+        $script:PstInlineVtReady = $true
+        return
+    }
+
+    try {
+        if (-not ('MyPowerShellTemplates.PstInlineNative' -as [type])) {
+            Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+namespace MyPowerShellTemplates {
+    public static class PstInlineNative {
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern IntPtr GetStdHandle(int nStdHandle);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern bool GetConsoleMode(IntPtr hConsoleHandle, out int lpMode);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        public static extern bool SetConsoleMode(IntPtr hConsoleHandle, int dwMode);
+    }
+}
+'@
+        }
+        $handle = [MyPowerShellTemplates.PstInlineNative]::GetStdHandle(-11)
+        $mode = 0
+        if ([MyPowerShellTemplates.PstInlineNative]::GetConsoleMode($handle, [ref]$mode)) {
+            $enabled = $mode -bor 0x0004
+            if ([MyPowerShellTemplates.PstInlineNative]::SetConsoleMode($handle, $enabled)) {
+                $script:PstInlineVtReady = $true
+            }
+        }
+    }
+    catch {
+        Write-Debug 'Inline virtual terminal enable skipped.'
+    }
+}
+
+function Write-PstInlineLog {
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true)]
+        [string]$Kind,
+
+        [Parameter(Mandatory = $false)]
+        [AllowEmptyString()]
+        [string]$Text = '',
+
+        [Parameter(Mandatory = $false)]
+        [int]$Count = 0,
+
+        [Parameter(Mandatory = $false)]
+        [int]$Row = 0,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$NewLine
+    )
+
+    if ($null -eq $script:PstInlineWriteLog) {
+        return
+    }
+    [void]$script:PstInlineWriteLog.Add([PSCustomObject]@{
+            Kind    = $Kind
+            Text    = $Text
+            Count   = $Count
+            Row     = $Row
+            NewLine = [bool]$NewLine
+        })
+}
+
+function Get-PstInlineCursorTop {
+    [CmdletBinding()]
+    [OutputType([int])]
+    param ()
+
+    if ($null -ne $script:PstInlineWriteLog) {
+        return [int]$script:PstInlineSimCursor
+    }
+    try {
+        return [Console]::CursorTop
+    }
+    catch {
+        return 0
+    }
+}
+
+function Move-PstInlineCursorUp {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '', Justification = 'Inline TUI moves the cursor with a VT sequence.')]
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true)]
+        [int]$Count
+    )
+
+    if ($Count -le 0) {
+        return
+    }
+
+    $target = (Get-PstInlineCursorTop) - $Count
+    if ($target -lt 0) {
+        $target = 0
+    }
+
+    if ($null -ne $script:PstInlineWriteLog) {
+        if (Test-PstInlineVirtualTerminal) {
+            Write-PstInlineLog -Kind 'CursorUp' -Count $Count -Text (([string][char]27) + ('[{0}A' -f $Count))
+        }
+        else {
+            Write-PstInlineLog -Kind 'SetCursor' -Row $target -Count $Count
+        }
+        $script:PstInlineSimCursor = $target
+        return
+    }
+
+    if (Test-PstInlineVirtualTerminal) {
+        try {
+            [Console]::Write(([string][char]27 + ('[{0}A' -f $Count) + [char]27 + '[0G'))
+            return
+        }
+        catch {
+            Write-Debug 'Inline VT cursor-up skipped.'
+        }
+    }
+
+    try {
+        [Console]::SetCursorPosition(0, $target)
+    }
+    catch {
+        Write-Debug 'Inline cursor-up skipped.'
+    }
+}
+
+function Write-PstInlinePhysicalRow {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '', Justification = 'Inline TUI writes in-place console text.')]
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
+        [string]$Text,
+
+        [Parameter(Mandatory = $true)]
+        [int]$Width
+    )
+
+    $padded = Format-PstTuiPad -Text $Text -Width $Width
+    if ($null -ne $script:PstInlineWriteLog) {
+        if (Test-PstInlineVirtualTerminal) {
+            Write-PstInlineLog -Kind 'EraseLine' -Text ([string][char]27 + '[2K')
+        }
+        Write-PstInlineLog -Kind 'Text' -Text $padded -NewLine
+        $script:PstInlineSimCursor = [int]$script:PstInlineSimCursor + 1
+        return
+    }
+
+    if (Test-PstInlineVirtualTerminal) {
+        try {
+            [Console]::Write(([string][char]27 + '[2K'))
+        }
+        catch {
+            Write-Debug 'Inline erase skipped.'
+        }
+    }
+    Write-PstInlineText -Text $padded -NewLine
+}
+
 function Write-PstInlineText {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '', Justification = 'Inline TUI writes in-place console text.')]
     [CmdletBinding()]
@@ -224,6 +507,35 @@ function Write-PstInlineText {
     }
 }
 
+function Get-PstInlineRenderRow {
+    [CmdletBinding()]
+    [OutputType([string[]])]
+    param (
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyCollection()]
+        [string[]]$Line
+    )
+
+    $columns = Get-PstInlineColumnCount
+    $width = Get-PstInlineWindowWidth
+    if ($width -ge $columns) {
+        $width = [Math]::Max(1, $columns - 1)
+    }
+
+    $rows = New-Object 'System.Collections.Generic.List[string]'
+    foreach ($entry in @($Line)) {
+        $text = ''
+        if ($null -ne $entry) {
+            $text = [string]$entry
+        }
+        $physical = @(Split-PstInlinePhysicalLine -Text $text -Columns $columns)
+        foreach ($piece in $physical) {
+            [void]$rows.Add((Format-PstTuiPad -Text $piece -Width $width))
+        }
+    }
+    return [string[]]$rows.ToArray()
+}
+
 function Write-PstInlineBlock {
     [CmdletBinding()]
     param (
@@ -232,42 +544,36 @@ function Write-PstInlineBlock {
         [string[]]$Line
     )
 
+    Enable-PstInlineVirtualTerminal
     $width = Get-PstInlineWindowWidth
-    $count = @($Line).Count
-    $top = 0
-    $rewrite = $false
+    $rows = @(Get-PstInlineRenderRow -Line $Line)
+    $height = $rows.Count
+    $previous = 0
     if ($null -ne $script:PstInlineRegion) {
-        $rewrite = $true
-        $top = [int]$script:PstInlineRegion.Top
-        $previous = [int]$script:PstInlineRegion.Count
-        if ($previous -gt $count) {
-            $count = $previous
+        $previous = [int]$script:PstInlineRegion.Height
+        if ($previous -le 0) {
+            $previous = [int]$script:PstInlineRegion.Count
         }
-    }
-    else {
-        try { $top = [Console]::CursorTop } catch { $top = 0 }
+        Move-PstInlineCursorUp -Count $previous
     }
 
-    for ($i = 0; $i -lt $count; $i++) {
-        $text = ''
-        if ($i -lt @($Line).Count) {
-            $text = [string]$Line[$i]
+    $start = Get-PstInlineCursorTop
+    foreach ($row in $rows) {
+        Write-PstInlinePhysicalRow -Text $row -Width $width
+    }
+
+    if ($previous -gt $height) {
+        $extra = $previous - $height
+        for ($i = 0; $i -lt $extra; $i++) {
+            Write-PstInlinePhysicalRow -Text '' -Width $width
         }
-        $padded = Format-PstTuiPad -Text $text -Width $width
-        if ($rewrite -or $i -gt 0 -or $null -ne $script:PstInlineRegion) {
-            try {
-                [Console]::SetCursorPosition(0, ($top + $i))
-            }
-            catch {
-                Write-Debug 'Inline cursor move skipped.'
-            }
-        }
-        Write-PstInlineText -Text $padded -NewLine
+        Move-PstInlineCursorUp -Count $extra
     }
 
     $script:PstInlineRegion = @{
-        Top   = $top
-        Count = @($Line).Count
+        Top    = $start
+        Count  = @($Line).Count
+        Height = $height
     }
 }
 
@@ -286,26 +592,25 @@ function Complete-PstInlineBlock {
         return
     }
 
+    Enable-PstInlineVirtualTerminal
     $width = Get-PstInlineWindowWidth
-    $top = [int]$script:PstInlineRegion.Top
-    $count = [int]$script:PstInlineRegion.Count
+    $height = [int]$script:PstInlineRegion.Height
+    if ($height -le 0) {
+        $height = [int]$script:PstInlineRegion.Count
+    }
     $keep = 0
+    Move-PstInlineCursorUp -Count $height
     if (-not [string]::IsNullOrWhiteSpace($Summary)) {
         $keep = 1
-        try { [Console]::SetCursorPosition(0, $top) } catch { Write-Debug 'Inline summary cursor skipped.' }
-        Write-PstInlineText -Text (Format-PstTuiPad -Text $Summary -Width $width) -NewLine
+        Write-PstInlinePhysicalRow -Text $Summary -Width $width
     }
 
-    for ($i = $keep; $i -lt $count; $i++) {
-        try { [Console]::SetCursorPosition(0, ($top + $i)) } catch { Write-Debug 'Inline clear cursor skipped.' }
-        Write-PstInlineText -Text (Format-PstTuiPad -Text '' -Width $width) -NewLine
+    $clear = $height - $keep
+    for ($i = 0; $i -lt $clear; $i++) {
+        Write-PstInlinePhysicalRow -Text '' -Width $width
     }
-
-    try {
-        [Console]::SetCursorPosition(0, ($top + $keep))
-    }
-    catch {
-        Write-Debug 'Inline cursor restore skipped.'
+    if ($clear -gt 0) {
+        Move-PstInlineCursorUp -Count $clear
     }
     $script:PstInlineRegion = $null
 }
