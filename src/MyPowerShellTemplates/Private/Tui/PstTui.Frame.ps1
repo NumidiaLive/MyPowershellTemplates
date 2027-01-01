@@ -46,9 +46,9 @@ function Get-PstTuiBlankRowTemplate {
     if ($null -ne $FillBackground) {
         $bgKey = [string]$FillBackground
     }
-    $key = '{0}|{1}|{2}' -f $Width, $FillForeground, $bgKey
-    if ($script:PstTuiBlankRowCache.ContainsKey($key)) {
-        return $script:PstTuiBlankRowCache[$key]
+    $rowCacheId = '{0}|{1}|{2}' -f $Width, $FillForeground, $bgKey
+    if ($script:PstTuiBlankRowCache.ContainsKey($rowCacheId)) {
+        return $script:PstTuiBlankRowCache[$rowCacheId]
     }
 
     $blankText = Get-PstTuiBlankLine -Width $Width
@@ -71,7 +71,7 @@ function Get-PstTuiBlankRowTemplate {
         Key   = ''
     }
     Update-PstTuiFrameRowCache -Row $row
-    $script:PstTuiBlankRowCache[$key] = $row
+    $script:PstTuiBlankRowCache[$rowCacheId] = $row
     return $row
 }
 
