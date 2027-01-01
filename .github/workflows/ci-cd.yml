@@ -243,7 +243,7 @@ jobs:
         retention-days: 30
         
     - name: Publish test results
-      uses: dorny/test-reporter@3eeb9fc888e82e8be2fb356bbeec2750231672bc # v1
+      uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
       if: always() && (github.event_name == 'push' || github.event_name == 'pull_request')
       with:
         name: Test Results (${{ matrix.os }} - PS${{ matrix.psversion }})
