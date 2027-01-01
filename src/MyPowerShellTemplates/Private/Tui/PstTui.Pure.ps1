@@ -850,7 +850,9 @@ function Get-PstTuiTheme {
     $resolved = Resolve-PstTuiStyle -Style $Style -UseVirtualTerminal $UseVirtualTerminal
     $useModern = ($resolved -eq 'Modern')
     $useTerminal = ($resolved -eq 'Terminal')
-    $useVt = $UseVirtualTerminal -and (Test-PstTuiPowerShell7) -and ($useModern -or $useTerminal)
+    $useClassic = ($resolved -eq 'Classic')
+    # VT is a host capability. Windows PowerShell 5.1 can emit ANSI when the console supports it.
+    $useVt = $UseVirtualTerminal -and ($useModern -or $useTerminal -or $useClassic)
     $useAscii = [bool]$ForceAscii -or -not (Test-PstTuiUnicodeAvailable)
     $box = Get-PstTuiBoxDrawingSet -ForceAscii:$useAscii
 
@@ -902,9 +904,27 @@ function Get-PstTuiTheme {
     }
 
     if ($useVt) {
+        $esc = [char]27
+        $theme.ResetAnsi = '{0}[0m' -f $esc
+        if ($useClassic) {
+            $theme.TitleAnsi = '{0}[44m{0}[36m' -f $esc
+            $theme.TextAnsi = '{0}[44m{0}[37m' -f $esc
+            $theme.AccentAnsi = '{0}[44m{0}[33m' -f $esc
+            $theme.WarningAnsi = '{0}[44m{0}[33m' -f $esc
+            $theme.ErrorAnsi = '{0}[44m{0}[31m' -f $esc
+            $theme.SelectFgAnsi = '{0}[47m{0}[30m' -f $esc
+            $theme.SelectBgAnsi = ''
+            $theme.StatusFgAnsi = '{0}[47m{0}[30m' -f $esc
+            $theme.StatusBgAnsi = ''
+            $theme.BarAnsi = '{0}[44m{0}[33m' -f $esc
+        }
+        elseif ($useTerminal) {
+            $theme.SelectFgAnsi = '{0}[1m{0}[7m' -f $esc
+            $theme.SelectBgAnsi = ''
+        }
         try {
             $psStyle = Get-Variable -Name PSStyle -ErrorAction Stop
-            if ($psStyle -and $psStyle.Value) {
+            if ($psStyle -and $psStyle.Value -and -not $useClassic) {
                 $styleValue = $psStyle.Value
                 $theme.ResetAnsi = [string]$styleValue.Reset
                 if ($UseTrueColor) {
@@ -941,20 +961,22 @@ function Get-PstTuiTheme {
             }
         }
         catch {
-            $theme.Style = 'Terminal'
-            $theme.UseVirtualTerminal = $false
-            $theme.UseTrueColor = $false
-            $theme.PreserveBackground = $true
-            $theme.ProgressStyle = 'Classic'
-            $theme.SpinnerStyle = 'Classic'
-            $theme.UseAscii = $true
-            $theme.Box = Get-PstTuiBoxDrawingSet -ForceAscii
-            $pair = Get-PstTuiContrastPair -HostForeground $HostForeground -HostBackground $HostBackground
-            $theme.SelectForeground = $pair.Foreground
-            $theme.SelectBackground = $pair.Background
-            $theme.SelectReverse = $true
-            $theme.SelectFgAnsi = ''
-            $theme.SelectBgAnsi = ''
+            if ($useModern) {
+                $theme.Style = 'Terminal'
+                $theme.UseVirtualTerminal = $false
+                $theme.UseTrueColor = $false
+                $theme.PreserveBackground = $true
+                $theme.ProgressStyle = 'Classic'
+                $theme.SpinnerStyle = 'Classic'
+                $theme.UseAscii = $true
+                $theme.Box = Get-PstTuiBoxDrawingSet -ForceAscii
+                $pair = Get-PstTuiContrastPair -HostForeground $HostForeground -HostBackground $HostBackground
+                $theme.SelectForeground = $pair.Foreground
+                $theme.SelectBackground = $pair.Background
+                $theme.SelectReverse = $true
+                $theme.SelectFgAnsi = ''
+                $theme.SelectBgAnsi = ''
+            }
         }
     }
 

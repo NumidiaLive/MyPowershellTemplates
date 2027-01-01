@@ -41,6 +41,8 @@ InModuleScope 'MyPowerShellTemplates' {
                 $names | Should -Not -Contain 'Set-PstAutomationMode'
                 $names | Should -Not -Contain 'New-PstModuleManifest'
                 $names | Should -Not -Contain 'Show-PstTuiShowcase'
+                $names | Should -Not -Contain 'Read-PstInlineMenu'
+                $names | Should -Not -Contain 'Measure-PstTuiRender'
             }
 
             It 'Should include the core template functions' {

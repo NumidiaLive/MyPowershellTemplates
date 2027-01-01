@@ -49,7 +49,8 @@
     # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
     FunctionsToExport = 'New-PstFunction', 'New-PstModule', 'New-PstModuleManifest',
     'New-PstScript', 'New-PstTuiScript', 'Open-PstTuiFunctionSelector', 'Show-PstTuiShowcase',
-    'Set-PstAutomationMode', 'Get-PstAutomationMode'
+    'Set-PstAutomationMode', 'Get-PstAutomationMode', 'Read-PstInlineMenu', 'Read-PstInlineCheckbox',
+    'Read-PstInlineConfirm', 'Write-PstInlineSpinner', 'Write-PstInlineProgress', 'Measure-PstTuiRender'
     # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.
     CmdletsToExport   = @()
     # Variables to export from this module

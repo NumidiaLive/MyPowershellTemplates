@@ -44,9 +44,9 @@ function Get-PstTuiParameterMap {
             [PSCustomObject]@{ Name = 'Path'; Prompt = 'Output directory (Enter for current)'; Mandatory = $false }
             [PSCustomObject]@{
                 Name        = 'Template'
-                Prompt      = 'Template [Basic|Interactive] (Enter for Basic)'
+                Prompt      = 'Template [Basic|Interactive|Inline] (Enter for Basic)'
                 Mandatory   = $false
-                ValidateSet = @('Basic', 'Interactive')
+                ValidateSet = @('Basic', 'Interactive', 'Inline')
             }
             [PSCustomObject]@{
                 Name        = 'PSVersion'

@@ -332,12 +332,23 @@ function Read-PstTuiText {
     $status = ''
     $size = Get-PstTuiWindowSize
     $width = $size.Width - 5
+    $painted = $false
+    $previousStatus = $status
 
     while ($true) {
-        Show-PstTuiFrameChrome -Theme $Theme -Title 'Input' -Breadcrumb $Prompt -StatusHint 'Type value  Enter Accept  Esc Cancel' -StatusMessage $status
-        Write-PstTuiAt -Left 2 -Top 3 -Text (Format-PstTuiPad -Text $Prompt -Width $width) -AnsiPrefix $Theme.AccentAnsi -ForegroundColor $Theme.AccentForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
-        Write-PstTuiAt -Left 2 -Top 5 -Text (Format-PstTuiInputField -Value $buffer -Width $width) -AnsiPrefix ($Theme.SelectFgAnsi + $Theme.SelectBgAnsi) -ForegroundColor $Theme.SelectForeground -BackgroundColor $Theme.SelectBackground -UseVirtualTerminal $Theme.UseVirtualTerminal -KeepBackground
-        [void](Complete-PstTuiFrame)
+        $field = Format-PstTuiInputField -Value $buffer -Width $width
+        $updated = $false
+        if ($painted -and $previousStatus -eq $status) {
+            $updated = Update-PstTuiPreviousFrameRow -Top @(5) -Text @($field) -Theme $Theme -Left 2 -KeepBackground -ForegroundColor $Theme.SelectForeground -BackgroundColor $Theme.SelectBackground -AnsiPrefix ($Theme.SelectFgAnsi + $Theme.SelectBgAnsi)
+        }
+        if (-not $updated) {
+            Show-PstTuiFrameChrome -Theme $Theme -Title 'Input' -Breadcrumb $Prompt -StatusHint 'Type value  Enter Accept  Esc Cancel' -StatusMessage $status
+            Write-PstTuiAt -Left 2 -Top 3 -Text (Format-PstTuiPad -Text $Prompt -Width $width) -AnsiPrefix $Theme.AccentAnsi -ForegroundColor $Theme.AccentForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
+            Write-PstTuiAt -Left 2 -Top 5 -Text $field -AnsiPrefix ($Theme.SelectFgAnsi + $Theme.SelectBgAnsi) -ForegroundColor $Theme.SelectForeground -BackgroundColor $Theme.SelectBackground -UseVirtualTerminal $Theme.UseVirtualTerminal -KeepBackground
+            [void](Complete-PstTuiFrame)
+        }
+        $painted = $true
+        $previousStatus = $status
         $key = Read-PstTuiKey
         if ($key.Key -eq [ConsoleKey]::Escape) {
             return $null
@@ -377,13 +388,23 @@ function Show-PstTuiConfirm {
     $choices = @('Yes', 'No')
     $size = Get-PstTuiWindowSize
     $width = $size.Width - 5
+    $painted = $false
+    $previousIndex = $index
 
     while ($true) {
-        Show-PstTuiFrameChrome -Theme $Theme -Title 'Confirm' -Breadcrumb $Prompt -StatusHint 'Left/Right Choose  Enter Accept  Esc Cancel'
-        Write-PstTuiAt -Left 2 -Top 3 -Text (Format-PstTuiPad -Text $Prompt -Width $width) -AnsiPrefix $Theme.AccentAnsi -ForegroundColor $Theme.AccentForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
         $lines = @(Format-PstTuiRadioList -Item $choices -SelectedIndex $index -Width 20)
-        Write-PstTuiMenuLine -Line $lines -SelectedIndex $index -Top 5 -Theme $Theme
-        [void](Complete-PstTuiFrame)
+        $moved = $false
+        if ($painted -and $previousIndex -ne $index) {
+            $moved = Update-PstTuiMenuSelectionRow -Line $lines -PreviousIndex $previousIndex -SelectedIndex $index -Top 5 -Theme $Theme
+        }
+        if (-not $moved) {
+            Show-PstTuiFrameChrome -Theme $Theme -Title 'Confirm' -Breadcrumb $Prompt -StatusHint 'Left/Right Choose  Enter Accept  Esc Cancel'
+            Write-PstTuiAt -Left 2 -Top 3 -Text (Format-PstTuiPad -Text $Prompt -Width $width) -AnsiPrefix $Theme.AccentAnsi -ForegroundColor $Theme.AccentForeground -BackgroundColor $Theme.Background -UseVirtualTerminal $Theme.UseVirtualTerminal
+            Write-PstTuiMenuLine -Line $lines -SelectedIndex $index -Top 5 -Theme $Theme
+            [void](Complete-PstTuiFrame)
+        }
+        $painted = $true
+        $previousIndex = $index
         $key = Read-PstTuiKey
         if ($key.Key -eq [ConsoleKey]::Escape) {
             return $false

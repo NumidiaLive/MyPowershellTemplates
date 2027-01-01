@@ -405,7 +405,7 @@ function Write-PstTuiFrameRun {
     $esc = [char]27
     $syncStart = ''
     $syncEnd = ''
-    if ($useVt -and (Test-PstTuiPowerShell7)) {
+    if ($useVt) {
         $syncStart = '{0}[?2026h' -f $esc
         $syncEnd = '{0}[?2026l' -f $esc
     }
@@ -415,16 +415,16 @@ function Write-PstTuiFrameRun {
 
     try {
         if ($useVt) {
-            $reset = ''
-            if (Test-PstTuiPowerShell7) {
-                $psStyle = Get-Variable -Name PSStyle -ErrorAction SilentlyContinue
-                if ($psStyle -and $psStyle.Value) {
-                    $reset = [string]$psStyle.Value.Reset
-                }
+            $reset = '{0}[0m' -f $esc
+            if ($Theme -and $Theme.ContainsKey('ResetAnsi') -and -not [string]::IsNullOrEmpty([string]$Theme.ResetAnsi)) {
+                $reset = [string]$Theme.ResetAnsi
             }
             $defaultBg = ''
             if ($preserve) {
                 $defaultBg = '{0}[49m' -f $esc
+            }
+            elseif ($Theme -and $Theme.ContainsKey('Style') -and $Theme.Style -eq 'Classic') {
+                $defaultBg = '{0}[44m' -f $esc
             }
             foreach ($item in @($Run)) {
                 [void]$builder.Append(('{0}[{1};{2}H{3}{4}{5}{6}' -f $esc, ($item.Top + 1), ($item.Left + 1), $defaultBg, $item.Ansi, $item.Text, $reset))
@@ -433,16 +433,41 @@ function Write-PstTuiFrameRun {
             [Console]::Write($builder.ToString())
         }
         else {
+            $lastFg = $null
+            $lastBg = $null
+            $rowBuilder = New-Object System.Text.StringBuilder
+            $rowLeft = -1
+            $rowTop = -1
             foreach ($item in @($Run)) {
-                [Console]::SetCursorPosition([int]$item.Left, [int]$item.Top)
-                [Console]::ForegroundColor = $item.Fg
-                if ($null -ne $item.Bg) {
-                    [Console]::BackgroundColor = $item.Bg
+                $fg = $item.Fg
+                $bg = $item.Bg
+                if ($null -eq $bg -and $preserve -and $Theme -and $Theme.ContainsKey('HostBackground')) {
+                    $bg = $Theme.HostBackground
                 }
-                elseif ($preserve -and $Theme -and $Theme.ContainsKey('HostBackground')) {
-                    [Console]::BackgroundColor = $Theme.HostBackground
+                $samePaint = ($null -ne $lastFg) -and ([string]$fg -eq [string]$lastFg) -and ([string]$bg -eq [string]$lastBg)
+                $continues = ($rowTop -eq [int]$item.Top) -and ($rowLeft -ge 0) -and (([int]$item.Left) -eq ($rowLeft + $rowBuilder.Length))
+                if (-not ($samePaint -and $continues)) {
+                    if ($rowTop -ge 0 -and $rowBuilder.Length -gt 0) {
+                        [Console]::SetCursorPosition($rowLeft, $rowTop)
+                        [Console]::Write($rowBuilder.ToString())
+                        [void]$rowBuilder.Clear()
+                    }
+                    if ($null -eq $lastFg -or [string]$fg -ne [string]$lastFg) {
+                        [Console]::ForegroundColor = $fg
+                        $lastFg = $fg
+                    }
+                    if ($null -ne $bg -and ($null -eq $lastBg -or [string]$bg -ne [string]$lastBg)) {
+                        [Console]::BackgroundColor = $bg
+                        $lastBg = $bg
+                    }
+                    $rowLeft = [int]$item.Left
+                    $rowTop = [int]$item.Top
                 }
-                [Console]::Write([string]$item.Text)
+                [void]$rowBuilder.Append([string]$item.Text)
+            }
+            if ($rowTop -ge 0 -and $rowBuilder.Length -gt 0) {
+                [Console]::SetCursorPosition($rowLeft, $rowTop)
+                [Console]::Write($rowBuilder.ToString())
             }
         }
     }

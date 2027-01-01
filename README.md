@@ -32,18 +32,25 @@ Get-Command -Module MyPowerShellTemplates
 - [Version Control Flow](docs/VERSION-CONTROL-FLOW.md)
 - [Interactive TUI examples](docs/INTERACTIVE-TUI.md)
 - [TUI development guide](docs/TUI-DEVELOPMENT.md)
+- [Fullscreen and inline TUI rendering](docs/TUI-RENDERING.md)
 
 ## Functions
 
 | Command | Purpose | Parameters |
 | --- | --- | --- |
-| `New-PstFunction` | Generate a function from a template, the code generator, or a TUI template | `-Verb`, `-Noun`, `-Complexity`, `-ComplexityLevel`, `-Parameters`, `-Synopsis`, `-UseGenerator`, `-Force`, `-IncludeProjectLayout`, `-IncludeTests`, `-Template Default\|Tui\|InteractiveTui`, `-PSVersion 5.1\|7`, `-WhatIf` |
+| `New-PstFunction` | Generate a function from a template, the code generator, or a TUI template | `-Verb`, `-Noun`, `-Complexity`, `-ComplexityLevel`, `-Parameters`, `-Synopsis`, `-UseGenerator`, `-Force`, `-IncludeProjectLayout`, `-IncludeTests`, `-Template Default\|Tui\|InteractiveTui\|InlineTui`, `-PSVersion 5.1\|7`, `-WhatIf` |
 | `New-PstScript` | Generate a script from a template or the code generator | `-Name`, `-Complexity`, `-ComplexityLevel`, `-Parameters`, `-Synopsis`, `-UseGenerator`, `-Force`, `-IncludeProjectLayout`, `-IncludeTests`, `-WhatIf` |
-| `New-PstTuiScript` | Scaffold a self-contained TUI script | `-Name`, `-Path`, `-Template Basic\|Interactive`, `-PSVersion 5.1\|7`, `-Force`, `-WhatIf` |
+| `New-PstTuiScript` | Scaffold a self-contained TUI script | `-Name`, `-Path`, `-Template Basic\|Interactive\|Inline`, `-PSVersion 5.1\|7`, `-Force`, `-WhatIf` |
 | `New-PstModule` | Scaffold a module | `-Path`, `-Complexity`, `-UseGenerator`, `-IncludeProjectLayout`, `-GenerateDocs`, `-WhatIf` |
 | `New-PstModuleManifest` | Generate a module manifest | `-PublicFolderPath`, `-ManifestPath`, `-RootModule`, `-WhatIf` |
-| `Open-PstTuiFunctionSelector` | Numbered console menu of template commands (`Open-PstGuiFunctionSelector` alias) | none |
-| `Show-PstTuiShowcase` | Interactive widget gallery | `-Style Terminal\|Classic\|Modern\|Auto`, `-Demo`, `-ListDemos`, `-Ascii` |
+| `Open-PstTuiFunctionSelector` | Numbered console menu of template commands (`Open-PstGuiFunctionSelector` alias) | `-Inline` |
+| `Show-PstTuiShowcase` | Interactive widget gallery | `-Style Terminal\|Classic\|Modern\|Auto`, `-Mode Fullscreen\|Inline`, `-Demo`, `-ListDemos`, `-Ascii` |
+| `Read-PstInlineMenu` | Arrow-key menu in the current scrollback | `-Item`, `-Title`, `-StartIndex` |
+| `Read-PstInlineCheckbox` | Multi-select checkbox list in the current scrollback | `-Item`, `-Checked`, `-Title` |
+| `Read-PstInlineConfirm` | Yes/No confirm in the current scrollback | `-Prompt`, `-DefaultYes` |
+| `Write-PstInlineSpinner` | Single-line in-place spinner | `-Label`, `-DurationMilliseconds`, `-ScriptBlock`, `-Ascii` |
+| `Write-PstInlineProgress` | Single-line in-place progress bar | `-Percent`, `-Label`, `-Completed`, `-Ascii` |
+| `Measure-PstTuiRender` | Benchmark fullscreen versus inline render cost | `-Iterations` |
 | `Get-PstAutomationMode` | Read automation environment detection | `-Detailed` |
 | `Set-PstAutomationMode` | Override automation environment detection | `-Enabled`, `-PassThru`, `-WhatIf` |
 
@@ -55,7 +62,10 @@ New-PstFunction -Verb Show -Noun BuildMenu -Template InteractiveTui -PSVersion 7
 New-PstTuiScript -Name DeployUi -Template Interactive -PSVersion 7 -Path ./scripts
 Show-PstTuiShowcase -ListDemos
 Show-PstTuiShowcase -Style Classic -Demo Progress
+Show-PstTuiShowcase -Mode Inline
+Measure-PstTuiRender
 Open-PstTuiFunctionSelector
+Open-PstTuiFunctionSelector -Inline
 ```
 
 See [docs/COMMAND-REFERENCE.md](docs/COMMAND-REFERENCE.md) for parameter details and more examples.

@@ -26,7 +26,7 @@ Creates a PowerShell function from a template, the intelligent code generator, o
 | `-Force` | No | | Overwrite in automation scenarios |
 | `-IncludeProjectLayout` | No | | Create `src/`, `tests/`, and `docs/` |
 | `-IncludeTests` | No | | Write a Pester test file |
-| `-Template` | No | `Default` | `Default`, `Tui`, or `InteractiveTui` |
+| `-Template` | No | `Default` | `Default`, `Tui`, `InteractiveTui`, or `InlineTui` |
 | `-PSVersion` | No | `5.1` | `5.1` or `7`. Used with `-Template Tui` or `InteractiveTui` |
 | `-WhatIf` | No | | Show the target path and write nothing |
 
@@ -35,9 +35,10 @@ New-PstFunction -Verb Get -Noun UserData
 New-PstFunction -Verb Get -Noun UserData -UseGenerator -Complexity Standard
 New-PstFunction -Verb Show -Noun BuildMenu -Template Tui -PSVersion 5.1
 New-PstFunction -Verb Show -Noun DeployUi -Template InteractiveTui -PSVersion 7
+New-PstFunction -Verb Show -Noun DeployInline -Template InlineTui -PSVersion 5.1
 ```
 
-`Tui` scaffolds a Basic menu-and-progress function. `InteractiveTui` scaffolds the full keyboard-driven function. For a standalone script, use `New-PstTuiScript`.
+`Tui` scaffolds a Basic menu-and-progress function. `InteractiveTui` scaffolds the full keyboard-driven function. `InlineTui` scaffolds an inline scrollback function. For a standalone script, use `New-PstTuiScript`.
 
 ## New-PstScript
 
@@ -69,7 +70,7 @@ Scaffolds a self-contained TUI script that does not import MyPowerShellTemplates
 | --- | --- | --- | --- |
 | `-Name` | Yes | | File name without `.ps1` |
 | `-Path` | No | current location | Destination directory |
-| `-Template` | No | `Basic` | `Basic` (menu and progress) or `Interactive` (checkbox, spinner, input, restore) |
+| `-Template` | No | `Basic` | `Basic` (menu and progress), `Interactive` (checkbox, spinner, input, restore), or `Inline` (scrollback spinner, progress, menu, checkbox) |
 | `-PSVersion` | No | `5.1` | `5.1` or `7` |
 | `-Force` | No | | Overwrite an existing file |
 | `-WhatIf` | No | | Show the target path and write nothing |
@@ -77,6 +78,7 @@ Scaffolds a self-contained TUI script that does not import MyPowerShellTemplates
 ```powershell
 New-PstTuiScript -Name BuildMenu -Template Basic -PSVersion 5.1
 New-PstTuiScript -Name DeployUi -Template Interactive -PSVersion 7 -Path ./scripts
+New-PstTuiScript -Name DeployInline -Template Inline -PSVersion 5.1
 New-PstTuiScript -Name BuildMenu -WhatIf
 ```
 
@@ -119,12 +121,17 @@ New-PstModuleManifest -PublicFolderPath ./MyModule/Public -ManifestPath ./MyModu
 
 Opens a numbered console menu of template commands, prompts for parameters, and runs the selected command. The compatibility alias `Open-PstGuiFunctionSelector` launches the same TUI.
 
-This command has no parameters. It cannot run in automation or CI mode.
+| Parameter | Required | Default | Notes |
+| --- | --- | --- | --- |
+| `-Inline` | No | | Use an arrow-key menu in the current scrollback. The default numbered menu is unchanged |
+
+It cannot run in automation or CI mode.
 
 The menu includes `New-PstFunction`, `New-PstScript`, `New-PstTuiScript`, and `New-PstModule`. It excludes `Show-PstTuiShowcase`, `Get-PstAutomationMode`, `Set-PstAutomationMode`, `New-PstModuleManifest`, and the selector itself.
 
 ```powershell
 Open-PstTuiFunctionSelector
+Open-PstTuiFunctionSelector -Inline
 Open-PstGuiFunctionSelector
 ```
 
@@ -135,7 +142,8 @@ Opens an interactive gallery of TUI widgets. Non-interactive or redirected hosts
 | Parameter | Required | Default | Notes |
 | --- | --- | --- | --- |
 | `-Style` | No | `Auto` | `Terminal`, `Classic`, `Modern`, or `Auto`. `Auto` selects Terminal |
-| `-Demo` | No | | Jump to one demo: `Menu`, `SubMenu`, `Checkbox`, `Radio`, `Progress`, `Spinner`, `Table`, `Input`, `Confirm`, `Message`, `StatusBar`, `Theme` |
+| `-Mode` | No | `Fullscreen` | `Fullscreen` takes over the screen. `Inline` draws in the current scrollback |
+| `-Demo` | No | | Jump to one demo. Fullscreen names are listed by `-ListDemos`. Inline names are listed by `-ListDemos -Mode Inline` |
 | `-ListDemos` | No | | Write demo objects (`Name`, `Description`, `Widget`) and return |
 | `-Ascii` | No | | Force ASCII boxes, progress bars, and spinner frames |
 
@@ -144,9 +152,96 @@ Show-PstTuiShowcase -ListDemos
 Show-PstTuiShowcase
 Show-PstTuiShowcase -Style Classic -Demo Progress
 Show-PstTuiShowcase -Demo Spinner -Ascii
+Show-PstTuiShowcase -Mode Inline
+Show-PstTuiShowcase -Mode Inline -ListDemos
 ```
 
-See [TUI-DEVELOPMENT.md](TUI-DEVELOPMENT.md).
+See [TUI-DEVELOPMENT.md](TUI-DEVELOPMENT.md) and [TUI-RENDERING.md](TUI-RENDERING.md).
+
+## Read-PstInlineMenu
+
+Arrow-key selection menu that prints only the menu lines and collapses them when done.
+
+| Parameter | Required | Default | Notes |
+| --- | --- | --- | --- |
+| `-Item` | Yes | | Menu labels |
+| `-Title` | No | `Select an item` | Heading above the items |
+| `-StartIndex` | No | `0` | Initially selected item |
+
+```powershell
+Read-PstInlineMenu -Item @('Build', 'Test', 'Quit') -Title 'Actions'
+```
+
+## Read-PstInlineCheckbox
+
+Multi-select checkbox list in the current scrollback.
+
+| Parameter | Required | Default | Notes |
+| --- | --- | --- | --- |
+| `-Item` | Yes | | Checkbox labels |
+| `-Checked` | No | all `$false` | Initial ticks |
+| `-Title` | No | `Select items` | Heading above the items |
+
+```powershell
+Read-PstInlineCheckbox -Item @('Public', 'Tests') -Checked @($true, $false)
+```
+
+## Read-PstInlineConfirm
+
+Yes/No confirm in the current scrollback.
+
+| Parameter | Required | Default | Notes |
+| --- | --- | --- | --- |
+| `-Prompt` | Yes | | Question text |
+| `-DefaultYes` | No | | Start on Yes, and return Yes in non-interactive fallback |
+
+```powershell
+Read-PstInlineConfirm -Prompt 'Continue?'
+```
+
+## Write-PstInlineSpinner
+
+Single-line in-place spinner.
+
+| Parameter | Required | Default | Notes |
+| --- | --- | --- | --- |
+| `-Label` | No | `Working...` | Status text |
+| `-DurationMilliseconds` | No | `1200` | Animation length when `-ScriptBlock` is omitted |
+| `-ScriptBlock` | No | | Work to run while the busy line is shown |
+| `-Ascii` | No | | Force ASCII frames |
+
+```powershell
+Write-PstInlineSpinner -Label 'Restoring packages'
+```
+
+## Write-PstInlineProgress
+
+Single-line in-place progress bar. Call it as work advances.
+
+| Parameter | Required | Default | Notes |
+| --- | --- | --- | --- |
+| `-Percent` | Yes | | `0` to `100` |
+| `-Label` | No | | Text before the bar |
+| `-Completed` | No | | Finish the line even below 100 |
+| `-Ascii` | No | | Force the classic ASCII bar |
+
+```powershell
+0..10 | ForEach-Object { Write-PstInlineProgress -Percent ($_ * 10) -Label 'Copying' }
+```
+
+## Measure-PstTuiRender
+
+Benchmarks fullscreen versus inline render and key-response cost.
+
+| Parameter | Required | Default | Notes |
+| --- | --- | --- | --- |
+| `-Iterations` | No | `12` | Timed samples per measurement |
+
+```powershell
+Measure-PstTuiRender
+```
+
+See [TUI-RENDERING.md](TUI-RENDERING.md).
 
 ## Get-PstAutomationMode
 

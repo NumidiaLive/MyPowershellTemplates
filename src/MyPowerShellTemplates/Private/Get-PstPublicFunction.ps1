@@ -42,7 +42,13 @@ function Get-PstPublicFunction {
             'Show-PstTuiShowcase',
             'Get-PstAutomationMode',
             'Set-PstAutomationMode',
-            'New-PstModuleManifest'
+            'New-PstModuleManifest',
+            'Read-PstInlineMenu',
+            'Read-PstInlineCheckbox',
+            'Read-PstInlineConfirm',
+            'Write-PstInlineSpinner',
+            'Write-PstInlineProgress',
+            'Measure-PstTuiRender'
         )
     }
 
